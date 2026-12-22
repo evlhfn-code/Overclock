@@ -32,8 +32,8 @@ export const fresh = () => ({
   p: { v: 2, plant: 0, chg: 0, xp: 0, lv: 1, picks: 0, offer: [], stick: {}, lid: [], fin: {}, scrap: 0, boxes: [0, 0, 0, 0, 0], opened: 0, cans: CANS.map(() => 0), jobs: [], jobN: 0, once: {}, msgs: [], sent: {}, un: 0, file: 0, skins: { amber: 1, putty: 1, ring: 1, bare: 1 }, look: { crt: 'amber', case: 'putty', tap: 'ring', hat: 'bare', tape: 'auto' }, ev: {}, evN: 0, cat: { got: 0, pet: 0, t: 0 }, arc: { on: 0, hi: {}, won: 0, day: '', fish: {}, cab: 'usb', own: { usb: 1 }, bait: { cookie: 3, pass: 3 }, hook: 'cookie', baits: 0, aur: 0, night: null, shifts: 0, sun: 0, kit: 'dale', kits: {}, nm: {}, fixed: 0, ns: { cash: 0, lv: 0, over: 0, red: 0 } }, runs: 0, ai: 0, slice: 8, caught: 0, squash: 0, bag: 0, pity: 0, fights: {}, day: '', streak: 0, last: 0, fire: {}, van: null, calls: 0, duo: {}, list: null, lists: 0, hist: { t0: -1, dt: 30, y: [], m: [] }, st: { tap: 0, perf: 0, crit: 0, sync: 0, flow: 0, melt: 0, close: 0, runx: 0, fired: 0, bug: 0, face: 0, gold: 0, best: 0, corner: 0, mile: -1 },
     // Build Day: builds by hand, how many of them clean, the best one, and whether to ask (0), always build (1) or never (2)
     bld: { n: 0, clean: 0, best: 0, how: 0 },
-    // the Room: when it was first seen, and what has been done in it today
-    room: { on: 0, day: '', done: {} },
+    // the Room: the day somebody found the lamp, today and what has been done in it (days are numbers), complete days, the page on the calendar and how many went, packages it has shown, the photo, switches (curt: 1 is closed), what has arrived and when, secrets
+    room: { on: 0, day: 0, done: {}, n: 0, cal: 0, torn: 0, px: 0, pic: 0, sw: { lamp: 0, post: 1, lava: 1, fairy: 1, neon: 1, curt: 0 }, seen: {}, sec: {} },
     // Beat Tape: the best result on every tape, and how many milliseconds the sound comes late
     // fc: nothing missed (1 side A, 2 side B). tap: how many milliseconds off this player likes to be. pace: how fast the notes come. n: levels played. last, side: what was played last
     tape: { hi: {}, off: 0, fc: {}, tap: 0, pace: 1, n: 0, last: '', side: 0 },
@@ -50,6 +50,7 @@ export function known(s) {
   p.jobs = p.jobs.filter(j => j && own(WORK, j.id)); p.lid = p.lid.filter(L => L && own(STK, L[0])); p.msgs = p.msgs.filter(m => m && own(PEOPLE, m.w)); if (p.list && !Array.isArray(p.list.L)) p.list = null; if (p.van && !Array.isArray(p.van.L)) p.van = null; const L = fresh().p.look; for (const k in L) if (!SKINS.some(q => q.k === k && q.id === p.look[k])) p.look[k] = L[k];
   // Build Day
   // the Room
+  { const q = p.room.seen; for (const k in q) if (typeof q[k] !== 'number' || !(/^(t\d\d?|jar|plant|lava|neon|fairy|dip)$/.test(k) || (k.startsWith('b_') && own(BOARD, k.slice(2))) || SKINS.some(d => d.id === k))) delete q[k]; }
   // Beat Tape
   knownTape(p.tape);
   // the forum

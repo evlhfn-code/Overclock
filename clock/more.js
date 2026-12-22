@@ -238,6 +238,7 @@ export const JOBS = [
   J('u5', 'nul', 'face', 3, 0.02, 'pat the monitor. {n} times is normal', 'that is the normal amount', { need: s => s.si.n > 0 }),
   // Build Day
   // the Room
+  J('rm1', 'lim', 'chore', 2, 0.004, 'A place needs hands, too. Do {n} small things in your room. Step back first. - Lim', 'The room noticed. - Lim', { need: s => s.p.room.on > 0 }),
   // Beat Tape
   J('btr', 'ruth', 'beat', 1, 0.01, 'There is a tape deck in the arcade. Play {n} for me, with both hands. Love, Ruth', 'Your left hand is late. So was mine, in 1969. Love, Ruth', { need: s => s.p.arc.on }),
   J('btk', 'kev', 'tape', 1, 0, 'win {n} new medal in beat tape. use ur thumbs. i use my nose', 'ok my nose is second place now', { need: s => s.p.arc.on && s.p.tape.n > 0 && (s.p.arc.hi.beat || 0) < 60 }),
@@ -292,6 +293,11 @@ export const TEXTS = [
   ['t21', 'nul', s => s.st.best >= 11, 'one benchmark left. i am a little nervous. stay on the line'],
   // Build Day
   // the Room
+  ['rm1', 'dale', s => s.p.room.n >= 1, 'u found the rest of the room. i slept on that rug once. its a cd'],
+  ['rm2', 'lim', s => s.p.room.n >= 2 && s.st.best >= 4, 'I can see your lamp from my cafe. Now I know when to close. - Lim'],
+  ['rm3', 'ruth', s => s.p.room.n >= 4, 'A room is like a cat. You do a little for it every day, and one evening it is yours. Love, Ruth'],
+  ['rm4', 'karen', s => s.p.room.n >= 6 && s.si.n >= 5, 'I am told that your workstation now has a rug. Please confirm that the rug is ergonomic. Regards, Karen'],
+  ['rm5', 'nul', s => s.p.room.n >= 9 && s.st.best >= 7, 'you come by every day now. i leave the light on'],
   // Beat Tape
   ['bt1', 'nul', s => s.p.tape.n >= 3, 'i sing along when you do not miss. there are no words. i know all of them'],
   ['bt2', 'ruth', s => Object.keys(s.p.tape.fc).length >= 1, 'I heard that one through the wall. Not one missed. I put my drumsticks away in 1994. I have just taken them out again. Love, Ruth'],
@@ -300,10 +306,14 @@ export const TEXTS = [
   ['fot', 'kev', s => s.si.n >= 2 && !!s.p.arc.on, 'BRO. theres a whole forum about ur pc. beigeboard. put it in Apps for u. they talk about u. like a LOT'],
 ];
 
+// Little jobs in the Room that can still be done today
+const jobsLeft = s => { const d = new Date(), q = s.p.room; return 3 + (s.p.plant > 0 ? 1 : 0) + (Object.keys(s.p.arc.fish || {}).length ? 1 : 0) + (s.p.cat.got ? 1 : 0) - (q.day === Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) ? Object.keys(q.done).length : 0); };
+
 // --- Dale's list: three small things a day, picked from these, and a good package for all three
 export const TODAY = [['pkt', 40, 'Catch 40 packets'], ['run', 10, 'Do 10 Runs'], ['crit', 25, 'Land 25 crits'], ['pop', 8, 'Close 8 pop-ups'], ['bug', 15, 'Squash 15 bugs'], ['event', 3, 'Get through 3 events'], ['bench', 6, 'Pass 6 benchmarks'], ['swap', 2, 'Swap the board twice'], ['box', 5, 'Open 5 packages'], ['perfect', 60, 'Hit 60 perfect beats'], ['turbo', 5, 'Use Turbo 5 times'], ['melt', 2, 'Reach MELTDOWN twice'], ['soda', 2, 'Drink 2 cans'], ['call', 1, 'Answer the phone'], ['van', 1, 'Buy something from the van'], ['arcade', 2, 'Play 2 rounds of any game', s => s.p.arc.on], ['phish', 4, 'Catch 4 things in Phishing', s => s.p.arc.on], ['fixed', 5, 'Fix 5 PCs on the Night Shift', s => s.p.arc.on], ['race', 1, 'Beat a rival in Drag Race', s => s.p.arc.on && (s.p.arc.hi.drag || 0) < 24], ['pet', 30, 'Rub the cat 30 times', s => s.p.cat.got],
   // Build Day
   // the Room
+  ['chore', 3, 'Do 3 little jobs in the Room', s => s.p.room.on > 0 && jobsLeft(s) >= 3],
   // Beat Tape
   ['beat', 2, 'Play 2 songs in Beat Tape', s => s.p.arc.on],
   // the forum
@@ -445,6 +455,7 @@ export const MANUAL = [
   ['tape', 'Tapes', 'Found in packages. Pick one in More, under Looks. The beat ring follows the tape, so a fast one gives you more beats to hit.'],
   // Build Day
   // the Room
+  ['plant', 'The Room', 'Win two benchmarks and a small house shows up on the monitor. It takes a step back from the PC. Everything you earn ends up in there. Three little jobs a day bring a package: the calendar, the clock and the duster, later also the plant, the fish and the cat. Ten things in there are on no list.'],
   // Beat Tape
   ['mic', 'Beat Tape', 'In Apps, under Games. Every tape you own is a level, and its notes are the song itself. 70% is bronze, 85% silver, 95% gold. Silver on side A opens side B, which is a lot busier. The better you play, the bigger the band. Medals also turn up tapes that are in no package. If the sound comes late, there is a key for that.'],
   // the forum
