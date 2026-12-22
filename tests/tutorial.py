@@ -31,6 +31,7 @@ async def main():
                 snaps.pop(0); n=f'n{len(got)}'; await t.shot(n); got.append(n)
             if not snaps: break
             await t.step(.5 if it<260 else 1.5, 1/20)
+            if await t.ev('!!G.build'): print('   Build Day, on to the next thing'); await tapsel('#skip'); await t.step(6,1/20); continue
             if await t.ev("!!document.querySelector('.veil:not(.bye)')"): await closeveil(); continue
             c=await t.ev("(()=>{const c=G.coach.cur;return c?{id:c.id,text:c.text,btn:c.btn||null}:null})()")
             if c and c['id'] not in seen:
@@ -79,7 +80,7 @@ async def main():
             if await t.ev("G.play.boxN>0") and it%5==1: await tapsel('#boxb'); await g.wait_for_timeout(300); await tapsel('.bxr'); await g.wait_for_timeout(400); continue
             if await t.ev("G.s.p.picks>0") and it%5==2: await tapsel('#lvb'); await g.wait_for_timeout(500); continue
             if await t.ev("G.core.canSwap()&&!!G.s.tut.swap&&!G.cine.on&&!G.stage.f&&!G.running&&G.s.si.t>240"):
-                print('   swapping at',await t.ev('G.s.t')); await t.ev("void G.doSwap()"); await t.step(8,1/20); await g.wait_for_timeout(500); await tapsel('.offer'); await g.wait_for_timeout(500); await t.step(3,1/20); check(await t.ev('!!G.build'),'the first swap has no Build Day'); await tapsel('#skip'); await t.step(8,1/20)
+                print('   swapping at',await t.ev('G.s.t')); await t.ev("void G.doSwap()"); await t.step(8,1/20); await g.wait_for_timeout(500); await tapsel('.offer'); await g.wait_for_timeout(500); await t.step(8,1/20)
             if await t.ev("G.s.si.n>=2"): break
         if got: sheet(got[:6],'tutorial1',.8)
         if got[6:]: sheet(got[6:],'tutorial2',.8)

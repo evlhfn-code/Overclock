@@ -1,5 +1,5 @@
 // Renders songs and sound effects as fast as the computer can, for tests/sound.py
-import { Synth } from '../shared/audio.js'; import * as C from '../clock/sound.js'; import { LEVEL, listen } from '../clock/beats.js';
+import { Synth } from '../shared/audio.js'; import * as C from '../clock/sound.js'; import { LEVEL, listen } from '../clock/beats.js'; import { toolbox } from '../clock/bench.js'; import { SHOP } from '../clock/build.js';
 const meas = b => { const L = b.getChannelData(0), R = b.getChannelData(1); let pk = 0, sq = 0, nan = 0; for (let i = 0; i < L.length; i++) { const x = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (!(x < 9)) nan++; if (x > pk) pk = x; sq += L[i] * L[i]; } let mx = 0; const w = 8820; for (let i = 0; i + w < L.length; i += w) { let s = 0; for (let k = 0; k < w; k += 2) s += L[i + k] * L[i + k]; mx = Math.max(mx, s / (w / 2)); } return { peak: +pk.toFixed(3), rms: +(10 * Math.log10(sq / L.length + 1e-9)).toFixed(1), loud: +(10 * Math.log10(mx + 1e-9)).toFixed(1), nan }; };
 window.song = async (id, heat, flow, fever, turbo) => { const sec = window.__sec || 12, ctx = new OfflineAudioContext(2, 44100 * sec, 44100), S = new Synth(); S.offline = true; S.build(ctx); S.heatT = heat; S.flowT = flow; S.fever = fever; S.turboOn = turbo; S.nz = window.__nz || 0; S.song = isNaN(id) ? C.SONGS[id] : C.SONGS[+id]; S.nt = 0.05; while (S.nt < sec - 0.5) S.tickSong(S.nt); return meas(await ctx.startRendering()); };
 // A level of Beat Tape in its hot phase: the whole band, the tune through its own knob as loud as it gets, and the PC singing along. raw: what the limiter lets through before the rounding, over: how many percent of that get rounded
@@ -12,4 +12,7 @@ window.tape = async (id, raw) => {
 };
 window.tapes = Object.keys(LEVEL);
 window.fx = async (k, a) => { const ctx = new OfflineAudioContext(2, 44100 * 3, 44100), S = new Synth(); S.offline = true; S.build(ctx); S.song = C.SONGS[0]; S.root = 72; S.scale = [0, 3, 5, 7, 10]; const f = C.makeSfx(S); f[k](...a); return meas(await ctx.startRendering()); };
-window.names = Object.keys(C.makeSfx(new Synth())); window.songs = Object.keys(C.SONGS); document.title = 'ok';
+// Build Day: its small sounds, and the radio in the workshop with more and more players
+window.tool = async (k, a) => { const ctx = new OfflineAudioContext(2, 44100 * 3, 44100), S = new Synth(); S.offline = true; S.build(ctx); S.song = SHOP; S.root = SHOP.root; S.scale = SHOP.scale; toolbox(S)[k](...a); return meas(await ctx.startRendering()); };
+window.shop = async crew => { const sec = 12, ctx = new OfflineAudioContext(2, 44100 * sec, 44100), S = new Synth(); S.offline = true; S.build(ctx); S.heatT = 0.3; S.flowT = 0.5; S.crew = crew; S.song = SHOP; S.nt = 0.05; while (S.nt < sec - 0.5) S.tickSong(S.nt); return meas(await ctx.startRendering()); };
+window.tools = Object.keys(toolbox(new Synth())); window.names = Object.keys(C.makeSfx(new Synth())); window.songs = Object.keys(C.SONGS); document.title = 'ok';
