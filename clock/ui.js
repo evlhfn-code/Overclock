@@ -82,7 +82,7 @@ export class UI {
   build() { if (!this.tab) return;
     const g = this.g, { s, core: c } = g, id = this.tab, S = this.sheet; S.innerHTML = ''; this.ups = []; this.tree = null; document.body.classList.remove('tall'); const cur = h('div', { class: 'cur' }), tools = h('div', { class: 'tools' }); S.append(h('div', { class: 'hd' }, h('h2', {}, { parts: 'Parts', apps: 'Apps', board: 'Motherboard', kern: 'Kernel', quan: 'Quantum', more: 'Junk drawer' }[id]), tools, cur));
     const T = { parts: () => fmt(s.data) + ' data', apps: () => fmt(s.data) + ' data', board: () => fmt(s.si.cur) + ' Silicon', kern: () => fmt(s.ker.cur) + ' Kernels', quan: () => fmt(s.qb.cur) + (s.qb.cur.eq(1) ? ' Qubit' : ' Qubits'), more: () => `Level ${s.p.lv}${s.p.lv > 4 ? ', ' + TITLES[Math.min(TITLES.length - 1, Math.floor(s.p.lv / 5) - 1)] : ''}` }[id]; this.ups.push(() => setT(cur, T()));
-    const subs = { board: [['slots', 'Slots'], ['swap', 'Swap'], ['bios', 'BIOS'], ['coll', 'Shelf']], kern: [['format', 'Format'], ['shop', 'Upgrades'], ['dmn', 'Daemons'], ['vir', 'Viruses']], quan: [['leap', 'Leap'], ['gate', 'Gates'], ['arch', 'Chips']], more: [['stick', 'Case'], ['looks', 'Looks'], ['mus', 'Museum'], ['ach', 'Awards'], ['stats', 'Stats'], ['set', 'Settings']], apps: s.p.arc.on ? [['list', 'Programs'], ['arc', 'Games']] : null }[id]; if (subs) S.append(h('div', { id: 'subs' }, seg(subs, this.sub[id], v => { this.sub[id] = v; g.sfx.click(); this.build(); })));
+    const subs = { board: [['slots', 'Slots'], ['swap', 'Swap'], ['bios', 'BIOS'], ['coll', 'Shelf']], kern: [['format', 'Format'], ['shop', 'Upgrades'], ['dmn', 'Daemons'], ['vir', 'Viruses']], quan: [['leap', 'Leap'], ['gate', 'Gates'], ['arch', 'Chips']], more: [['stick', 'Case'], ['looks', 'Looks'], ['mus', 'Museum'], ['ach', 'Awards'], ['stats', 'Stats'], ['set', 'Settings']], apps: s.p.arc.on ? [['list', 'Programs'], ['arc', 'Games'], ...(s.p.forum.on ? [['web', 'Forum']] : [])] : null }[id]; if (subs) S.append(h('div', { id: 'subs' }, seg(subs, this.sub[id], v => { this.sub[id] = v; g.sfx.click(); this.build(); })));
     const key = subs ? id + '_' + this.sub[id] : id; if (key === 'board_bios') { document.body.classList.add('tall'); this.biosView(S, tools); } else { const bd = h('div', { class: 'bd sk-' + SKIN[id] }); S.append(bd); this['v_' + key](bd, tools); } this.ups.forEach(f => f()); this.size();
   }
   amount(tools) { const s = this.g.s; tools.append(seg([[1, '1'], [10, '10'], [100, '100'], [0, 'Max']], s.buyN, v => { s.buyN = v; this.g.sfx.click(); this.ups.forEach(f => f()); })); }
@@ -102,6 +102,7 @@ export class UI {
   v_more_stick(bd) { this.box.lid(bd); }
   v_more_looks(bd) { this.box.looks(bd); }
   v_apps_arc(bd) { this.g.arcade.menu(bd); }
+  v_apps_web(bd) { this.g.forum.menu(bd); }
   v_apps_list(bd, tools) { this.v_apps(bd, tools); }
   v_apps(bd, tools) {
     const { s, core: c } = this.g; this.amount(tools); this.autoRow(bd, 'prog', 2, 'Install these for me'); const ic = ['p_ram', 'p_pets', 'p_tool', 'p_mine', 'p_saver', 'p_dial', 'p_bot', 'p_cloud'];

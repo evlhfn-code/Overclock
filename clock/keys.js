@@ -23,15 +23,15 @@ export class Keys {
   }
   // A held key holds its button down until it comes back up
   press(c, e) { if (this.held[c] || !seen(e)) return; this.n = (this.n || 100) + 1; this.held[c] = [e, this.n]; fire(e, 'pointerdown', this.n); }
-  up(c) { const q = this.held[c]; if (c === 'Space') this.g.release('key'); if (q) { delete this.held[c]; fire(q[0], 'pointerup', q[1]); } if (this.g.arcade.on) this.g.arcade.key(c, false); const v = this.veil(); if (v && v.safe && v.safe.s.key === { ArrowLeft: -1, ArrowRight: 1 }[c]) v.safe.s.key = 0; }
-  clear() { for (const c in this.held) { const [e, n] = this.held[c]; delete this.held[c]; fire(e, 'pointercancel', n); } this.g.release(); if (this.g.arcade.on) this.g.arcade.key('', false); const v = this.veil(); if (v && v.safe) v.safe.s.key = 0; }
+  up(c) { const q = this.held[c]; if (c === 'Space') this.g.release('key'); if (q) { delete this.held[c]; fire(q[0], 'pointerup', q[1]); } if (this.g.top) { this.g.top.key && this.g.top.key(c, false); } else if (this.g.arcade.on) this.g.arcade.key(c, false); const v = this.veil(); if (v && v.safe && v.safe.s.key === { ArrowLeft: -1, ArrowRight: 1 }[c]) v.safe.s.key = 0; }
+  clear() { for (const c in this.held) { const [e, n] = this.held[c]; delete this.held[c]; fire(e, 'pointercancel', n); } this.g.release(); if (this.g.top && this.g.top.key) this.g.top.key('', false); if (this.g.arcade.on) this.g.arcade.key('', false); const v = this.veil(); if (v && v.safe) v.safe.s.key = 0; }
   veil() { return [...this.g.layer.root.querySelectorAll('.veil:not(.bye)')].pop(); }
   key(e) {
     if (e.ctrlKey || e.metaKey || e.altKey || !(OURS.test(e.code) || (e.key && e.key.length === 1))) return; const g = this.g, t = e.target, c = code(e), k = letter(e); if (g.dead) { if (c === 'Enter' && g.web.stop) poke(g.web.stop.querySelector('.btn')); return; } if (t && /^(TEXTAREA|INPUT)$/.test(t.tagName)) { if (c === 'Escape') t.blur(); return; }
     document.body.classList.add('keys'); g.by = 'key'; this.shift = e.shiftKey; if (c !== 'Escape') g.synth.start(); g.idleT = 0; const v = this.veil(), r = e.repeat; if (c === 'Space' && !r) { const n = performance.now(); this.calm = n - (this.sp || 0) > 900; this.sp = n; }
     // The browser moves the focus with Tab. Enter presses what it is on
     if (c === 'Tab') { this.walk = true; return; } const a = document.activeElement; if (c === 'Enter' && !r && this.walk && a !== document.body && (!v || v.contains(a)) && !g.arcade.on && !g.cine.on && poke(a)) { e.preventDefault(); return; }
-    if (k === 'f' && !r) g.full(); else if (k === 'm' && !r) g.hushAll(); else if (v) this.win(v, c, r); else if (g.arcade.on && k === 'k' && !r) g.arcade.howto(); else if (g.arcade.on) { if (c === 'Escape') { if (!r) g.arcade.quit(); } else if (g.arcade.key(c, true, r) === false) return; } else if (g.cine.on) { if (!r && /^(Space|Enter|Escape)$/.test(c)) poke(g.skipB); } else if (this.main(c, k, r) === false) return; e.preventDefault();
+    if (k === 'f' && !r) g.full(); else if (k === 'm' && !r) g.hushAll(); else if (v) this.win(v, c, r); else if (g.top && g.top.key) { if (g.top.key(c, true, r) === false) return; } else if (g.arcade.on && k === 'k' && !r) g.arcade.howto(); else if (g.arcade.on) { if (c === 'Escape') { if (!r) g.arcade.quit(); } else if (g.arcade.key(c, true, r) === false) return; } else if (g.cine.on) { if (!r && /^(Space|Enter|Escape)$/.test(c)) poke(g.skipB); } else if (this.main(c, k, r) === false) return; e.preventDefault();
   }
   main(c, k, r) {
     const g = this.g, { ui, s, play: p } = g, bd = ui.sheet.querySelector('.bd'), roll = y => { if (ui.tree) { ui.tree.y -= y * 0.6; ui.tree.place(); } else if (bd) bd.scrollBy({ top: y, behavior: 'smooth' }); };

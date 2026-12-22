@@ -236,6 +236,10 @@ export const JOBS = [
   J('u3', 'nul', 'calm', 420, 0.02, 'please do not let me fall asleep. {n} without a crash', 'i counted all of it', { u: 't', need: s => s.si.n > 3 }),
   J('u4', 'nul', 'perfect', 40, 0.04, 'you have a rhythm. {n} more on the beat. i am recording', 'i played it back to myself', { need: s => s.si.n > 3 }),
   J('u5', 'nul', 'face', 3, 0.02, 'pat the monitor. {n} times is normal', 'that is the normal amount', { need: s => s.si.n > 0 }),
+  // Build Day
+  // the Room
+  // Beat Tape
+  // the forum
 ];
 // Story texts: sent once, when their moment comes
 // Owns both cards of a pair and has not tried them side by side yet
@@ -281,10 +285,19 @@ export const TEXTS = [
   ['t19', 'kev', s => s.qb.n >= 5, 'the drawing it made me was a guy at a desk. looked like u tbh. in 1999'],
   ['t20', 'karen', s => s.st.best >= 11, 'I have approved its vacation request. I do not know why it has one. Regards, Karen'],
   ['t21', 'nul', s => s.st.best >= 11, 'one benchmark left. i am a little nervous. stay on the line'],
+  // Build Day
+  // the Room
+  // Beat Tape
+  // the forum
 ];
 
 // --- Dale's list: three small things a day, picked from these, and a good package for all three
-export const TODAY = [['pkt', 40, 'Catch 40 packets'], ['run', 10, 'Do 10 Runs'], ['crit', 25, 'Land 25 crits'], ['pop', 8, 'Close 8 pop-ups'], ['bug', 15, 'Squash 15 bugs'], ['event', 3, 'Get through 3 events'], ['bench', 6, 'Pass 6 benchmarks'], ['swap', 2, 'Swap the board twice'], ['box', 5, 'Open 5 packages'], ['perfect', 60, 'Hit 60 perfect beats'], ['turbo', 5, 'Use Turbo 5 times'], ['melt', 2, 'Reach MELTDOWN twice'], ['soda', 2, 'Drink 2 cans'], ['call', 1, 'Answer the phone'], ['van', 1, 'Buy something from the van'], ['arcade', 2, 'Play 2 rounds of any game', s => s.p.arc.on], ['phish', 4, 'Catch 4 things in Phishing', s => s.p.arc.on], ['fixed', 5, 'Fix 5 PCs on the Night Shift', s => s.p.arc.on], ['race', 1, 'Beat a rival in Drag Race', s => s.p.arc.on && (s.p.arc.hi.drag || 0) < 24], ['pet', 30, 'Rub the cat 30 times', s => s.p.cat.got]];
+export const TODAY = [['pkt', 40, 'Catch 40 packets'], ['run', 10, 'Do 10 Runs'], ['crit', 25, 'Land 25 crits'], ['pop', 8, 'Close 8 pop-ups'], ['bug', 15, 'Squash 15 bugs'], ['event', 3, 'Get through 3 events'], ['bench', 6, 'Pass 6 benchmarks'], ['swap', 2, 'Swap the board twice'], ['box', 5, 'Open 5 packages'], ['perfect', 60, 'Hit 60 perfect beats'], ['turbo', 5, 'Use Turbo 5 times'], ['melt', 2, 'Reach MELTDOWN twice'], ['soda', 2, 'Drink 2 cans'], ['call', 1, 'Answer the phone'], ['van', 1, 'Buy something from the van'], ['arcade', 2, 'Play 2 rounds of any game', s => s.p.arc.on], ['phish', 4, 'Catch 4 things in Phishing', s => s.p.arc.on], ['fixed', 5, 'Fix 5 PCs on the Night Shift', s => s.p.arc.on], ['race', 1, 'Beat a rival in Drag Race', s => s.p.arc.on && (s.p.arc.hi.drag || 0) < 24], ['pet', 30, 'Rub the cat 30 times', s => s.p.cat.got],
+  // Build Day
+  // the Room
+  // Beat Tape
+  // the forum
+];
 // --- Phone calls: somebody wants something, and there are two answers.
 // What an answer does: d minutes of data, b package, s scraps, x XP, c drink, f Flow, h degrees, e event, r fills the Run ring, k calls the cat. p: chance of y, otherwise n
 const C = (id, who, q, a, b, need) => ({ id, who, q, a, b, need });
@@ -419,6 +432,10 @@ export const MANUAL = [
   ['cup', 'Benchmarks', 'A new one is a fight. It also passes by itself, only slower. Beaten ones can be played again in Apps, under Games.'],
   ['joy', 'Games', 'After the first swap, Apps gets a Games tab. Medals and the first round of the day pay out in packages. In Drag Race the needle hits the green on the first beat of every bar. In Phishing, reel on the beat and let go when it pulls. The weather out there changes every ten minutes, and Gear has cables and bait. The Night Shift is a card game: buy cards, put them in a good order, decide how hot to run it. It remembers where you stopped.'],
   ['tape', 'Tapes', 'Found in packages. Pick one in More, under Looks. The beat ring follows the tape, so a fast one gives you more beats to hit.'],
+  // Build Day
+  // the Room
+  // Beat Tape
+  // the forum
   ['paw', 'Heatsink', 'All data doubles while he naps on the board. Rub him.'],
 ];
 export const KEYHELP = ['usb', 'Mouse and keyboard', 'Everything works with either. Space taps the chip, R starts a Run, the arrows move the lever, Tab walks over the buttons, and K shows all the keys. Packets are yours when the mouse touches them. Your PC is saved in this browser, and Settings can turn it into a file.'];
