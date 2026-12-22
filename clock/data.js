@@ -9,33 +9,38 @@ export const KEYS = {
   offline: { name: 'Offline data', unit: '%', base: 0.4 }, offH: { name: 'Offline limit', unit: 'h', base: 8 },
   offers: { name: 'Boards to choose from', base: 3 }, slot: { name: 'Extra slots', base: 0 }, card: { name: 'Card power', mult: 1 }, thr: { name: 'Daemon threads', base: 0 },
   obs: { name: 'Observation', unit: 's of data', base: 45 }, tempo: { name: 'Time speed', mult: 1 },
+  clk: { name: 'Taps', mult: 1 }, crit: { name: 'Crit chance', unit: '%', base: 0.04 }, critM: { name: 'Crit power', unit: '×', base: 12 },
+  flow: { name: 'Flow power', unit: '×', base: 4 }, flowG: { name: 'Flow gain', mult: 1 }, run: { name: 'Run power', mult: 1 }, runS: { name: 'Run head start', unit: 's', base: 10 }, chg: { name: 'Run charge speed', mult: 1 },
+  luck: { name: 'Luck', mult: 1 }, xp: { name: 'XP', mult: 1 }, evt: { name: 'Event and fight rewards', mult: 1 },
   exp: { name: 'All data', base: 1 }, siE: { name: 'Silicon', base: 1 }, kerE: { name: 'Kernels', base: 1 }, drag: { name: 'Bottleneck relief', unit: '%' },
 };
 
 // need: log10 of data made on this board before the benchmark can start
 export const BENCH = [
-  { id: 'boot', name: 'Reach the Desktop', need: 3.2, say: 'Four minutes. A personal best.' },
-  { id: 'calc', name: 'Pocket Calculator', need: 5.2, say: '2 + 2 = 4.0000001. Close enough to sell.' },
-  { id: 'mines', name: 'Field of Mines', need: 7.4, say: 'It flagged itself.' },
-  { id: 'page', name: 'Load One Web Page', need: 10, say: 'Most of it was cookies.' },
-  { id: 'donut', name: 'Spinning Donut', need: 15, say: 'Rendered in full glaze.' },
-  { id: 'rain', name: 'Weather Forecast', need: 23, say: 'Tomorrow: yes.' },
-  { id: 'chat', name: 'Small Talk', need: 34, say: 'It asked how you are. It waited for the answer.' },
-  { id: 'mouse', name: 'One Mouse Brain', need: 48, say: 'It wants cheese. The whole tower wants cheese.' },
-  { id: 'city', name: 'Every Traffic Light', need: 70, say: 'Green wave. All of them. Everywhere.' },
-  { id: 'fold', name: 'Protein Origami', need: 98, say: 'It folded a crane, then cured something.' },
-  { id: 'cosmos', name: 'Small Universe', need: 240, say: 'Something in there is building a computer.' },
-  { id: 'self', name: 'Itself', need: 360, say: 'It passed. It knows it passed.' },
+  { id: 'boot', name: 'Reach the Desktop', need: 4.6, say: 'Four minutes. A personal best.' },
+  { id: 'calc', name: 'Pocket Calculator', need: 8.6, say: '2 + 2 = 4.0000001. Close enough to sell.' },
+  { id: 'mines', name: 'Field of Mines', need: 13.5, say: 'It flagged itself.' },
+  { id: 'page', name: 'Load One Web Page', need: 19.5, say: 'Most of it was cookies.' },
+  { id: 'donut', name: 'Spinning Donut', need: 27, say: 'Rendered in full glaze.' },
+  { id: 'rain', name: 'Weather Forecast', need: 36, say: 'Tomorrow: yes.' },
+  { id: 'chat', name: 'Small Talk', need: 48, say: 'It asked how you are. It waited for the answer.' },
+  { id: 'mouse', name: 'One Mouse Brain', need: 61, say: 'It wants cheese. The whole tower wants cheese.' },
+  { id: 'city', name: 'Every Traffic Light', need: 86, say: 'Green wave. All of them. Everywhere.' },
+  { id: 'fold', name: 'Protein Origami', need: 111, say: 'It folded a crane, then cured something.' },
+  { id: 'cosmos', name: 'Small Universe', need: 312, say: 'Something in there is building a computer.' },
+  { id: 'self', name: 'Itself', need: 485, say: 'It passed. It knows it passed.' },
 ];
 
 export const HARD = [
   { id: 'cpu', name: 'Processor', cost: 30, g: 2.1, max: 1e9, fx: [['clock', 'x', 1.06]], what: 'Raises the top of the lever.' },
   { id: 'cool', name: 'Cooler', cost: 30, g: 2.1, max: 1e9, fx: [['cool', 'x', 1.06]], what: 'Run faster at the same heat.' },
   { id: 'ram', name: 'Memory', cost: 60, g: 1.8, max: 1e9, what: 'Programs make more data. Doubles every 10 levels.' },
+  { id: 'keyb', name: 'Clacky Keyboard', cost: 45, g: 4, max: 40, fx: [['clk', 'x', 1.1]], what: 'Every tap is worth more.' },
   { id: 'gpu', name: 'Graphics Card', cost: 600, g: 2.2, max: 80, fx: [['tap', 'a', 0.5]], what: 'Packets and pop-ups are worth more.' },
   { id: 'nic', name: 'Network Card', cost: 1500, g: 2.4, max: 40, fx: [['pkt', 'a', 0.4]], what: 'More bonus packets on the bus.' },
   { id: 'ssd', name: 'Storage', cost: 5000, g: 2.5, max: 80, fx: [['up', 'a', 0.05]], what: 'Staying up without a crash pays more.' },
   { id: 'psu', name: 'Power Supply', cost: 3e4, g: 3, max: 60, fx: [['turT', 'a', 0.12], ['turM', 'a', 0.1]], what: 'Turbo lasts longer and hits harder.' },
+  { id: 'bus', name: 'Ribbon Cable', cost: 9e4, g: 7, max: 40, fx: [['run', 'x', 1.04]], what: 'Runs hit harder.' },
   { id: 'paste', name: 'Thermal Paste', cost: 2e5, g: 3.2, max: 80, fx: [['edge', 'a', 0.06]], what: 'Running in the red pays more.' },
 ];
 
@@ -65,7 +70,7 @@ export const BIOS = [
   N('k9', 'Vapor Chamber', 2, -8, ['k7'], 10, 5e6, 18, [['clock', 'x', 1.18], ['cool', 'x', 1.18]], ''),
   N('k10', 'Unlocked Chip', 0, -10, ['k8', 'k9'], 1e9, 1e13, 16, [['clock', 'x', 1.25], ['cool', 'x', 1.25]], 'No upper limit. No warranty either.'),
   // Right: programs
-  N('p1', 'Autostart', 2, 0, ['post'], 5, 1, 2, [['prog', '+', 0.4]], ''),
+  N('p1', 'Autostart', 2, 0, ['post'], 5, 1, 2, [['prog', '+', 0.4]], 'Also starts Runs by itself when you leave it alone.'),
   N('p2', 'Prefetch', 4, -1, ['p1'], 5, 4, 2.4, [['prog', 'x', 1.18]], ''),
   N('p3', 'Wake Timer', 4, 1, ['p1'], 6, 3, 2.2, [['offline', 'a', 0.1], ['offH', 'a', 2]], ''),
   N('p4', 'Dual Channel', 6, 0, ['p2', 'p3'], 10, 20, 2.4, [['prog', '+', 0.25]], ''),
@@ -105,6 +110,15 @@ export const BIOS = [
   N('b5', 'North Bridge', 7, -4, ['k6', 'p5'], 10, 2e5, 14, [['data', 'x', 1.35]], ''),
   N('b6', 'Ground Plane', -7, -4, ['k5', 'n5'], 10, 2e5, 14, [['cool', 'x', 1.12], ['edge', 'a', 0.1]], ''),
   N('b7', 'South Bridge', 7, 4, ['s6', 'p6'], 10, 2e5, 14, [['prog', 'x', 1.4]], ''),
+  // Corners: hands-on play
+  N('a1', 'Tap Dance', -4.6, -5.6, ['b2', 'k5'], 5, 60, 3, [['clk', 'x', 1.3]], 'Heel, toe, heel, toe.'),
+  N('a2', 'Metronome', -7, -7, ['a1', 'b6'], 10, 3000, 5, [['clk', 'x', 1.14], ['crit', 'a', 0.01]], 'Tick. Tock. Crit.'),
+  N('a3', 'Hot Streak', 4.6, -5.6, ['b1', 'k6'], 5, 60, 3, [['flow', 'a', 1]], 'You are doing great. Do not stop.'),
+  N('a4', 'Controlled Burn', 7, -7, ['a3', 'b5'], 10, 3000, 5, [['flow', 'a', 1.5], ['flowG', 'x', 1.05]], 'Mostly controlled.'),
+  N('a5', 'Daisy Chain', 4.6, 5.6, ['b3', 's6'], 5, 60, 3, [['run', 'x', 1.18]], 'Never plug one into itself.'),
+  N('a6', 'Dominoes', 7, 7, ['a5', 'b7'], 10, 3000, 5, [['run', 'x', 1.1], ['chg', 'x', 1.03]], 'One. Then all of them.'),
+  N('a7', 'Lucky Solder', -4.6, 5.6, ['b4', 's5'], 5, 60, 3, [['luck', 'x', 1.15]], 'Shaped like a clover if you squint.'),
+  N('a8', 'Couch Money', -7, 7, ['a7', 'b8'], 10, 3000, 5, [['luck', 'x', 1.1], ['xp', 'x', 1.05]], 'Also a remote from 1994.'),
   N('b8', 'Bent Pins', -7, 4, ['s5', 'n6'], 10, 2e5, 14, [['card', '+', 0.2], ['data', '+', 0.4]], 'Straightened with a credit card.'),
 ];
 
@@ -125,6 +139,12 @@ export const BOARDS = [
   B('time', 'Wrong Century', 3, 8, [['tempo', '+', 0.6]], [['tempo', '+', 0.005]], '#5b3b22', '#ffe9b8', '#7df9ff', 'Brass, walnut, and it takes punch cards.'),
   B('gold', 'Crown Jewels', 3, 9, [['si', '+', 2], ['data', '+', 1.5]], [['si', '+', 0.05]], '#a8842c', '#2d1f00', '#ffffff', 'Solid gold traces. Insured by nobody.'),
   B('proto', 'Prototype Zero', 3, 12, [['data', '+', 4], ['card', '+', 0.5]], [['data', '+', 0.2], ['card', '+', 0.02]], '#101a3a', '#b9ffef', '#8affc1', 'No serial number. No screws. Warm.'),
+  B('toast', 'Smart Toaster', 0, 4, [['runS', 'a', 12], ['cool', '+', -0.1]], [['runS', 'a', 1]], '#8a8f98', '#ffffff', '#ff8a3c', 'Technically a computer. Do not put bread in it.'),
+  B('karaoke', 'Karaoke King', 1, 6, [['clk', 'x', 2.5]], [['clk', 'x', 1.05]], '#b0307a', '#ffe9f6', '#7df9ff', 'Every tap is on stage. The mic is still wet.'),
+  B('subm', 'Submarine Console', 2, 8, [['cool', '+', 1.2], ['flow', 'a', 3]], [['flow', 'a', 0.2]], '#1f4d4f', '#ffe08a', '#7dffb0', 'Something outside keeps knocking.'),
+  B('casino', 'Night Casino', 2, 7, [['luck', 'x', 1.6], ['crit', 'a', 0.08]], [['luck', 'x', 1.02]], '#7a1424', '#ffe9b0', '#ffd23f', 'The house always wins. This time you are the house.'),
+  B('moon', 'Moon Rover', 3, 10, [['run', 'x', 3], ['offline', 'a', 0.3]], [['run', 'x', 1.06]], '#c9ccd4', '#22242c', '#ff5a36', 'Still has dust in it. Do not sell the dust.'),
+  B('mom', 'Mother Board', 3, 11, [['xp', 'x', 1.4], ['data', '+', 3]], [['xp', 'x', 1.02]], '#c96f8f', '#fff2f6', '#fff27a', 'She says you look thin. She packed you extra capacitors.'),
 ];
 export const TIERN = ['Dodgy', 'Decent', 'Mint', 'Unreleased'];
 
@@ -158,8 +178,26 @@ export const CARDS = [
   C('tape', 'Tape Drive', 'weird', 'loner', [['prog', '+', 0.6]], 'Side B is all data.'),
   C('ghost', 'Haunted Card', 'weird', 'twin', [['data', '+', 0.3]], 'It was not plugged in when it started.'),
   C('clock2', 'Second Hand', 'weird', 'core', [['tempo', '+', 0.012]], 'Found in a very old watch.'),
+  C('punch', 'Punch Card', 'logic', 'row', [['prog', '+', 0.16]], 'Holds one whole letter.'),
+  C('magnet', 'Fridge Magnet', 'weird', 'crowd', [['pkt', 'a', 0.4]], 'Near a hard drive. Bold.'),
+  C('pizza', 'Cold Pizza', 'weird', 'none', [['up', 'a', 0.06]], 'Fits the slot perfectly. Please do not think about it.'),
+  C('mirror', 'Second Monitor', 'media', 'rim', [['data', '+', 0.1]], 'For looking at the first monitor.'),
+  C('coin', 'Coin Slot', 'logic', 'core', [['si', '+', 0.05]], 'It gave back a button.'),
+  C('fuse', 'Blown Fuse', 'power', 'loner', [['clock', '+', 0.1]], 'Already blown. What else could happen?'),
+  C('bees', 'Beehive', 'weird', 'twin', [['tap', 'a', 0.6]], 'Oh no.'),
+  C('sub', 'Subwoofer', 'media', 'riser', [['edge', 'a', 0.05]], 'The neighbors have opinions.'),
+  C('router', 'Blinking Router', 'net', 'crowd', [['pkt', 'a', 0.3], ['data', '+', 0.06]], 'Four lights. One of them is worried.'),
+  C('laser', 'Laser Pointer', 'power', 'rim', [['clk', '+', 0.15]], 'Everybody look at the dot.'),
+  C('lava', 'Lava Lamp', 'air', 'core', [['flow', 'a', 0.08]], 'Mesmerizing. Technically cooling.'),
+  C('lotto', 'Scratch Card', 'weird', 'loner', [['luck', '+', 0.05]], 'You found it scratched. You scratched it again.'),
+  C('plant', 'Desk Plant', 'air', 'rim', [['cool', '+', 0.06], ['data', '+', 0.06]], 'Has outlived three owners.'),
+  C('dice', 'Fuzzy Dice', 'weird', 'loner', [['luck', '+', 0.04], ['data', '+', 0.08]], 'They came with a car. There is no car.'),
+  C('solar', 'Solar Panel', 'power', 'row', [['clock', '+', 0.09]], 'Works all day. Takes the night off.'),
+  C('mic', 'Karaoke Mic', 'media', 'twin', [['up', 'a', 0.06], ['data', '+', 0.1]], 'Somebody is about to sing.'),
   C('ai', 'Thinking Cap', 'weird', 'riser', [['data', '+', 0.2], ['si', '+', 0.05]], 'It suggested its own slot.'),
 ];
+export const RAR = { fan: 0, heat: 0, tv: 0, gfx: 0, ether: 0, ram2: 0, usb: 0, punch: 0, sound: 0, modem: 0, water: 1, serial: 1, capt: 1, phys: 1, volt: 1, turbo: 1, coin: 1, router: 1, sub: 1, pizza: 1, raid: 2, sat: 2, rgb: 2, neon: 2, magnet: 2, mirror: 2, bees: 2, lava: 2, ghost: 2, fuse: 3, clock2: 3, tape: 3, laser: 3, chipz: 3, lotto: 3, plant: 1, solar: 1, dice: 2, mic: 2, ai: 4 };
+export const RARN = [['Common', '#b9ad90'], ['Uncommon', '#6fcf7a'], ['Rare', '#4fa8ff'], ['Epic', '#b26bff'], ['One of a kind', '#ffb52e']];
 export const FAM = { air: '#62d2ff', media: '#ff9f5a', net: '#7ce38b', logic: '#ffe066', power: '#ff6b6b', weird: '#c79bff' };
 
 export const KERN = [
@@ -175,6 +213,9 @@ export const KERN = [
   { id: 'u10', name: 'Bare Metal', cost: 2e4, g: 100, max: 20, fx: [['exp', '^', 0.005]], what: 'Data bends upward. Slightly. It adds up.' },
   { id: 'u11', name: 'Kernel Panic Room', cost: 2e4, g: 10, max: 1e9, fx: [['ker', 'x', 1.3]], what: 'Panic turned into profit.' },
   { id: 'u12', name: 'Root Access', cost: 1e6, g: 14, max: 1e9, fx: [['data', 'x', 12], ['si', 'x', 1.5]], what: 'With great power comes no undo.' },
+  { id: 'u13', name: 'Event Viewer', cost: 60, g: 8, max: 20, fx: [['evt', 'x', 1.25], ['xp', 'x', 1.05]], what: 'See what went wrong. In color.' },
+  { id: 'u14', name: 'RUN.BAT', cost: 500, g: 12, max: 1e9, fx: [['run', 'x', 1.6]], what: 'It does what it says.' },
+  { id: 'u15', name: 'Input Method', cost: 500, g: 12, max: 1e9, fx: [['clk', 'x', 1.6], ['flow', 'a', 0.6]], what: 'Your finger, but official.' },
 ];
 
 // Daemons: background helpers. Buy threads with kernels, hand them out however you like
@@ -187,6 +228,8 @@ export const DAEMONS = [
   { id: 'idle', name: 'idled', fx: [['offline', 'a', 0.05], ['data', 'x', 1.2]], say: 'Works best when nobody is looking.' },
   { id: 'fork', name: 'forkd', fx: [['ker', 'x', 1.09]], say: 'Makes more of itself. Politely.' },
   { id: 'time', name: 'timed', fx: [['tempo', '+', 0.02]], say: 'Five seconds ahead of you.' },
+  { id: 'run', name: 'rund', fx: [['run', 'x', 1.15]], say: 'Starts Runs for you. Runs home. Runs back.' },
+  { id: 'tap', name: 'tapd', fx: [['clk', 'x', 1.15]], say: 'Taps for you. Drums its fingers when you are late.' },
 ];
 
 export const VIRUS = [
@@ -213,6 +256,8 @@ export const GATES = [
   { id: 'q8', name: 'Error Correction', cost: 60, g: 9, max: 1e9, fx: [['qb', 'x', 1.25]], what: 'Fewer mistakes. More qubits.' },
   { id: 'q9', name: 'Toffoli', cost: 200, g: 8, max: 1e9, fx: [['data', 'x', 1e6]], what: 'Three in, a million out.' },
   { id: 'q10', name: 'Oracle', cost: 1e4, g: 20, max: 1e9, fx: [['data', 'x', 1e8]], what: 'Already knew you would buy this.' },
+  { id: 'q11', name: 'Superposition', cost: 20, g: 10, max: 1e9, fx: [['run', 'x', 3], ['clk', 'x', 3]], what: 'Tap once. Also, tap twice.' },
+  { id: 'q12', name: 'Heat Engine', cost: 40, g: 12, max: 25, fx: [['flow', 'a', 6]], what: 'Second law of thermodynamics, lightly edited.' },
 ];
 
 // Processor architectures
@@ -267,8 +312,16 @@ export const ACH = [
   ['s1', 'New Old Board', 'Swap your motherboard', s => s.si.n >= 1], ['s2', 'Regular at the Flea Market', 'Swap 10 boards', s => s.si.n >= 10], ['s3', 'Hoarder', 'Swap 100 boards', s => s.si.n >= 100], ['s4', 'E-Waste', 'Swap 1,000 boards', s => s.si.n >= 1e3],
   ['f1', 'Are You Sure', 'Format the drive', s => s.ker.n >= 1], ['f2', 'Fresh Start', 'Format 10 times', s => s.ker.n >= 10], ['f3', 'Very Sure', 'Format 50 times', s => s.ker.n >= 50],
   ['q1', 'Spooky', 'Take a quantum leap', s => s.qb.n >= 1], ['q2', 'Many Worlds', 'Take 5 quantum leaps', s => s.qb.n >= 5], ['q3', 'All of Them at Once', 'Take 15 quantum leaps', s => s.qb.n >= 15], ['q4', 'Good Eye', 'Observe at 95% or better', s => s.st.obs >= 0.95],
-  ['d1', 'Full House', 'Fill 8 slots at once', (s, c) => c.filled >= 8], ['d2', 'Collector', 'Own 12 different cards', (s, c) => c.kinds >= 12], ['d3', 'Binder Full', 'Own all 24 cards', (s, c) => c.kinds >= 24],
-  ['m1', 'Board Expert', 'Master a motherboard', (s, c) => c.mastered >= 1], ['m2', 'Board Room', 'Master all 14 motherboards', (s, c) => c.mastered >= 14],
+  ['d1', 'Full House', 'Fill 8 slots at once', (s, c) => c.filled >= 8], ['d2', 'Collector', 'Own 12 different cards', (s, c) => c.kinds >= 12], ['d3', 'Binder Full', 'Own 24 different cards', (s, c) => c.kinds >= 24],
+  ['m1', 'Board Expert', 'Master a motherboard', (s, c) => c.mastered >= 1], ['m2', 'Board Room', 'Master 14 motherboards', (s, c) => c.mastered >= 14],
   ['v1', 'Quarantine', 'Clean a virus', (s, c) => c.cleaned >= 1], ['v2', 'Antibodies', 'Clean 15 virus tiers', (s, c) => c.cleaned >= 15], ['v3', 'Immune', 'Clean all 50 virus tiers', (s, c) => c.cleaned >= 50],
   ['z1', 'Overtime', 'Play for 10 hours', s => s.t >= 36e3], ['z2', 'Salaried', 'Play for 100 hours', s => s.t >= 36e4],
+  ['x1', 'Tap Tap', 'Tap 100 times', s => s.p.st.tap >= 100], ['x2', 'Drum Solo', 'Tap 5,000 times', s => s.p.st.tap >= 5e3], ['x3', 'Is Your Thumb Okay', 'Tap 100,000 times', s => s.p.st.tap >= 1e5], ['x4', 'In the Pocket', 'Reach a Sync streak of 25', s => s.p.st.sync >= 25], ['x5', 'Human Metronome', 'Reach a Sync streak of 100', s => s.p.st.sync >= 100], ['x6', 'Drummer for a Living', 'Reach a Sync streak of 300', s => s.p.st.sync >= 300],
+  ['w1', 'Getting Warmer', 'Reach Spicy', s => s.p.st.flow >= 38], ['w2', 'Hot Hands', 'Reach Molten', s => s.p.st.flow >= 86], ['w3', 'MELTDOWN', 'Reach MELTDOWN', s => s.p.st.melt >= 1], ['w4', 'Regular Meltdowns', 'Reach MELTDOWN 50 times', s => s.p.st.melt >= 50], ['w5', 'That Was Close', 'Survive a close call', s => s.p.st.close >= 1], ['w6', 'Nine Lives', 'Survive 100 close calls', s => s.p.st.close >= 100],
+  ['r1', 'Chain Letter', 'Start a Run', s => s.p.runs >= 1], ['r2', 'Marathon', 'Start 500 Runs', s => s.p.runs >= 500], ['r3', 'Domino Theory', 'Get a Run to ×10', s => s.p.st.runx >= 10], ['r4', 'Highly Illegal', 'Get a Run to ×1,000', s => s.p.st.runx >= 1e3], ['r5', 'Please Stop', 'Get a Run to ×1,000,000', s => s.p.st.runx >= 1e6], ['r6', 'Full Deck', 'Fire 20 cards in one Run', s => s.p.st.fired >= 20],
+  ['o1', 'Unboxing Video', 'Open a package', s => s.p.opened >= 1], ['o2', 'Cardboard Fort', 'Open 200 packages', s => s.p.opened >= 200], ['o3', 'Shiny', 'Find a Holo card', s => Object.values(s.p.fin).some(f => f >= 2)], ['o4', 'Solid Gold', 'Own a Gold card', s => Object.values(s.p.fin).some(f => f >= 3)], ['o5', 'Something Is Wrong With This One', 'Own a Glitched card', s => Object.values(s.p.fin).some(f => f >= 5)], ['o6', 'Shelf Full of Shiny', 'Give 20 cards a finish', s => Object.values(s.p.fin).filter(f => f >= 1).length >= 20],
+  ['y1', 'They Go Together', 'Find a secret pair', s => Object.keys(s.p.duo).length >= 1], ['y2', 'Matchmaker', 'Find 12 secret pairs', s => Object.keys(s.p.duo).length >= 12], ['y3', 'Everybody Has Somebody', 'Find all 36 secret pairs', s => Object.keys(s.p.duo).length >= 36],
+  ['m0', 'Landlord', 'Master all 20 motherboards', (s, c) => c.mastered >= 20], ['d4', 'Second Binder', 'Own all 40 cards', (s, c) => c.kinds >= 40],
+  ['j1', 'Tech Support', 'Finish a job', s => s.p.jobN >= 1], ['j2', 'On Call', 'Finish 50 jobs', s => s.p.jobN >= 50], ['j3', 'Family Plan', 'Finish 300 jobs', s => s.p.jobN >= 300], ['l1', 'Sticker Shock', 'Reach level 10', s => s.p.lv >= 10], ['l2', 'More Sticker Than Case', 'Reach level 50', s => s.p.lv >= 50], ['l3', 'Structural Stickers', 'Reach level 120', s => s.p.lv >= 120],
+  ['i1', 'Exterminator', 'Squash 500 bugs', s => s.p.st.bug >= 500], ['i2', 'Storm Chaser', 'Get through 25 events', s => s.p.evN >= 25], ['m3', 'Seen It Rain', 'Meet every kind of event', s => Object.keys(s.p.ev).filter(k => k !== 'sleigh').length >= 14], ['m4', 'Warm Lap', 'Pet the cat 100 times', s => s.p.cat.pet >= 100], ['m5', 'One Hour, She Said', 'Keep the cat for 20 hours', s => s.p.cat.t >= 72e3], ['m6', 'Well Read', 'Find all 24 files', s => s.p.file >= 24], ['m7', 'High Score', 'Win something in the arcade', s => s.p.arc.won >= 1], ['m8', 'Good Listener', 'Pat the monitor 50 times', s => s.p.st.face >= 50], ['j4', 'Checklist', 'Finish one of Dale\'s lists', s => s.p.lists >= 1], ['j5', 'Errand Person', 'Finish 25 of Dale\'s lists', s => s.p.lists >= 25], ['g1', 'Gone Phishing', 'Catch something in Phishing', s => Object.keys(s.p.arc.fish || {}).length >= 1], ['g2', 'Tall Tales', 'Catch 16 species', s => Object.keys(s.p.arc.fish || {}).length >= 16], ['ns1', 'Clocked In', 'Fix a PC on the Night Shift', s => (s.p.arc.hi.shift || 0) >= 1], ['ns2', 'Coffee Number Nine', 'Fix 12 PCs in one Night Shift', s => (s.p.arc.hi.shift || 0) >= 12], ['ns4', 'Whole Toolshed', 'Reach sunrise with all six kits', s => Object.values(s.p.arc.kits || {}).filter(n => n >= 24).length >= 6], ['ns5', 'Loaded', 'Hold $50 on the Night Shift', s => s.p.arc.ns.cash >= 50], ['ns6', 'Shiny and Overqualified', 'Get a card to 8 stars on the Night Shift', s => s.p.arc.ns.lv >= 8], ['ns7', 'That Was a Toaster', 'Make 50 times what a customer needs', s => s.p.arc.ns.over >= 50], ['ns8', 'Straight to Red', 'Five Red Runs in a row that hold', s => s.p.arc.ns.red >= 5], ['ns3', 'Morning Person', 'Work the Night Shift until sunrise', s => s.p.arc.sun > 0], ['gw1', 'Lights Out There', 'Catch something under the Northern Lights', s => s.p.arc.aur > 0], ['gw2', 'Phisher of the Year', 'Use 100 pieces of bait', s => s.p.arc.baits >= 100], ['g4', 'Cable Drawer', 'Own 9 cables', s => Object.keys(s.p.arc.own || {}).length >= 9], ['g3', 'Nothing Left in the Net', 'Catch all 32 species', s => Object.keys(s.p.arc.fish || {}).length >= 32], ['n1', 'Corner Office', 'See the face hit the corner', s => s.p.st.corner >= 1], ['n2', 'Real Estate', 'See 50 corners', s => s.p.st.corner >= 50], ['m9', 'Interior Design', 'Own 10 looks', s => Object.keys(s.p.skins).length >= 10],
 ];

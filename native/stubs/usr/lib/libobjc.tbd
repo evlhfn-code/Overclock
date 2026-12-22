@@ -1,0 +1,11 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-ios ]
+install-name:    '/usr/lib/libobjc.A.dylib'
+current-version: 1
+compatibility-version: 1
+exports:
+  - targets:         [ arm64-ios ]
+    symbols:         [ '_objc_msgSend', '_objc_msgSendSuper2', '_objc_getClass', '_sel_registerName', '_objc_retain', '_objc_release', '_objc_autorelease', '_objc_autoreleaseReturnValue', '_objc_retainAutorelease', '_objc_retainAutoreleaseReturnValue', '_objc_retainAutoreleasedReturnValue', '_objc_unsafeClaimAutoreleasedReturnValue', '_objc_claimAutoreleasedReturnValue', '_objc_storeStrong', '_objc_storeWeak', '_objc_loadWeakRetained', '_objc_destroyWeak', '_objc_initWeak', '_objc_alloc', '_objc_alloc_init', '_objc_opt_new', '_objc_opt_class', '_objc_opt_isKindOfClass', '_objc_opt_respondsToSelector', '_objc_opt_self', '_objc_autoreleasePoolPush', '_objc_autoreleasePoolPop', '_objc_setProperty_nonatomic', '_objc_setProperty_nonatomic_copy', '_objc_setProperty_atomic', '_objc_getProperty', '_objc_enumerationMutation', '__objc_empty_cache', '__objc_empty_vtable', '_objc_retain_x0', '_objc_retain_x1', '_objc_retain_x2', '_objc_retain_x3', '_objc_retain_x4', '_objc_retain_x5', '_objc_retain_x6', '_objc_retain_x7', '_objc_retain_x8', '_objc_retain_x19', '_objc_retain_x20', '_objc_retain_x21', '_objc_retain_x22', '_objc_retain_x23', '_objc_retain_x24', '_objc_retain_x25', '_objc_retain_x26', '_objc_retain_x27', '_objc_retain_x28', '_objc_release_x0', '_objc_release_x1', '_objc_release_x2', '_objc_release_x3', '_objc_release_x4', '_objc_release_x5', '_objc_release_x6', '_objc_release_x7', '_objc_release_x8', '_objc_release_x19', '_objc_release_x20', '_objc_release_x21', '_objc_release_x22', '_objc_release_x23', '_objc_release_x24', '_objc_release_x25', '_objc_release_x26', '_objc_release_x27', '_objc_release_x28' ]
+    objc-classes:    [ NSObject ]
+...

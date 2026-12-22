@@ -1,0 +1,29 @@
+{
+  "name": "overclock",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Overclock, an incremental game about an old PC, packed as an iPhone app",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/build.mjs clock dev",
+    "build": "node tools/build.mjs clock",
+    "pack": "python3 tools/pack.py clock",
+    "lint": "eslint clock void shared",
+    "test": "python3 tests/run.py"
+  },
+  "dependencies": {
+    "@fontsource/bagel-fat-one": "^5.3.1",
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/saira-condensed": "^5.3.1",
+    "@fontsource/saira-extra-condensed": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "break_infinity.js": "^2.2.0",
+    "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1"
+  }
+}

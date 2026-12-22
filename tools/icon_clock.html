@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:PM;src:url(../node_modules/@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2)}body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="1024" height="1024"></canvas><script>
+document.fonts.load('40px PM').then(()=>{const c=document.getElementById('c').getContext('2d');
+const rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+// the whole icon is the monitor: beige plastic to the edges
+let g=c.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#f4ead0');g.addColorStop(.55,'#ddd1b0');g.addColorStop(1,'#b3a684');c.fillStyle=g;c.fillRect(0,0,1024,1024);
+for(let i=0;i<9000;i++){c.fillStyle=`rgba(${Math.random()<.5?'255,250,230':'90,78,50'},${Math.random()*.05})`;c.fillRect(Math.random()*1024,Math.random()*1024,3,3)}
+// recess
+c.save();c.shadowColor='rgba(255,252,235,.9)';c.shadowBlur=0;c.shadowOffsetY=7;rr(92,86,840,692,120);c.fillStyle='#6d6246';c.fill();c.restore();
+g=c.createLinearGradient(0,86,0,778);g.addColorStop(0,'#4a4230');g.addColorStop(1,'#a89a76');rr(92,86,840,692,120);c.fillStyle=g;c.fill();
+// glass
+const X=136,Y=128,W=752,H=608;c.save();rr(X,Y,W,H,104);c.clip();g=c.createRadialGradient(512,420,40,512,440,520);g.addColorStop(0,'#5a2c08');g.addColorStop(.55,'#2a1204');g.addColorStop(1,'#0b0401');c.fillStyle=g;c.fillRect(X,Y,W,H);
+// pixel face, drawn on a 26 x 20 grid
+const px=26,ox=512-13*px,oy=432-10*px,F=[
+'..........................','..........................','.....##............##.....','......##..........##......','.......##........##.......','........##......##........','.......##........##.......','......##..........##......','.....##............##.....','..........................','..........................','..........................','.........########.........','........##......##........','........##########........','.........########.........','..........................'];
+const dots=[];F.forEach((r,y)=>[...r].forEach((k,x)=>k==='#'&&dots.push([x,y])));
+const paint=(col,blur,sh)=>{c.fillStyle=col;c.shadowColor=sh;c.shadowBlur=blur;for(const [x,y] of dots)c.fillRect(ox+x*px,oy+(y+2.2)*px,px+.6,px+.6)};
+paint('#ff8a1a',90,'#ff7a10');paint('#ffb547',44,'#ff9a20');paint('#ffe9b8',14,'#ffc860');c.shadowBlur=0;
+// a drop of sweat
+const drop=(x,y,s)=>{c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(0,-46);c.bezierCurveTo(10,-20,30,-4,30,18);c.arc(0,18,30,0,Math.PI);c.bezierCurveTo(-30,-4,-10,-20,0,-46);c.fillStyle='#8fe6ff';c.shadowColor='#39c8ff';c.shadowBlur=50;c.fill();c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.ellipse(-11,14,6,12,.3,0,7);c.fill();c.restore()};drop(806,276,1.25);
+// scan lines and curve
+c.globalAlpha=.2;c.fillStyle='#000';for(let y=Y;y<Y+H;y+=13)c.fillRect(X,y,W,5);c.globalAlpha=1;
+g=c.createRadialGradient(512,432,300,512,432,560);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.72)');c.fillStyle=g;c.fillRect(X,Y,W,H);
+c.beginPath();c.moveTo(X,Y);c.lineTo(X+W*.62,Y);c.bezierCurveTo(X+W*.42,Y+H*.16,X+W*.14,Y+H*.2,X,Y+H*.5);c.closePath();g=c.createLinearGradient(X,Y,X+300,Y+330);g.addColorStop(0,'rgba(255,245,220,.3)');g.addColorStop(1,'rgba(255,245,220,.02)');c.fillStyle=g;c.fill();c.restore();
+// chin: red-hot meter, knob, light
+c.save();c.shadowColor='rgba(255,252,235,.9)';c.shadowOffsetY=6;rr(136,842,560,86,30);c.fillStyle='#1a0d0a';c.fill();c.restore();const n=11;for(let i=0;i<n;i++){const k=i/(n-1);c.fillStyle=k<.5?'#57e36f':k<.75?'#ffb02e':'#ff3d2e';c.shadowColor=c.fillStyle;c.shadowBlur=16;rr(156+i*48,860,37,50,7);c.fill()}c.shadowBlur=0;
+c.save();c.shadowColor='rgba(60,50,25,.55)';c.shadowBlur=18;c.shadowOffsetY=10;c.beginPath();c.arc(790,885,46,0,7);g=c.createLinearGradient(740,840,830,930);g.addColorStop(0,'#fffbea');g.addColorStop(1,'#a69a78');c.fillStyle=g;c.fill();c.restore();c.strokeStyle='#4c442f';c.lineWidth=12;c.lineCap='round';c.beginPath();c.moveTo(790,885);c.lineTo(817,855);c.stroke();
+c.beginPath();c.arc(886,885,20,0,7);c.fillStyle='#ff5a3a';c.shadowColor='#ff3d2e';c.shadowBlur=44;c.fill();c.shadowBlur=0;document.title='ok'});
+</script>
