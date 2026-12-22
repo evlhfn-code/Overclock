@@ -61,6 +61,9 @@ sim/balance.sh 300               simulated players: hours until every milestone
 - **All arcade games share one prototype.** A game with the id `x` has `i_x` (start), `t_x(dt)`, `d_x`/`m_x`/`u_x` (touch), `k_x(code, down, repeat)` (keyboard), `h_x(x, y)` (mouse without a button) and `p_x(c, t)` (paint). Every other method name must be different from those of all the other games.
 - **There are two layouts.** Upright is the phone. In a window wider than tall the PC only gets a part of the screen: use `world.x0`, `x1`, `cx`, `zw`, `y0`, `y1` instead of `w.W` and `w.H`, and `ui.over` (a drawer covers the PC) instead of `ui.tab`. On the phone they mean the same.
 - **Everything needs a mouse and a key.** `ui.open` or a new window with `.btns` gets Enter, Esc and the numbers by itself (`win()` in `keys.js`), anything else must be added there. Texts that say TAP go through `arcade.hand()`.
+- **Space gets hammered.** What reacts to Space or Enter asks `g.keys.calm` first, in a monitor game `this.still`. Otherwise people skip what they have not read.
+- **A wide window only draws what moves**, the PC's part and the monitor. Something new that moves further out needs a place in `pc()` in `draw()` (`view.js`). `python3 tests/chromebook.py sizes` compares the pictures.
+- **Saves travel between versions.** A new field that names content (a card, a person, a skin) also belongs into `known()` in `core.js`.
 - **The monitor is a CRT shader and washes out bright areas.** Use dark fills with bright lines and text.
 - **The label texture is full at 40 cards.** Card 41 needs a new spot in `labels()` in `art.js`.
 - **Balance works on a log scale.** Capped multipliers, even x100, hardly change the time to beat. Permanent ones add up. Run `sim/balance.sh` after touching numbers.

@@ -88,6 +88,13 @@ async def keys():
         for q in (1,z-1):
             await t.ev('G.ui.close();0'); await t.M.move(x,y+q); await t.g.wait_for_timeout(150); await t.M.down(); await t.M.move(x+1,y+q); await t.g.wait_for_timeout(60); await t.M.up(); check(await t.ev('G.ui.tab')=='parts',f'a button does not take a click {q:.0f} px below its upper edge')
         await t.ev('G.ui.close();0')
+        # page keys scroll the drawer, and a keyboard with other letters works by the place of its keys
+        await t.ev("G.ui.sub.more='set';G.ui.open('more');0"); await t.step(.4); await K.press('PageDown'); check(await t.wait("document.querySelector('#sheet .bd').scrollTop>40"),'Page Down does not scroll the drawer'); await K.press('PageUp'); await t.ev('G.ui.close();0')
+        KEY=lambda key,c: t.ev(f"for(const k of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(k,{{key:'{key}',code:'{c}',bubbles:true,cancelable:true}}));0")
+        await KEY('з','KeyP'); check(await t.wait("document.querySelector('.veil .phone')"),'a Russian keyboard does not open the phone'); await KEY('з','KeyP'); check(await t.wait("!document.querySelector('.veil:not(.bye)')"),'a Russian keyboard does not close the phone'); await KEY('p','KeyR'); check(await t.wait("document.querySelector('.veil .phone')"),'P in another place does not open the phone'); await K.press('Escape'); await t.wait("!document.querySelector('.veil')")
+        # the map of the BIOS lets go of the mouse, also when that happens outside of it
+        await t.ev("G.ui.sub.board='bios';G.ui.open('board');0"); await t.step(.6); await t.g.wait_for_timeout(500); x,y,z=await t.ev("(()=>{const r=document.querySelector('.tview').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.left]})()"); MAP="[Math.round(G.ui.tree.x),Math.round(G.ui.tree.y)].join()"
+        a=await t.ev(MAP); await t.M.move(x,y); await t.M.down(); await t.M.move(x-50,y+20,steps=4); b=await t.ev(MAP); check(a!=b,'the mouse does not drag the map of the BIOS'); await t.M.move(z-90,y,steps=4); await t.M.up(); a=await t.ev(MAP); await t.M.move(x,y+40,steps=4); check(await t.ev(MAP)==a,'the map of the BIOS sticks to the mouse'); await t.ev('G.ui.close();0')
         # no key may reach the PC while a window is open
         LOOK="JSON.stringify([G.s.p.st.tap,G.core.turbo>0,G.core.flushCd>0,G.s.gov,G.s.target,G.s.lever,G.ui.tab,!!G.running,G.core.coh,document.querySelectorAll('.veil').length])"
         await t.ev("G.play.chg=1;G.core.charge=1;G.core.turbo=0;G.core.flushCd=0;G.core.coh=1;0"); await opens('p','.phone',''); a=await t.ev(LOOK)
@@ -247,6 +254,12 @@ async def sizes():
         # as narrow as a phone it is the page of the phone, and back again nothing has moved
         for k in ('','parts','more'):
             await t.ev(f"'{k}'?G.ui.open('{k}'):G.ui.close();0"); await size(1366,633,1.5); a=await t.ev('snap()'); at=await t.ev('G.at()'); await size(390,844,0); check(not await t.ev("/wide|three|short/.test(document.body.className)||!!G.world.L"),'390x844 is not the page of the phone: '+await t.ev('document.body.className')); await size(1366,633,0); b=await t.ev('snap()'); D=[f'{q} was {a.get(q)} and is {b.get(q)}' for q in {**a,**b} if a.get(q)!=b.get(q)]; check(not D,f'{k or "main screen"}: after a visit to the size of a phone {len(D)} things are somewhere else: '+'; '.join(D[:5])); await t.step(1.5); await t.draw(); q=await t.ev('G.at()'); check(math.dist(q,at)<12,f'{k or "main screen"}: the chip was at {at} and is at {q}')
+        # a wide window only draws what moves. The picture has to be the same as without that
+        await size(1366,633,1.5); await t.go(LATE); await t.ev('G.s.set.shake=0;0')
+        await t.ev("""window.CUT=()=>{const V=G.view,gl=V.g.gl,w=V.w,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),sc=gl.scissor;let n=0;gl.scissor=(...a)=>{n++;sc.apply(gl,a)};const take=on=>{V.ct=on?9:-1e9;V.crtT=9;const r=Math.random;Math.random=()=>.5;V.draw(0);Math.random=r;c.width=V.cv.width;c.height=V.cv.height;x.drawImage(V.cv,0,0);return x.getImageData(0,0,c.width,c.height).data},a=take(0),m=n,b=take(1);gl.scissor=sc;
+          const s=V.scaler.s,q=V.mon;let d=0;for(const [X0,Y0,X1,Y1] of [[w.x0,0,w.x1,w.H],[q.x,q.y,q.x+q.w,q.y+q.h]])for(let j=Math.floor(Y0*s);j<Math.floor(Y1*s)&&j<c.height;j++)for(let i=Math.floor(X0*s);i<Math.floor(X1*s)&&i<c.width;i++){const k=(j*c.width+i)*4;if(Math.abs(a[k]-b[k])>3||Math.abs(a[k+1]-b[k+1])>3||Math.abs(a[k+2]-b[k+2])>3)d++}return [m,n,d]};0""")
+        for k,js in (('closed','0'),('drawer',"G.ui.open('parts');0"),('disco',"G.ui.close();G.play.ev=null;G.play.startEvent('disco');0"),('dark',"G.play.ev=null;G.play.startEvent('dark');0"),('melting','G.play.ev=null;G.view.u.glitch=.8;G.view.u.melt=1;G.view.u.flame=1;0')):
+            await t.ev(js); await t.step(0 if k=='melting' else 2); a,b,d=await t.ev('CUT()'); check(a==0 and b>0,f'{k}: the wide window draws everything all the time ({a}, {b})'); check(not d,f'{k}: {d} dots look different when only the moving part is drawn'); n+=1
         print('sizes'.ljust(8),n,'screens')
 
 # ---------- save: nothing here steps the clock, the page runs like it does for a player

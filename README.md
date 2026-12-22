@@ -17,18 +17,22 @@ Everything is drawn and played by the game's own code. It carries no pictures or
 ## Play on a computer or a Chromebook
 
 1. Download [`dist/Overclock.html`](dist/Overclock.html) (the arrow at the top right of that page). It is one file and needs no internet.
-2. Open it. On a Chromebook: Files app, Downloads, double-click.
+2. Open it. On a Chromebook: Files app, Downloads, double-click. It opens as a page in Chrome.
 
 Mouse, trackpad, touch screen and keyboard all work. Press `K` in the game for the list of keys, `F` for full screen.
 
-Your PC is saved in the browser you play in. More, then Settings, then Save files turns it into a file that you can keep or take to another computer. A newer `Overclock.html` opens the same save, also when it has another name.
+**Your save.** The browser remembers your PC, and a newer `Overclock.html` finds it again, also when the file has another name. Clearing the browser's data deletes it, and a private window or a guest session never keeps it. So take a save file with you now and then: More, Settings, Save files, Download a save file.
+
+**From the phone to the computer:** on the phone More, Settings, Back up or restore, Copy, and send the text to yourself. On the computer More, Settings, Save files, Copy or paste as text, paste it and press Load. The same works the other way round.
+
+If the file only shows a warning or does not open at all, the school or company that manages the computer blocks pages that are opened from a file. The game cannot do anything about that.
 
 ## Play on an iPhone
 
 1. Download [`dist/Overclock.ipa`](dist/Overclock.ipa). It is not signed.
 2. Sign and install it with a signing app on the phone, such as KSign. It needs iOS 15 or newer.
 
-Install newer builds over the old one to keep your save. More, then Settings, has a code to back it up. The same code moves a save between the phone and a computer.
+Install newer builds over the old one to keep your save. More, then Settings, has a text to back it up.
 
 ## Status
 

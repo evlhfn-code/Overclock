@@ -53,9 +53,16 @@ The page has to work when somebody downloads it, opens it from the Files app and
 
 - **Columns** (`wide.js`). Taller than wide, or under 600 pixels: the phone. Under 1060 pixels: monitor and controls on the left, the PC on the right, drawers cover the PC. Above that a third column holds the open drawer beside the PC. Usual Chromebook windows are 1366 x 633, 1536 x 730 and 683 x 633 (half the screen), and browser zoom makes them smaller. Under 560 pixels of height the front of the case (`front.js`) disappears.
 - **Pictures that are made for upright** (games on the monitor, films) sit in the middle, the games with their keys and medals beside them.
-- **Hands.** `g.by` is what the player used last: `touch`, `mouse`, `pen` or `key`. Texts and prompts follow it. The mouse collects packets by touching them. `K` lists the keys.
-- **Saving** (`web.js`). A page opened as a file shares its storage with every other file on that computer, so a newer version under another name finds the save. Only one tab plays, the newest one. If the browser keeps nothing (a preview, a private window), the game says so and carries the save over a reload in the name of the window. A save travels as a file or as text, also from and to the phone.
+- **Hands.** `g.by` is what the player used last: `touch`, `mouse`, `pen` or `key`. Texts and prompts follow it. The mouse collects packets by touching them. `K` lists the keys, in a monitor game the keys of that game. `Tab` walks over everything on the screen. Numbers pick whatever a window offers.
+- **Hammering.** Space taps the chip and is also the biggest button of a window. Whoever hammers it, or the mouse, must not skip something unread: a window only takes Space after a pause (`g.keys.calm`), a game only starts its next round after one (`arcade.still`), and fast clicks do not close a window that has just opened (`gap` in `shared/ui.js`).
+- **Pause.** A monitor game stops, sound included, when the window loses the focus or the list of keys is open (`halt()` in `arcade.js`).
+- **Saving** (`web.js`). A page opened as a file shares its storage with every other file on that computer, so a newer version under another name finds the save. Only one tab plays, the newest one. If the browser keeps nothing (a preview, a private window), the game says so and carries the save over a reload in the name of the window. A save travels as a file or as text, also from and to the phone, and gets found in the middle of a mail.
+- **Nothing gets lost.** The PC that a loaded save replaced stays under `overclock.before` and can come back once. If the game does not start, the page offers the save as a file, another save, the PC before, or a new start. After a sleeping laptop the game counts the time it missed. `known()` in `core.js` leaves out what this version has never heard of, so a save from a newer version still opens in an older file.
+- **Speed.** In a wide window only the PC and the monitor get drawn while the columns rest (`only()` in `draw()`, `view.js`). The quality follows what the computer can do (`seek()` in `shared/gl.js`), phones keep their own rule.
 - **Not there:** haptics, because browsers on a computer have none.
+- **Cannot be helped:** some schools block pages that are opened from a file. A guest session and a private window forget everything at the end, so there the save file is the only way.
+
+`tests/chromebook.py` plays all of this with real keys and clicks, in four parts: `keys`, `games`, `sizes`, `save`.
 
 ## Balance
 

@@ -7,10 +7,12 @@ export const LIST = [
   ['Yes, next, got it', 'Enter'], ['Close, quit, skip', 'Esc'], ['Sound on or off', 'M'], ['Full screen', 'F'], ['This list', 'K'],
 ];
 const fire = (e, k, id) => { const r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(k, { pointerId: id, bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerType: 'key', isPrimary: true })); };
+// A letter is what is printed on the key, whatever the layout. Without a to z on the keyboard its place counts
+const letter = e => (/^Key\w$/.test(e.code) && !/^[ -~]$/.test(e.key) ? e.code.slice(3) : e.key || '').toLowerCase();
 // The number block counts as the row of numbers
-const code = e => (/^Numpad\d$/.test(e.code) && /^\d$/.test(e.key) ? 'Digit' + e.key : e.code === 'NumpadEnter' ? 'Enter' : e.code);
+const code = e => (/^[a-z]$/.test(letter(e)) ? 'Key' + letter(e).toUpperCase() : /^Numpad\d$/.test(e.code) && /^\d$/.test(e.key) ? 'Digit' + e.key : e.code === 'NumpadEnter' ? 'Enter' : e.code);
 // Reload, full screen, volume and all the other special keys belong to the browser, also while a window is open
-const OURS = /^(Space|Enter|Escape|Tab|Backspace|Delete|Arrow\w+|Digit\d|Key\w|Numpad\w+)$/;
+const OURS = /^(Space|Enter|Escape|Tab|Backspace|Delete|Arrow\w+|Page\w+|Digit\d|Key\w|Numpad\w+)$/;
 const seen = e => !!e && !e.disabled && e.offsetWidth > 0 && getComputedStyle(e).pointerEvents !== 'none'; // a key may do what a finger could do, no more
 export const poke = e => { if (!seen(e)) return false; fire(e, 'pointerdown', 99); fire(e, 'pointerup', 99); return true; };
 
@@ -25,7 +27,7 @@ export class Keys {
   clear() { for (const c in this.held) { const [e, n] = this.held[c]; delete this.held[c]; fire(e, 'pointercancel', n); } this.g.release(); if (this.g.arcade.on) this.g.arcade.key('', false); const v = this.veil(); if (v && v.safe) v.safe.s.key = 0; }
   veil() { return [...this.g.layer.root.querySelectorAll('.veil:not(.bye)')].pop(); }
   key(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || !(OURS.test(e.code) || (e.key && e.key.length === 1))) return; const g = this.g, t = e.target, c = code(e), k = (e.key || '').toLowerCase(); if (g.dead) { if (c === 'Enter' && g.web.stop) poke(g.web.stop.querySelector('.btn')); return; } if (t && /^(TEXTAREA|INPUT)$/.test(t.tagName)) { if (c === 'Escape') t.blur(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !(OURS.test(e.code) || (e.key && e.key.length === 1))) return; const g = this.g, t = e.target, c = code(e), k = letter(e); if (g.dead) { if (c === 'Enter' && g.web.stop) poke(g.web.stop.querySelector('.btn')); return; } if (t && /^(TEXTAREA|INPUT)$/.test(t.tagName)) { if (c === 'Escape') t.blur(); return; }
     document.body.classList.add('keys'); g.by = 'key'; this.shift = e.shiftKey; if (c !== 'Escape') g.synth.start(); g.idleT = 0; const v = this.veil(), r = e.repeat; if (c === 'Space' && !r) { const n = performance.now(); this.calm = n - (this.sp || 0) > 900; this.sp = n; }
     // The browser moves the focus with Tab. Enter presses what it is on
     if (c === 'Tab') { this.walk = true; return; } const a = document.activeElement; if (c === 'Enter' && !r && this.walk && a !== document.body && (!v || v.contains(a)) && !g.arcade.on && !g.cine.on && poke(a)) { e.preventDefault(); return; }
@@ -42,7 +44,7 @@ export class Keys {
   win(v, c, r) {
     const all = q => [...v.querySelectorAll(q)].filter(seen), B = all('.btns .btn'), n = /^Digit[1-9]$/.test(c) ? +c.slice(-1) - 1 : -1;
     if (v.safe) { if (/^Arrow(Left|Right)$/.test(c)) v.safe.s.key = c === 'ArrowLeft' ? -1 : 1; else if (c === 'Enter' && !r) poke(all('.btn')[0]); return; }
-    if (c === 'ArrowDown' || c === 'ArrowUp') { const e = all('.lcd,.news.man,.news.duos,.dex,.loots.many').pop() || v; e.scrollBy({ top: c === 'ArrowDown' ? 110 : -110, behavior: 'smooth' }); return; } if (r) return;
+    if (/^(Arrow|Page)(Up|Down)$/.test(c)) { const e = all('.lcd,.news.man,.news.duos,.dex,.loots.many').pop() || v; e.scrollBy({ top: (/Down/.test(c) ? 110 : -110) * (c[0] === 'P' ? 3 : 1), behavior: 'smooth' }); return; } if (r) return;
     if (v.querySelector('.modal.end') && c !== 'Escape') return; // selling the PC takes a real click
     if (n >= 0) { const L = [all('.offer'), all('.sk'), all('.ans .pk'), all('.pks .pk'), all('.bxr,.cn:not(.none)'), B].find(x => x.length), b = L && L[n]; if (b && !b.classList.contains('red')) poke(b); return; }
     const own = { KeyK: '.keyl', KeyP: '.phone:not(.call)', KeyO: '.cup' }[c]; if (own && v.shut && v.querySelector(own)) { v.close(); return; }
