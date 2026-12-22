@@ -12,7 +12,7 @@ async def main():
                     if sb=='arc' and mode!='late': continue
                     r=await t.ev(f"(()=>{{G.ui.open('{tab}',{json.dumps(sb)});G.frame(.05);const x=document.querySelector('#sheet').innerText;return (x.match(/null|undefined|NaN|Infinity|\\[object|\\bfalse\\b|\\btrue\\b/g)||[]).join()}})()")
                     if r: out.append((tab,sb,r))
-            for js in ["G.ui.phone.open('jobs')","G.ui.phone.open('texts')","G.ui.phone.open('files')","G.ui.box.panel()","G.s.p.picks=1;G.s.p.offer=[];G.ui.box.pick()","G.ui.close();G.back(9999)","G.hello()"]:
+            for js in ["G.ui.phone.open('jobs')","G.ui.phone.open('texts')","G.ui.phone.open('files')","G.ui.box.panel()","G.s.p.picks=1;G.s.p.offer=[];G.ui.box.pick()","G.ui.close();G.back(9999)","G.hello('one')","G.hello('two')","G.hello('five')"]:
                 await t.ev(js+";0"); r=await t.ev("(()=>{const v=[...document.querySelectorAll('.veil')].pop();const x=v?v.innerText:'';document.querySelectorAll('.veil').forEach(e=>e.close());return (x.match(/null|undefined|NaN|Infinity|\\[object/g)||[]).join()})()"); await t.g.wait_for_timeout(300)
                 if r: out.append((js,r))
             print(mode,'stray words:',out or 'none','errors',len(t.errs)); check(not out,'stray words '+mode)
