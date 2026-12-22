@@ -15,10 +15,10 @@ export function crack(g, done) {
   const val = () => (((-s.a / TAU * N) % N) + N) % N, ang = e => { const b = c.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - CY * b.height / H, e.clientX - b.left - CX * b.width / W); };
   c.addEventListener('pointerdown', e => { e.preventDefault(); if (s.end) return; s.on = ang(e); s.v = 0; try { c.setPointerCapture(e.pointerId); } catch {} hap(4, 0.4); });
   c.addEventListener('pointermove', e => { if (s.on === null || s.end) return; const a = ang(e); let d = a - s.on; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; s.on = a; s.a += d; s.v = lerp(s.v, d * 60, 0.35); });
-  const up = () => { s.on = null; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  const up = () => { s.on = null; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('wheel', e => { e.preventDefault(); if (!s.end) s.v = clamp(s.v + (e.deltaY + e.deltaX) * 0.004, -3, 3); }, { passive: false }); s.key = 0;
   const tick = dt => {
-    s.t += dt; if (s.on !== null) s.v *= Math.pow(0.0002, dt); // a finger that rests sends no moves
-    if (s.on === null && !s.end) { s.v *= Math.pow(0.02, dt); if (Math.abs(s.v) > 0.02) s.a += s.v * dt; else s.v = 0; } const v = val(), n = Math.round(v) % N; if (n !== s.last) {
+    s.t += dt; if (s.key && !s.end) { s.on = null; s.v = lerp(s.v, s.key * 1.2, Math.min(1, dt * 7)); } if (s.on !== null) s.v *= Math.pow(0.0002, dt); // a finger that rests sends no moves
+    if (s.on === null && !s.end) { if (!s.key) s.v *= Math.pow(0.02, dt); if (Math.abs(s.v) > 0.02) s.a += s.v * dt; else s.v = 0; } const v = val(), n = Math.round(v) % N; if (n !== s.last) {
       let d = (((n - s.last) % N) + N) % N; if (d > N / 2) d -= N; const dir = Math.sign(d), k = Math.min(12, Math.abs(d)); let hit = 0, best = 9; for (let i = 0; i < k; i++) { const q = (((n - dir * i) % N) + N) % N, e = s.got < 3 && !s.end ? near(q, goal[s.got]) : 9; best = Math.min(best, e); if (e === 0) hit = 1; } s.last = n; // a quick flick can jump over numbers, but not over the clunk
       if (hit) { g.sfx.clunk(); hap(2, 1, 0); s.shake = 1; } else { g.sfx.dial(best); best < 4 ? hap(1, 0.75 - best * 0.12, 0) : hapTick(); } }
     if (!s.end && s.got < 3 && near(v, goal[s.got]) < 1.1 && Math.abs(s.v) < 1) { let d = v - goal[s.got]; if (d > N / 2) d -= N; if (d < -N / 2) d += N; s.a += d / N * TAU * Math.min(1, dt * 9); }

@@ -20,13 +20,20 @@ export function hapPattern(events, curve) {
   post('a' + JSON.stringify({ Version: 1, Pattern: P }));
 }
 export const copyText = s => { if (port) post('c' + s); else if (navigator.clipboard) navigator.clipboard.writeText(s).catch(() => {}); };
-export const askPaste = cb => { window.__paste = cb; if (port) post('p'); };
-export const keepAwake = b => post('k' + (b ? 1 : 0));
+// A browser asks the player first, and may say no
+export const askPaste = (cb, no) => { window.__paste = cb; if (port) return post('p'); const c = navigator.clipboard; if (c && c.readText) c.readText().then(cb).catch(() => no && no()); else if (no) no(); };
+let wake = null, awake = false;
+const stayUp = () => { if (!awake || document.hidden || (wake && !wake.released) || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then(l => { if (awake) wake = l; else l.release(); }).catch(() => {}); };
+export const keepAwake = b => { awake = !!b; if (port) return post('k' + (b ? 1 : 0)); if (b) stayUp(); else if (wake) { wake.release().catch(() => {}); wake = null; } };
+if (!port && typeof document !== 'undefined') document.addEventListener('visibilitychange', stayUp); // a hidden page loses it
 export const hardReload = () => { if (port) post('r'); else location.reload(); };
+// Where a browser keeps nothing for the page, the name of its window still carries the save over a reload
+const spare = key => (typeof window !== 'undefined' && !port && String(window.name).startsWith(key + ':') ? window.name.slice(key.length + 1) : null);
 export function readSave(key) {
   if (typeof window !== 'undefined' && window.__NATIVE && window.__NATIVE.save) return window.__NATIVE.save;
-  try { return localStorage.getItem(key); } catch { return null; }
+  const n = spare(key); if (n) return n; try { return localStorage.getItem(key); } catch { return null; }
 }
-export function writeSave(key, str) { post('s' + str); if (!port) try { localStorage.setItem(key, str); } catch {} }
+// Says whether it worked. The phone always can, a browser may not be allowed to
+export function writeSave(key, str) { post('s' + str); if (!port) try { localStorage.setItem(key, str); if (localStorage.getItem(key) !== str) throw 0; if (spare(key)) window.name = ''; } catch { window.name = key + ':' + str; return false; } return true; }
 export const packSave = (tag, json) => tag + btoa(unescape(encodeURIComponent(json)));
 export function unpackSave(tag, s) { s = (s || '').trim().replace(/\s+/g, ''); if (!s.startsWith(tag)) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(s.slice(tag.length))))); return o && typeof o === 'object' ? o : null; } catch { return null; } }

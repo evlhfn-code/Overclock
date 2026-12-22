@@ -115,17 +115,17 @@ export class GlyphFont {
 // Keeps the frame rate up by trading resolution for speed on slower phones. If going all the way down
 // changes nothing, something else sets the pace (Low Power Mode caps at 30), so it goes back to sharp and stays there.
 export class Scaler {
-  constructor(max) { this.max = max; this.s = max; this.t = 0; this.n = 0; this.cool = 2; this.want = null; this.up = 0; this.tries = 0; }
+  constructor(max) { this.max = max; this.s = max; this.t = 0; this.n = 0; this.cool = 2; this.want = null; this.up = 0; this.tries = 0; this.min = 1; }
   set(s, cool = 2) { this.s = s; this.cool = cool; this.up = 0; return true; }
   tick(dt) {
     if (this.want) return this.want !== this.s ? this.set(this.want) : false; if (this.hold) { this.t = this.n = 0; this.cool = 2; return false; } if (dt > 0.1) return false;
     this.t += dt; this.n++; if (this.t < 1.2) return false; const fps = this.n / this.t; this.t = this.n = 0; if (this.cool > 0) { this.cool--; return false; }
-    if (this.capped) { if (fps > this.capped * 1.5) { this.capped = 0; this.from = null; } else if (fps < this.capped * 0.85 && this.s > 1) return this.set(Math.max(1, this.s - 0.5)); return false; }
+    if (this.capped) { if (fps > this.capped * 1.5) { this.capped = 0; this.from = null; } else if (fps < this.capped * 0.85 && this.s > this.min) return this.set(Math.max(this.min, this.s - 0.5)); return false; }
     if (fps < 50) {
-      if (!this.from) this.from = { fps, s: this.s };
-      if (this.s > 1.3) return this.set(Math.max(1, this.s - 0.35));
-      if (this.s > 1 && fps > this.from.fps * 1.15 && fps < 28) return this.set(1);
-      this.capped = fps; return this.set(fps < this.from.fps * 1.15 ? this.from.s : Math.max(1, (1 + this.from.s) / 2));
+      const lo = this.min; if (!this.from) this.from = { fps, s: this.s };
+      if (this.s > lo + 0.3) return this.set(Math.max(lo, this.s - 0.35));
+      if (this.s > lo && fps > this.from.fps * 1.15 && fps < 28) return this.set(lo);
+      this.capped = fps; return this.set(fps < this.from.fps * 1.15 ? this.from.s : lo < 1 ? lo : Math.max(1, (1 + this.from.s) / 2));
     }
     this.from = null;
     if (fps > 57 && this.s < this.max && !this.locked && ++this.up > 20) { if (++this.tries > 2) this.locked = true; return this.set(Math.min(this.max, this.s + 0.25)); }

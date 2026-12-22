@@ -3,7 +3,7 @@ import { hap, hapPattern, hapNote } from '../shared/native.js';
 import { fmt, lerp, clamp, smooth, time } from '../shared/num.js';
 import { BOARD } from './core.js';
 const R = Math.random, AM = '#ffb547', HI = '#ffe3a6', DIM = '#8a5a1f', SCREWS = [[4, 4], [96, 4], [4, 126], [96, 126]];
-const big = g => { const C = g.view.crtC; if (C.width !== 440) { C.width = 440; C.height = Math.round((440 * g.view.H) / g.view.W); } }, small = g => { const C = g.view.crtC; if (C.width !== 700) { C.width = 700; C.height = 384; } };
+const big = g => { const C = g.view.crtC; if (C.width !== 440) { g.view.rect(0); g.view.rect(g.view.R.a); C.width = 440; C.height = Math.round(440 * g.view.R.a); } }, small = g => { const C = g.view.crtC; g.view.rect(0); if (C.width !== 700) { C.width = 700; C.height = 384; } };
 const cls = (c, C, k = '#120a04') => { c.fillStyle = k; c.fillRect(0, 0, C.width, C.height); };
 const lines = (c, L, x, y, lh, size, col = AM) => { c.font = `${size}px VT323`; L.forEach((l, i) => { c.fillStyle = Array.isArray(l) ? l[1] : col; c.fillText(Array.isArray(l) ? l[0] : l, x, y + i * lh); }); };
 const screws = async (g, k, out) => { for (const [x, y] of SCREWS) { const p = g.view.proj(x, y, 0.2); g.sfx.drill(out); hapPattern([[0, 0.6, 0.8, 0.16]]); g.world.burst(p[0], p[1], 12, [0xffe27a, 0xffffff, 0xffa02e], 190, 9, 1, 0.4, 500); await k.wait(out ? 0.2 : 0.15); } };
