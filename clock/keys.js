@@ -30,7 +30,7 @@ export class Keys {
     if (e.ctrlKey || e.metaKey || e.altKey || !(OURS.test(e.code) || (e.key && e.key.length === 1))) return; const g = this.g, t = e.target, c = code(e), k = letter(e); if (g.dead) { if (c === 'Enter' && g.web.stop) poke(g.web.stop.querySelector('.btn')); return; } if (t && /^(TEXTAREA|INPUT)$/.test(t.tagName)) { if (c === 'Escape') t.blur(); return; }
     document.body.classList.add('keys'); g.by = 'key'; this.shift = e.shiftKey; if (c !== 'Escape') g.synth.start(); g.idleT = 0; const v = this.veil(), r = e.repeat; if (c === 'Space' && !r) { const n = performance.now(); this.calm = n - (this.sp || 0) > 900; this.sp = n; }
     // The browser moves the focus with Tab. Enter presses what it is on
-    if (c === 'Tab') { this.walk = true; return; } const a = document.activeElement; if (c === 'Enter' && !r && this.walk && a !== document.body && (!v || v.contains(a)) && !g.arcade.on && !g.cine.on && poke(a)) { e.preventDefault(); return; }
+    if (c === 'Tab') { this.walk = true; if (v && !v.contains(document.activeElement)) { const B = [...v.querySelectorAll('button')].filter(seen), b = B[e.shiftKey ? B.length - 1 : 0]; if (b) { b.focus(); e.preventDefault(); } } return; } const a = document.activeElement; if (c === 'Enter' && !r && this.walk && a !== document.body && (!v || v.contains(a)) && !g.arcade.on && !g.cine.on && poke(a)) { e.preventDefault(); return; }
     if (k === 'f' && !r) g.full(); else if (k === 'm' && !r) g.hushAll(); else if (v) this.win(v, c, r); else if (g.top && g.top.key) { if (g.top.key(c, true, r) === false) return; } else if (g.arcade.on && k === 'k' && !r) g.arcade.howto(); else if (g.arcade.on) { if (c === 'Escape') { if (!r) g.arcade.quit(); } else if (g.arcade.key(c, true, r) === false) return; } else if (g.cine.on) { if (!r && /^(Space|Enter|Escape)$/.test(c)) poke(g.skipB); } else if (this.main(c, k, r) === false) return; e.preventDefault();
   }
   main(c, k, r) {
@@ -45,10 +45,10 @@ export class Keys {
     const all = q => [...v.querySelectorAll(q)].filter(seen), B = all('.btns .btn'), n = /^Digit[1-9]$/.test(c) ? +c.slice(-1) - 1 : -1;
     if (v.safe) { if (/^Arrow(Left|Right)$/.test(c)) v.safe.s.key = c === 'ArrowLeft' ? -1 : 1; else if (c === 'Enter' && !r) poke(all('.btn')[0]); return; }
     if (/^(Arrow|Page)(Up|Down)$/.test(c)) { const e = all('.lcd,.news.man,.news.duos,.dex,.loots.many').pop() || v; e.scrollBy({ top: (/Down/.test(c) ? 110 : -110) * (c[0] === 'P' ? 3 : 1), behavior: 'smooth' }); return; } if (r) return;
-    if (v.querySelector('.modal.end') && c !== 'Escape') return; // selling the PC takes a real click
+    if (v.querySelector('.modal.end')) return; // waking it up and selling it take a real click, or Tab and Enter
     if (n >= 0) { const L = [all('.offer'), all('.sk'), all('.ans .pk'), all('.pks .pk'), all('.bxr,.cn:not(.none)'), B].find(x => x.length), b = L && L[n]; if (b && !b.classList.contains('red')) poke(b); return; }
     const own = { KeyK: '.keyl', KeyP: '.phone:not(.call)', KeyO: '.cup' }[c]; if (own && v.shut && v.querySelector(own)) { v.close(); return; }
-    if (c === 'Escape') { if (v.shut) v.close(); else if (B.length) poke(B[0]); else if (all('.pk.end').length) poke(all('.pk.end').pop()); else if (v.querySelector('.unbox')) fire(v, 'pointerdown', 98); return; }
+    if (c === 'Escape') { if (v.shut) v.close(); else if (B.length) poke(B[0]); else if (all('.pk.end').length) poke(all('.pk.end').pop()); else if (v.querySelector('.unbox')) v.close(); return; } // what is still taped up stays in the drawer
     if (c === 'Space' && !this.calm && !v.querySelector('.unbox')) return; // still tapping the chip: a window nobody has read stays
     if (c === 'Enter' || c === 'Space') { const u = v.querySelector('.unbox.flat'); if (u && !u.done) { fire(u, 'pointerdown', 98); return; } const go = all('.job.ok:not(.paid) .lk')[0] || B.find(b => b.classList.contains('go')) || all('#openall')[0] || all('.bxr')[0] || (B.length === 1 && B[0]) || all('.pk.end').pop(); if (go && !(c === 'Space' && v.querySelector('.phone'))) poke(go); else if (v.querySelector('.unbox')) fire(v, 'pointerdown', 98); }
   }

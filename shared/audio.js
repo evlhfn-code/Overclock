@@ -9,7 +9,9 @@ export class Synth {
   }
   build(ctx) {
     this.ctx = ctx; const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
-    this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -12; this.lim.knee.value = 8; this.lim.ratio.value = 10; this.lim.attack.value = 0.003; this.lim.release.value = 0.16; this.out = g(0.8); this.out.connect(this.lim); this.lim.connect(ctx.destination);
+    this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -12; this.lim.knee.value = 8; this.lim.ratio.value = 10; this.lim.attack.value = 0.003; this.lim.release.value = 0.16; this.out = g(0.8); this.out.connect(this.lim);
+    // The limiter is a moment late, and a drum on top of a full chord could still clip. What is left over 0.8 gets rounded off, nothing gets past 0.99
+    { const pre = g(0.5), sh = ctx.createWaveShaper(), n = 2048, cv = new Float32Array(n + 1); for (let i = 0; i <= n; i++) { const x = (i / n) * 4 - 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); } sh.curve = cv; this.lim.connect(pre); pre.connect(sh); sh.connect(ctx.destination); }
     this.music = g(this.mv); this.duck = g(1); this.tone = ctx.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 18000; this.music.connect(this.duck);
     // A phone speaker cannot play the low notes. Their overtones can be heard, and the ear fills in the rest
     { const f = (type, hz) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = hz; return b; }, lo = f('lowpass', 200), sh = ctx.createWaveShaper(), n = 1024, cv = new Float32Array(n + 1), up = f('highpass', 210), top = f('lowpass', 1900), air = f('highshelf', 4200); for (let i = 0; i <= n; i++) cv[i] = Math.tanh(6 * (i / n * 2 - 1) + 0.45) - Math.tanh(0.45); sh.curve = cv; this.warm = g(0.5); air.gain.value = 5; this.music.connect(lo); lo.connect(sh); sh.connect(up); up.connect(top); top.connect(this.warm); this.warm.connect(this.duck); this.duck.connect(air); air.connect(this.tone); }

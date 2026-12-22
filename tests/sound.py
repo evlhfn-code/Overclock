@@ -7,8 +7,8 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=GL); pg=await b.new_page(); pg.on('pageerror',lambda e:fail(str(e)[:300])); await pg.goto(page('sound')); await pg.wait_for_function("document.title==='ok'")
         for id in await pg.evaluate('songs'):
-            for h,f,fe,nz in [(.5,.3,0,0)]+([(.95,.95,1,1)] if id in('boss','boss2','night') else []):
-                r=await pg.evaluate(f"window.__nz={nz};song('{id}',{h},{f},{fe},{fe})"); print('song',id.ljust(9),'calm ' if not fe else 'loud ',r); check(r['nan']==0 and r['peak']<=1.15 and r['rms']>-40,f'song {id}: {r}') # the drums use random noise, so the peak differs from run to run
+            for h,f,fe,nz in [(.5,.3,0,0)]+([(.95,.95,1,1)] if id in('1','4','6','boss','boss2','night') else []):
+                r=await pg.evaluate(f"window.__nz={nz};song('{id}',{h},{f},{fe},{fe})"); print('song',id.ljust(9),'calm ' if not fe else 'loud ',r); check(r['nan']==0 and r['peak']<=1.0 and r['rms']>-40,f'song {id}: {r}')
         N=await pg.evaluate('names'); out=[]
         for k in N:
             for a in GIVE.get(k,[[]]):
