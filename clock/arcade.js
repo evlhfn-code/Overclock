@@ -11,6 +11,8 @@ import { Phish, PHISH, skyAt } from './phish.js';
 import { BeatTape } from './beat.js';
 import { Shift } from './shift.js';
 import { KITS } from './night.js';
+import { Bbs } from './bbs.js'; // BeigeBoard
+import { Homes } from './homes.js';
 const R = Math.random, W = 440, INK = ['#ff5a48', '#ffc21f', '#3fd47a', '#3aa0ff', '#b27bff', '#ff86b8'], DEEP = ['#b8322a', '#b98a08', '#1f8f4c', '#1f66b8', '#7a45c4'];
 // own: paints its score and its end itself. soft: leaving is not a game over. prog: a program, not a game, so no medals and not in the list
 export const GAMES = [
@@ -23,6 +25,7 @@ export const GAMES = [
   { id: 'frag', name: 'Defrag', icon: 'raid', col: '#58b7ff', say: 'Tap groups of matching blocks. Bigger groups pay much more. One minute.', pc: 'Break groups of matching blocks. Bigger groups pay much more. One minute.', goal: [5000, 15000, 35000], unit: 'points' },
   { id: 'cable', name: 'Long Cable', icon: 'ether', col: '#ffd23f', say: 'Swipe to steer. Eat packets. Do not bite the cable.', pc: 'Steer with the arrow keys. Eat packets. Do not bite the cable.', goal: [250, 900, 2400], unit: 'points' },
   // the forum
+  { id: 'forum', name: 'BeigeBoard', icon: 'modem', col: '#ffd23f', say: 'A message board about this PC. The regulars have opinions.', goal: [], unit: '', own: 1, soft: 1, prog: 1 },
 ];
 // What the keys do, for the panel beside the picture on a wide screen
 const HELP = {
@@ -35,6 +38,7 @@ const HELP = {
   // Beat Tape
   beat: [['Play the notes', 'D', 'F', 'J', 'K'], ['The same', '←', '↓', '↑', '→'], ['Flick through the tapes', '←', '→'], ['Turn it over', '↑', '↓'], ['Play this one', 'Space'], ['Stop for a moment', 'P'], ['Sound comes late?', 'T']],
   // the forum
+  forum: [['From link to link', '↑', '↓'], ['Go there', 'Enter'], ['Pick an answer', '1', '2', '3'], ['Write', 'Any key', 'All of them'], ['Next new thread', 'N'], ['The board', 'B'], ['Back', 'Esc']],
 };
 const MEDAL = ['#c98a4b', '#d5dbe6', '#ffd23f'], BUG = ['.#..#.', '..##..', '######', '#.##.#', '.####.', '#.##.#'], today = () => new Date().toDateString();
 
@@ -153,3 +157,4 @@ export class Arcade {
   }
 }
 Object.assign(Arcade.prototype, Drag, Shift); Object.defineProperties(Arcade.prototype, { ...Object.getOwnPropertyDescriptors(Phish), ...Object.getOwnPropertyDescriptors(BeatTape) }); void lerp;
+for (const M of [Bbs, Homes]) Object.defineProperties(Arcade.prototype, Object.getOwnPropertyDescriptors(M)); // the forum

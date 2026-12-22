@@ -4,6 +4,7 @@ import { rng, pick, shuffle } from '../shared/util.js';
 import { KEYS, BENCH, HARD, PROGS, BIOS, BOARDS, CARDS, RAR, KERN, DAEMONS, VIRUS, GATES, ARCH, ADS, ERRORS, ACH } from './data.js';
 import { FIN, RUN, QUIRKS, STICK, SKINS, CANS, SETS, PAIRS, PAIRF, WOKE, AWAKE, JOBS, PEOPLE, starsOf } from './more.js';
 import { knownTape } from './beats.js';
+import { tidy } from './posts.js';
 
 export const byId = a => Object.fromEntries(a.map(x => [x.id, x]));
 export const HW = byId(HARD), NODE = byId(BIOS), BOARD = byId(BOARDS), CARD = byId(CARDS), KER = byId(KERN), DMN = byId(DAEMONS), VIR = byId(VIRUS), GATE = byId(GATES), ARC = byId(ARCH), QUIRK = byId(QUIRKS), STK = byId(STICK);
@@ -36,8 +37,8 @@ export const fresh = () => ({
     // Beat Tape: the best result on every tape, and how many milliseconds the sound comes late
     // fc: nothing missed (1 side A, 2 side B). tap: how many milliseconds off this player likes to be. pace: how fast the notes come. n: levels played. last, side: what was played last
     tape: { hi: {}, off: 0, fc: {}, tap: 0, pace: 1, n: 0, last: '', side: 0 },
-    // the forum: threads, newest first, and how many of them nobody has read
-    forum: { on: 0, th: [], un: 0, n: 0 },
+    // the forum: threads { template, seed, names and numbers, time, posts read, answer }, newest first. st, sn, sr, sa: the pinned thread, how much of it was read and when, the answers. n: posts by the player, c: threads so far, nx: when the next one is due, l: last time somebody looked, u: how often a template was used, k: what was already talked about, d: a reply that is not finished, gb: the guestbook, me: picture and signature, rg: home pages seen, w: fastest typing, hm: troll posts hit, dog: best run of BISCUIT.EXE
+    forum: { on: 0, th: [], st: [], sn: 0, sr: 0, sa: {}, n: 0, c: 0, nx: 0, l: 0, day: '', u: {}, k: [0, 0, 0], d: null, gb: null, me: [0, 0], rg: 0, w: 0, hm: 0, dog: 0, v: 0 },
   },
   buyN: 1, done: false, last: 0, ng: 0, tut: {}, seenX: {}, set: { music: 0.7, sfx: 0.8, hap: 1, notation: 'short', calm: false, awake: true, quality: 'auto', silent: false, ring: true, xmas: true, pulse: true, saver: true, eco: false, fuss: 1 },
 });
@@ -52,6 +53,7 @@ export function known(s) {
   // Beat Tape
   knownTape(p.tape);
   // the forum
+  tidy(p.forum);
   return s;
 }
 const NB = i => { const r = [], x = i % 4, y = (i / 4) | 0; if (x > 0) r.push(i - 1); if (x < 3) r.push(i + 1); if (y > 0) r.push(i - 4); if (y < 2) r.push(i + 4); return r; };
