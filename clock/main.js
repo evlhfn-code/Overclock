@@ -260,6 +260,7 @@ class Game {
       // Build Day
       // the Room
       // Beat Tape
+      ['beat', s.p.arc.on && s.p.arc.won > 0 && !s.p.tape.n && T.run && free, { text: 'kev found a tape deck for the arcade. every tape u own is a level. u play the song. like, PLAY it. its in Apps, under Games', btn: 'Got it', at: tab('apps') }],
       // the forum
     ]; const now = this.view.t, rest = now - (this.noteAt || -99) < (s.si.n ? 20 : 13); for (const [id, ok, st] of L) if (ok && !T[id] && (!rest || NOW.has(id))) { this.coach.show({ id, top: 40, ...st }); return; }
   }

@@ -327,5 +327,7 @@ export const ACH = [
   // Build Day
   // the Room
   // Beat Tape
+  ['bt1', 'Side A', 'Play a tape to the end in Beat Tape', s => s.p.tape.n >= 1], ['bt2', 'The B-Side Was Better', 'Win a medal on a side B', s => Object.values(s.p.tape.hi).some(v => v[1] >= 70)], ['bt3', 'No Skips', 'Play a whole side without missing a note', s => Object.keys(s.p.tape.fc).length >= 1], ['bt4', 'Perfect Copy', 'Get 100% on any side of any tape', s => Object.values(s.p.tape.hi).some(v => Math.max(v[0], v[1]) >= 100)],
+  ['bt5', 'Mixtape', 'Win medals on ten different tapes', s => Object.values(s.p.tape.hi).filter(v => Math.max(v[0], v[1]) >= 70).length >= 10], ['bt6', 'Hidden Track', 'Win a medal on a secret tape', s => ['arcade', 'race', 'boss', 'boss2'].some(k => s.p.tape.hi[k] && Math.max(...s.p.tape.hi[k]) >= 70)], ['bt7', 'Please Rewind', 'Win gold on both sides of ten tapes', s => Object.values(s.p.tape.hi).filter(v => v[0] >= 95 && v[1] >= 95).length >= 10],
   // the forum
 ];

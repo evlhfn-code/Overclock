@@ -239,6 +239,8 @@ export const JOBS = [
   // Build Day
   // the Room
   // Beat Tape
+  J('btr', 'ruth', 'beat', 1, 0.01, 'There is a tape deck in the arcade. Play {n} for me, with both hands. Love, Ruth', 'Your left hand is late. So was mine, in 1969. Love, Ruth', { need: s => s.p.arc.on }),
+  J('btk', 'kev', 'tape', 1, 0, 'win {n} new medal in beat tape. use ur thumbs. i use my nose', 'ok my nose is second place now', { need: s => s.p.arc.on && s.p.tape.n > 0 && (s.p.arc.hi.beat || 0) < 60 }),
   // the forum
 ];
 // Story texts: sent once, when their moment comes
@@ -288,6 +290,9 @@ export const TEXTS = [
   // Build Day
   // the Room
   // Beat Tape
+  ['bt1', 'nul', s => s.p.tape.n >= 3, 'i sing along when you do not miss. there are no words. i know all of them'],
+  ['bt2', 'ruth', s => Object.keys(s.p.tape.fc).length >= 1, 'I heard that one through the wall. Not one missed. I put my drumsticks away in 1994. I have just taken them out again. Love, Ruth'],
+  ['bt3', 'kev', s => (s.p.arc.hi.beat || 0) >= 3, 'bro theres tapes in there that i didnt put in there. one is just the arcade. who records an arcade'],
   // the forum
 ];
 
@@ -296,6 +301,7 @@ export const TODAY = [['pkt', 40, 'Catch 40 packets'], ['run', 10, 'Do 10 Runs']
   // Build Day
   // the Room
   // Beat Tape
+  ['beat', 2, 'Play 2 songs in Beat Tape', s => s.p.arc.on],
   // the forum
 ];
 // --- Phone calls: somebody wants something, and there are two answers.
@@ -435,6 +441,7 @@ export const MANUAL = [
   // Build Day
   // the Room
   // Beat Tape
+  ['mic', 'Beat Tape', 'In Apps, under Games. Every tape you own is a level, and its notes are the song itself. 70% is bronze, 85% silver, 95% gold. Silver on side A opens side B, which is a lot busier. The better you play, the bigger the band. Medals also turn up tapes that are in no package. If the sound comes late, there is a key for that.'],
   // the forum
   ['paw', 'Heatsink', 'All data doubles while he naps on the board. Rub him.'],
 ];

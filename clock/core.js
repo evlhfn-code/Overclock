@@ -3,6 +3,7 @@ import { Fx } from '../shared/fx.js';
 import { rng, pick, shuffle } from '../shared/util.js';
 import { KEYS, BENCH, HARD, PROGS, BIOS, BOARDS, CARDS, RAR, KERN, DAEMONS, VIRUS, GATES, ARCH, ADS, ERRORS, ACH } from './data.js';
 import { FIN, RUN, QUIRKS, STICK, SKINS, CANS, SETS, PAIRS, PAIRF, WOKE, AWAKE, JOBS, PEOPLE, starsOf } from './more.js';
+import { knownTape } from './beats.js';
 
 export const byId = a => Object.fromEntries(a.map(x => [x.id, x]));
 export const HW = byId(HARD), NODE = byId(BIOS), BOARD = byId(BOARDS), CARD = byId(CARDS), KER = byId(KERN), DMN = byId(DAEMONS), VIR = byId(VIRUS), GATE = byId(GATES), ARC = byId(ARCH), QUIRK = byId(QUIRKS), STK = byId(STICK);
@@ -33,7 +34,8 @@ export const fresh = () => ({
     // the Room: when it was first seen, and what has been done in it today
     room: { on: 0, day: '', done: {} },
     // Beat Tape: the best result on every tape, and how many milliseconds the sound comes late
-    tape: { hi: {}, off: 0 },
+    // fc: nothing missed (1 side A, 2 side B). tap: how many milliseconds off this player likes to be. pace: how fast the notes come. n: levels played. last, side: what was played last
+    tape: { hi: {}, off: 0, fc: {}, tap: 0, pace: 1, n: 0, last: '', side: 0 },
     // the forum: threads, newest first, and how many of them nobody has read
     forum: { on: 0, th: [], un: 0, n: 0 },
   },
@@ -48,6 +50,7 @@ export function known(s) {
   // Build Day
   // the Room
   // Beat Tape
+  knownTape(p.tape);
   // the forum
   return s;
 }

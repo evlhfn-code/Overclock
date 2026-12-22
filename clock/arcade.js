@@ -8,6 +8,7 @@ import { BOXES } from './more.js';
 import { RUSH } from './stage.js';
 import { Drag, RIVALS } from './drag.js';
 import { Phish, PHISH, skyAt } from './phish.js';
+import { BeatTape } from './beat.js';
 import { Shift } from './shift.js';
 import { KITS } from './night.js';
 const R = Math.random, W = 440, INK = ['#ff5a48', '#ffc21f', '#3fd47a', '#3aa0ff', '#b27bff', '#ff86b8'], DEEP = ['#b8322a', '#b98a08', '#1f8f4c', '#1f66b8', '#7a45c4'];
@@ -17,6 +18,7 @@ export const GAMES = [
   { id: 'drag', name: 'Drag Race', icon: 'turbo', col: '#ff8a5a', say: 'Tap when the needle hits the green, right on the beat. Then mash.', pc: 'Change gear when the needle hits the green, right on the beat. Then mash.', goal: [4, 10, 20], unit: 'rivals', own: 1, soft: 1 },
   { id: 'phish', name: 'Phishing', icon: 'ether', col: '#6fd6ff', say: 'Hold to sink the hook, let go near a fish, reel on the beat. Deeper is stranger.', goal: [6, 16, 32], unit: 'species', own: 1, soft: 1 },
   // Beat Tape
+  { id: 'beat', name: 'Beat Tape', icon: 'sound', col: '#ffc21f', say: 'Every tape you own is a level. Tap the notes as they reach the bar, both thumbs, on the beat.', pc: 'Every tape you own is a level. D F J K or the arrow keys, right when a note reaches the bar.', goal: [5, 20, 45], unit: 'medals', own: 1, soft: 1 },
   { id: 'bug', name: 'Bug Breaker', icon: 'virus', col: '#5fdc8c', say: 'Bounce the cursor. Break the bugs. Drag anywhere to move.', pc: 'Bounce the cursor. Break the bugs. The mouse moves you.', goal: [1500, 5000, 14000], unit: 'points' },
   { id: 'frag', name: 'Defrag', icon: 'raid', col: '#58b7ff', say: 'Tap groups of matching blocks. Bigger groups pay much more. One minute.', pc: 'Break groups of matching blocks. Bigger groups pay much more. One minute.', goal: [5000, 15000, 35000], unit: 'points' },
   { id: 'cable', name: 'Long Cable', icon: 'ether', col: '#ffd23f', say: 'Swipe to steer. Eat packets. Do not bite the cable.', pc: 'Steer with the arrow keys. Eat packets. Do not bite the cable.', goal: [250, 900, 2400], unit: 'points' },
@@ -31,6 +33,7 @@ const HELP = {
   frag: [['Break a group', 'Click', 'Space'], ['Look around', '←', '↑', '↓', '→']],
   cable: [['Steer', '←', '↑', '↓', '→']],
   // Beat Tape
+  beat: [['Play the notes', 'D', 'F', 'J', 'K'], ['The same', '←', '↓', '↑', '→'], ['Flick through the tapes', '←', '→'], ['Turn it over', '↑', '↓'], ['Play this one', 'Space'], ['Stop for a moment', 'P'], ['Sound comes late?', 'T']],
   // the forum
 };
 const MEDAL = ['#c98a4b', '#d5dbe6', '#ffd23f'], BUG = ['.#..#.', '..##..', '######', '#.##.#', '.####.', '#.##.#'], today = () => new Date().toDateString();
@@ -40,7 +43,7 @@ export class Arcade {
   get p() { return this.g.s.p.arc; }
   menu(bd) {
     const g = this.g, A = this.p, fresh = A.day !== today(); bd.append(h('p', { class: 'note', html: `Kev put these on here in 2001. Medals pay out in packages, and every round pays data. ${fresh ? '<b>The first round today comes with a free Sturdy Parcel.</b>' : 'Come back tomorrow for another free parcel.'}` }));
-    for (const G of GAMES) { if (G.prog) continue; const hi = A.hi[G.id] || 0, m = G.goal.filter(x => hi >= x).length; bd.append(h('div', { class: 'row' }, gpic(G.icon, 42, '#4a2d0c', G.col, 8), h('div', {}, h('div', { class: 'nm' }, G.name, h('span', { class: 'meds' }, G.goal.map((x, i) => h('i', { style: i < m ? `background:${MEDAL[i]}` : '' })))), h('p', {}, (g.by !== 'touch' && G.pc) || G.say), h('p', {}, h('b', {}, G.id === 'drag' ? (hi ? `${hi} of ${RIVALS.length} rivals beaten` : 'Not raced yet') : G.id === 'phish' ? (hi ? `${hi} of ${PHISH.length} species` : 'Nothing caught yet') : G.id === 'shift' ? (hi ? `Best shift: ${hi} customer${hi === 1 ? '' : 's'}` : 'Nobody has worked it yet') : hi ? 'Best: ' + fmt(hi) : 'Not played yet'), m < 3 ? `. Next medal at ${fmt(G.goal[m])}.` : '. All medals won.', G.id === 'phish' ? ` ${skyAt().q.name} right now.` : '')), h('div', { class: 'two' }, tap(h('button', { class: 'btn small go', id: 'play_' + G.id }, G.id === 'shift' && A.night ? 'Go on' : 'Play'), () => this.start(G.id)), G.id === 'phish' ? tap(h('button', { class: 'btn small', id: 'dex' }, 'Gear'), () => this.showDex(hi ? 'fish' : 'cab')) : null))); }
+    for (const G of GAMES) { if (G.prog) continue; const hi = A.hi[G.id] || 0, m = G.goal.filter(x => hi >= x).length; bd.append(h('div', { class: 'row' }, gpic(G.icon, 42, '#4a2d0c', G.col, 8), h('div', {}, h('div', { class: 'nm' }, G.name, h('span', { class: 'meds' }, G.goal.map((x, i) => h('i', { style: i < m ? `background:${MEDAL[i]}` : '' })))), h('p', {}, (g.by !== 'touch' && G.pc) || G.say), h('p', {}, h('b', {}, G.id === 'drag' ? (hi ? `${hi} of ${RIVALS.length} rivals beaten` : 'Not raced yet') : G.id === 'phish' ? (hi ? `${hi} of ${PHISH.length} species` : 'Nothing caught yet') : G.id === 'beat' ? (hi ? `${hi} medal${hi === 1 ? '' : 's'}` : 'Nothing played yet') : G.id === 'shift' ? (hi ? `Best shift: ${hi} customer${hi === 1 ? '' : 's'}` : 'Nobody has worked it yet') : hi ? 'Best: ' + fmt(hi) : 'Not played yet'), m < 3 ? `. Next medal at ${fmt(G.goal[m])}.` : '. All medals won.', G.id === 'phish' ? ` ${skyAt().q.name} right now.` : '')), h('div', { class: 'two' }, tap(h('button', { class: 'btn small go', id: 'play_' + G.id }, G.id === 'shift' && A.night ? 'Go on' : 'Play'), () => this.start(G.id)), G.id === 'phish' ? tap(h('button', { class: 'btn small', id: 'dex' }, 'Gear'), () => this.showDex(hi ? 'fish' : 'cab')) : null))); }
     const a = A.hi.rush || 0, m = RUSH.filter(x => a && a <= x).length, n = clamp(g.s.st.best, 4, 12); bd.append(h('div', { class: 'row' }, gpic('cup', 42, '#4a2d0c', '#ff9ec4', 8), h('div', {}, h('div', { class: 'nm' }, 'Stress Test', h('span', { class: 'meds' }, RUSH.map((x, i) => h('i', { style: i < m ? `background:${MEDAL[i]}` : '' })))), h('p', {}, `The first ${n} benchmark fights in a row, on the clock.`), h('p', {}, h('b', {}, a ? `Best: ${a.toFixed(1)} seconds a fight` : 'Not tried yet'), m < 3 ? `. Next medal at ${RUSH[m]} seconds.` : '. All medals won.')), tap(h('button', { class: 'btn small go', id: 'play_rush' }, 'Start'), () => this.stress())));
   }
   // The benchmark fights again, for fun
@@ -149,4 +152,4 @@ export class Arcade {
     c.lineCap = c.lineJoin = 'round'; for (const [w, col] of [[z - 3, '#8a6414'], [z - 8, '#ffd23f'], [3, '#fff3c0']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); s.b.forEach((b, i) => { const X = (b[0] + 0.5) * z, Y = s.y0 + (b[1] + 0.5) * z, p = s.b[i - 1]; if (!i || Math.abs(p[0] - b[0]) + Math.abs(p[1] - b[1]) > 1) { c.moveTo(X, Y); c.lineTo(X + 0.1, Y); } else c.lineTo(X, Y); }); c.stroke(); } const H0 = s.b[0], X = (H0[0] + 0.5) * z, Y = s.y0 + (H0[1] + 0.5) * z; c.fillStyle = '#e8eef8'; c.fillRect(X - 11 - s.pulse * 4, Y - 11 - s.pulse * 4, 22 + s.pulse * 8, 22 + s.pulse * 8); c.fillStyle = '#07060d'; const d = s.d; for (const q of [-5, 5]) c.fillRect(X + d[0] * 4 + (d[0] ? 0 : q) - 2, Y + d[1] * 4 + (d[1] ? 0 : q) - 2, 5, 5); c.fillStyle = '#8d8aa8'; c.font = '30px VT323'; c.fillText('LENGTH ' + s.b.length, 24, this.top + 14); if (this.tt < 2.2) { c.fillStyle = '#fff3d6'; c.font = '38px VT323'; c.textAlign = 'center'; c.fillText(this.hand('SWIPE TO STEER'), W / 2, s.y0 + s.rows * z * 0.3); c.textAlign = 'left'; }
   }
 }
-Object.assign(Arcade.prototype, Drag, Shift); Object.defineProperties(Arcade.prototype, Object.getOwnPropertyDescriptors(Phish)); void lerp;
+Object.assign(Arcade.prototype, Drag, Shift); Object.defineProperties(Arcade.prototype, { ...Object.getOwnPropertyDescriptors(Phish), ...Object.getOwnPropertyDescriptors(BeatTape) }); void lerp;

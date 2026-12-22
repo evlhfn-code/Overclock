@@ -156,6 +156,7 @@ body.wide.over #toasts,body.wide.over.evon #toasts{top:calc(var(--my) - 60px);ri
 /* the Room */
 
 /* Beat Tape */
+.bts{display:flex;flex-direction:column;pointer-events:auto}.btr{display:flex;align-items:center;gap:12px;font:400 22px/1 var(--term);color:#a9a2b8;background:none;padding:2px 9px;border-radius:7px;text-align:left;text-shadow:0 2px 6px #000}.btr b{font-weight:400;width:172px;white-space:nowrap}.btr b::before{content:'';display:inline-block;width:7px;height:14px;border-radius:2px;background:var(--c);margin-right:9px}.btr span{display:flex;gap:4px}.btr i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px #5d5a7d}.btr.on{color:#fff;background:rgba(255,255,255,.1)}@media(hover:hover){.btr:hover{color:#fff}}@media(max-height:620px){.btr{font-size:18px;padding:1px 8px}.btr b{width:150px}}body.btape #arck{display:none}
 
 /* the forum */
 
