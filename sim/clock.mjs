@@ -14,7 +14,7 @@ export function run({ hours = 400, active = 1, log = true, seed = 1 } = {}) {
     steps++; if (ti < tl.length && s.t >= tl[ti] * 3600) { T.push([tl[ti] + 'h', 'e' + lg(s.ever).toFixed(0), 'si e' + lg(s.si.tot).toFixed(1), 'ker e' + lg(s.ker.tot).toFixed(1), 'qb e' + lg(s.qb.tot).toFixed(1), `sw${s.si.n} f${s.ker.n} q${s.qb.n}`, 'exp' + c.exp.toFixed(3) + ' x' + c.tempo.toFixed(1), 'vir' + c.cleaned + ' F' + c.lF.toFixed(1) + '/' + c.lC.toFixed(1) + ' cards' + c.kinds + ' cm' + fmt(c.power.reduce((a, b) => a + b, 0)) + ' lv' + s.p.lv + ' clk' + c.clkL.toFixed(1) + ' run' + (c.runL + Math.log10(c.avgV || 1)).toFixed(1) + ' fl' + c.flowB.toFixed(0)].map(x => String(x).replace('e-Infinity', '-').padEnd(12)).join('')); ti++; }
     const dt = Math.max(0.5, Math.min(30, s.si.t * 0.02, s.t * 0.002));
     const md = mode(); c.tick(dt, md); pl.sim(dt, md === 'active'); c.buyAllProgs(); c.buyAllHW(); c.buyAllNodes();
-    if (s.offers.length) { c.takeBoard(c.bestOffer(c.mastered < 14 && Math.random() < 0.5 ? 'new' : 'best')); }
+    if (s.offers.length) { c.takeBoard(c.bestOffer(c.mastered < 14 && Math.random() < 0.5 ? 'new' : 'best')); s.board.w = 0.6; c.recalc(); /* built by hand, half carefully */ }
     if (s.ker.n) c.buyAllKern();
     if (s.qb.n) { for (const t of [...GATES].reverse()) { const r = c.buyGate(t.id, Infinity, true); if (r.n) c.buyGate(t.id, Math.max(1, Math.floor(r.n * 0.6))); } for (const f of ARCH) if (!s.archs[f.id] && s.qb.cur.gte(f.cost * 1.5)) c.setArch(f.id); for (const f of ARCH) if (s.archs[f.id]) s.arch = f.id; }
     if (s.virus) { if (s.virusT > 900 + s.t * 0.004) c.leaveVirus(); continue; }

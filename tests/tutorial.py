@@ -79,7 +79,7 @@ async def main():
             if await t.ev("G.play.boxN>0") and it%5==1: await tapsel('#boxb'); await g.wait_for_timeout(300); await tapsel('.bxr'); await g.wait_for_timeout(400); continue
             if await t.ev("G.s.p.picks>0") and it%5==2: await tapsel('#lvb'); await g.wait_for_timeout(500); continue
             if await t.ev("G.core.canSwap()&&!!G.s.tut.swap&&!G.cine.on&&!G.stage.f&&!G.running&&G.s.si.t>240"):
-                print('   swapping at',await t.ev('G.s.t')); await t.ev("void G.doSwap()"); await t.step(8,1/20); await g.wait_for_timeout(500); await tapsel('.offer'); await g.wait_for_timeout(500); await t.step(8,1/20)
+                print('   swapping at',await t.ev('G.s.t')); await t.ev("void G.doSwap()"); await t.step(8,1/20); await g.wait_for_timeout(500); await tapsel('.offer'); await g.wait_for_timeout(500); await t.step(3,1/20); check(await t.ev('!!G.build'),'the first swap has no Build Day'); await tapsel('#skip'); await t.step(8,1/20)
             if await t.ev("G.s.si.n>=2"): break
         if got: sheet(got[:6],'tutorial1',.8)
         if got[6:]: sheet(got[6:],'tutorial2',.8)

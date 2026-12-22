@@ -237,6 +237,7 @@ export const JOBS = [
   J('u4', 'nul', 'perfect', 40, 0.04, 'you have a rhythm. {n} more on the beat. i am recording', 'i played it back to myself', { need: s => s.si.n > 3 }),
   J('u5', 'nul', 'face', 3, 0.02, 'pat the monitor. {n} times is normal', 'that is the normal amount', { need: s => s.si.n > 0 }),
   // Build Day
+  J('bd1', 'dale', 'build', 1, 0, 'customer wants one HAND BUILT. next swap u do it urself', 'he asked who built it. i said an artist', { need: s => s.si.n > 2 && s.p.bld.how < 2 && !s.auto.swap }),
   // the Room
   J('rm1', 'lim', 'chore', 2, 0.004, 'A place needs hands, too. Do {n} small things in your room. Step back first. - Lim', 'The room noticed. - Lim', { need: s => s.p.room.on > 0 }),
   // Beat Tape
@@ -292,6 +293,9 @@ export const TEXTS = [
   ['t20', 'karen', s => s.st.best >= 11, 'I have approved its vacation request. I do not know why it has one. Regards, Karen'],
   ['t21', 'nul', s => s.st.best >= 11, 'one benchmark left. i am a little nervous. stay on the line'],
   // Build Day
+  ['bd1', 'dale', s => s.p.bld.n >= 1, 'put a sign on the van. HAND BUILT. its true for one of them'],
+  ['bd2', 'karen', s => s.p.bld.n >= 4, 'Someone filed thermal paste under "food". Again. Regards, Karen'],
+  ['bd3', 'nul', s => s.p.bld.clean >= 2, 'you were careful with the last screw. nobody was ever careful before'],
   // the Room
   ['rm1', 'dale', s => s.p.room.n >= 1, 'u found the rest of the room. i slept on that rug once. its a cd'],
   ['rm2', 'lim', s => s.p.room.n >= 2 && s.st.best >= 4, 'I can see your lamp from my cafe. Now I know when to close. - Lim'],
@@ -312,6 +316,7 @@ const jobsLeft = s => { const d = new Date(), q = s.p.room; return 3 + (s.p.plan
 // --- Dale's list: three small things a day, picked from these, and a good package for all three
 export const TODAY = [['pkt', 40, 'Catch 40 packets'], ['run', 10, 'Do 10 Runs'], ['crit', 25, 'Land 25 crits'], ['pop', 8, 'Close 8 pop-ups'], ['bug', 15, 'Squash 15 bugs'], ['event', 3, 'Get through 3 events'], ['bench', 6, 'Pass 6 benchmarks'], ['swap', 2, 'Swap the board twice'], ['box', 5, 'Open 5 packages'], ['perfect', 60, 'Hit 60 perfect beats'], ['turbo', 5, 'Use Turbo 5 times'], ['melt', 2, 'Reach MELTDOWN twice'], ['soda', 2, 'Drink 2 cans'], ['call', 1, 'Answer the phone'], ['van', 1, 'Buy something from the van'], ['arcade', 2, 'Play 2 rounds of any game', s => s.p.arc.on], ['phish', 4, 'Catch 4 things in Phishing', s => s.p.arc.on], ['fixed', 5, 'Fix 5 PCs on the Night Shift', s => s.p.arc.on], ['race', 1, 'Beat a rival in Drag Race', s => s.p.arc.on && (s.p.arc.hi.drag || 0) < 24], ['pet', 30, 'Rub the cat 30 times', s => s.p.cat.got],
   // Build Day
+  ['build', 1, 'Build a PC by hand', s => s.si.n > 2 && s.p.bld.how < 2 && !s.auto.swap],
   // the Room
   ['chore', 3, 'Do 3 little jobs in the Room', s => s.p.room.on > 0 && jobsLeft(s) >= 3],
   // Beat Tape
@@ -454,6 +459,7 @@ export const MANUAL = [
   ['joy', 'Games', 'After the first swap, Apps gets a Games tab. Medals and the first round of the day pay out in packages. In Drag Race the needle hits the green on the first beat of every bar. In Phishing, reel on the beat and let go when it pulls. The weather out there changes every ten minutes, and Gear has cables and bait. The Night Shift is a card game: buy cards, put them in a good order, decide how hot to run it. It remembers where you stopped.'],
   ['tape', 'Tapes', 'Found in packages. Pick one in More, under Looks. The beat ring follows the tape, so a fast one gives you more beats to hit.'],
   // Build Day
+  ['parts', 'Build Day', 'At a board swap you can put the new PC together yourself. Clean work makes that board up to twice as good at data, and it brings up to 25% more Silicon when it goes. Sloppy work costs nothing. Who builds it is a switch in Board, under Swap.'],
   // the Room
   ['plant', 'The Room', 'Win two benchmarks and a small house shows up on the monitor. It takes a step back from the PC. Everything you earn ends up in there. Three little jobs a day bring a package: the calendar, the clock and the duster, later also the plant, the fish and the cat. Ten things in there are on no list.'],
   // Beat Tape
