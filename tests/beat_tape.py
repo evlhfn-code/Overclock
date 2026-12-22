@@ -33,6 +33,19 @@ async def stepped(t):
     r2=await level('t_beige',0,'{jit:10,fps:20}'); print('again   ',r2['r']['pct'],'%',r2['r']['win']); check(r2['r']['c']==3 and r2['box']==r['box'] and r2['arc']==3,f"the same medals pay twice: {r['box']} > {r2['box']}")
     for _ in range(6): await key('Space'); await t.step(.1)
     check(await ev(A+'.w.ph')=='End','hammering Space skips the result'); await t.step(6); await key('ArrowLeft'); await t.step(1); await key('Space'); await t.step(.2); check(await ev(A+'.w.ph') in('Load','Rack'),'Space does not press a button at the end')
+    # the last note is played, the band still makes noise, and somebody leaves: the result counts, and only once
+    await ev("window.kept=JSON.stringify(G.s.p.tape);0")
+    for how,js in (('Quit',"document.querySelector('#arcq')"),('Esc',None),('the phone goes away','G.pause()'),('something else needs the screen',A+'.quit()')):
+        await ev(f"if(!{A}.on)G.arcade.start('beat');0"); await t.step(1.6); await ev("G.s.p.tape.hi={};G.s.p.tape.n=0;open_('t_beige',0);0"); await t.step(1.7); await ev(f"play(95,{{}},{A}.w.end+3)"); check(await ev(f"[{A}.w.ph,{A}.w.fin].join()")=='Play,1',f'{how}: not in the ending'); m0=await ev('G.s.data.log10()')
+        if how=='Quit': await t.tap('#arcq')
+        elif how=='Esc': await key('Escape')
+        else: await ev(js+';0')
+        k=await ev("(()=>{const s=JSON.parse(localStorage.getItem('overclock'));return [s.p.tape.hi.t_beige,s.p.tape.n]})()"); check(k[0] and k[0][0]>=95 and k[1]==1,f'{how} in the ending: the result is gone ({k})')
+        if how in('Quit','Esc'): check(await ev(f"{A}.w.ph==='End'&&{A}.on"),f'{how} in the ending does not show the result'); await t.step(3); await (t.tap('#arcq') if how=='Quit' else key('Escape'))
+        if how!='the phone goes away': await t.step(1.2); check(await ev(f"!{A}.on"),f'{how} does not leave the game')
+        else: await ev('G.resume();0')
+        check(await ev('G.s.p.tape.n')==1,f'{how}: counted twice')
+    await ev("Object.assign(G.s.p.tape,JSON.parse(kept));0"); await ev(f"if(!{A}.on)G.arcade.start('beat');0"); await t.step(1.6); print('ending   counts, however it is left')
     # 60 ms late, and somebody who only listens
     r=await level('t_chip',0,'{off:60,fps:50}'); q=r['r']['cnt']; print('60 late ',r['r']['pct'],'%',q); check(q[2]>=.9*sum(q) and 86<=r['r']['pct']<=93 and r['r']['c']==2,f'60 ms late should be GREAT and silver: {q}'); check(0<await ev('G.s.p.tape.tap')<=45,'the game does not learn from hits that are always late')
     await ev('G.s.p.tape.tap=0;0'); r1=r; r=await level('t_drive',0,'{idle:1,fps:20}'); print('nobody  ',r['r']['pct'],'%',r['r']['cnt']); check(r['r']['pct']==0 and r['r']['c']==0 and max(r['hi'].get('t_drive',[0]))==0 and r['box']==r1['box'],'doing nothing pays'); await t.step(4)

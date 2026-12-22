@@ -78,7 +78,7 @@ export const BeatTape = {
   u_beat() { const w = this.w, d = w.drag, b = w.dn; w.dn = null; w.drag = null; if (d) { if (d.m < 9) { const k = Math.round((d.x - W / 2) / 165); if (k) this.btPick(w.i + Math.sign(k)); else this.btOpen(); } else this.btPick(Math.round(w.at + clamp(w.v * 0.12, -2.4, 2.4))); w.v = 0; return; } if (b) this.btPush(b); },
   k_beat(c, on, rep) { const f = this['bt' + this.w.ph + 'K']; if (on && f) f.call(this, c, rep); },
   h_beat(x, y) { const w = this.w, b = w.bt.find(q => x > q[1] && x < q[1] + q[3] && y > q[2] && y < q[2] + q[4]); w.ov = b ? b[0] : null; if (b || (w.ph === 'Rack' && y < this.btLay().ry)) this.g.cv.style.cursor = 'pointer'; },
-  q_beat() { this.btDrop(); this.w.song = HUSH; const S = this.g.synth; S.play(HUSH); if (S.ctx) S.tone.frequency.setTargetAtTime(9000, S.ctx.currentTime, 0.1); this.g.tnT = 0; this.g.view.u.glitch = 0; },
+  q_beat() { this.btOver(); this.btDrop(); this.w.song = HUSH; const S = this.g.synth; S.play(HUSH); if (S.ctx) S.tone.frequency.setTargetAtTime(9000, S.ctx.currentTime, 0.1); this.g.tnT = 0; this.g.view.u.glitch = 0; },
   song_beat() { this.g.synth.play(this.w && this.st !== 'end' && this.st !== 'out' && this.G.id === 'beat' && this.been ? this.w.song : HUSH); },
   // Every frame, also while everything stands still. The better it goes, the more of the band is there (flowLayer and hotLayer in band.js)
   mix_beat(S) {
@@ -229,6 +229,8 @@ export const BeatTape = {
   btBeat(ms) { const w = this.w, T = this.btSave; w.pad = 1; hap(4, 0.8, 0); if (!w.live) return; const p = this.btAt(ms) + T.off / 1000 / w.q, per = 4; let d = (p - Math.round(p / per) * per) * w.q * 1000; if (d < -150) d += per * w.q * 1000; w.hits.push(d); if (w.hits.length > 8) w.hits.shift(); w.dev = d; w.devt = w.t; if (w.hits.length < 6) return; const s = w.hits.slice().sort((a, b) => a - b), m = (s[2] + s[3]) / 2; if (s[s.length - 2] - s[1] > 110) return; T.off = clamp(Math.abs(m) < 35 ? 0 : Math.round(m / 5) * 5, -60, 260); T.tap = 0; },
 
   // --- the end
+  // The last note is played and the band still makes noise: from here on the result counts, whatever happens
+  btOver() { const w = this.w; if (!this.on || this.G.id !== 'beat' || !w || w.ph !== 'Play' || !w.fin) return false; this.btEnd(); return true; },
   // The result is paid and saved at once, and shown one thing after the other
   btEnd() {
     const w = this.w, g = this.g, T = this.btSave, A = this.p, q = RACK.find(x => x.id === w.id), side = w.side, pct = Math.floor(this.btPct(true) + 1e-6), full = w.fcb && w.cnt[0] === 0 && !w.void ? 1 : 0, hi = (T.hi[w.id] ||= [0, 0]), was = hi[side], c0 = cup(was), c1 = cup(pct), n0 = cups(T.hi), none = !cup(hi[0]) && !cup(hi[1]), win = []; this.btDrop();
