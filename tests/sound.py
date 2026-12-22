@@ -9,6 +9,8 @@ async def main():
         for id in await pg.evaluate('songs'):
             for h,f,fe,nz in [(.5,.3,0,0)]+([(.95,.95,1,1)] if id in('1','4','6','boss','boss2','night') else []):
                 r=await pg.evaluate(f"window.__nz={nz};song('{id}',{h},{f},{fe},{fe})"); print('song',id.ljust(9),'calm ' if not fe else 'loud ',r); check(r['nan']==0 and r['peak']<=1.0 and r['rms']>-40,f'song {id}: {r}')
+        for id in ('t_beige','t_rave','t_meow','t_wave','boss'): # Beat Tape in its hot phase, the five loudest of its 19 tapes. Rounding off more than a few peaks would sound harsh
+            r=await pg.evaluate(f"tape('{id}',1)"); print('tape',id.ljust(9),'hot  ',r); check(r['nan']==0 and r['over']<.3 and r['peak']<1.6,f'tape {id}: {r}')
         N=await pg.evaluate('names'); out=[]
         for k in N:
             for a in GIVE.get(k,[[]]):
