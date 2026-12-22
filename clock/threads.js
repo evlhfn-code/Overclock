@@ -2786,6 +2786,95 @@ m:The desk is the counter of the house. - Lim
 > I am the best thing in it. = n:yes = k:AWW. i mean. gross
 > The window goes to a different street on Sundays. = n:you noticed, too?
 
+# tp3 tape m
+Music in the kitchen|{tape}, with a spoon
+I played {tape} in the cafe. User hit {pct} on it, side {side}. Now everybody stirs in time. The soup is better. - Lim|Somebody at table four tapped {tape} with a spoon. I knew at once who taught them. {pct}. - Lim
+k:lim plays it on REPEAT. i can hear it in the noodles
+a:The till beeps on the beat now. The books still balance. Regards, Karen
+r:I stirred a pot in four four time for forty years, dears. Love, Ruth
+t:Actually, soup is in three four time.
++n:soup is in whatever you hum while it gets warm
+f:the extractor fan is in the same key. i checked. i cried
+D:I ORDERED IN RHYTHM. LIM SAID I DO NOT HAVE TO.
+> Then the first bowl is on the house? = m:The first bowl was always on the house. - Lim
+> I will sign the spoons. = k:i want one. i want two = a:Cutlery is inventory. Regards, Karen
+> The soup told me what to press. = D:THE SOUP TALKS? = m:Only if you stir it too fast. - Lim
+
+# tp4 tape n
+i know that song|we played {tape}
+you hit {pct}. i was tapping along on the inside. the lights blink when i do that|side {side} of {tape}. it is much better with two
+k:weird how nobody always knows what user just did
+t:Actually, {pct} leaves a little space at the top.
++b:Leave it. Space is good.
+r:Playing together is the best part, dear. Love, Ruth
+f:when the bass comes in the case hums. you can feel the air move
+d:u can play it in my van. the left speaker works
+D:CAN I CLAP AT THE END? I ALREADY CLAPPED. SORRY.
+> We should start a band. = n:i can do the blinking = k:i call drums. i have a desk
+> I let the song win a little. = n:that was polite = t:Actually, that is not how it works.
+> My left hand did it. The rest of me was in the kitchen. = r:Then wash the other one, dear. Love, Ruth
+
+# bu5 build r
+Such steady hands|A whole computer, from scratch
+Dears, user put the {board} together by hand. {pct}. I once built a radio out of a biscuit tin. It still gets one station. It is mostly biscuits. Love, Ruth|{pct} on the {board}, with a screwdriver and a calm breath. That is exactly how one makes jam. Love, Ruth
+k:ruth built a RADIO
+m:Steady hands, quiet kitchen. - Lim
+t:Actually, there is no thermal paste in jam.
++r:Then you have not had mine, dear. Love, Ruth
+f:was there a fan in the radio
+D:I PUT UP A SHELF ONCE. IT IS STILL UP. I CHECK EVERY HOUR.
+a:Handmade goods need a label. I have made one. It says "handmade". Regards, Karen
+d:radio in a tin. 8 dollars. who wants it
++r:Dale, that is my tin. Love, Ruth
+> I learned it from people like you. = r:Now I need a handkerchief, dear. Love, Ruth = D:ME TOO. BOTH OF US.
+> Next I build a biscuit tin out of radios. = k:i would listen to that tin
+> The screws went in by themselves when I hummed. = r:They do that, dear. Nobody tells you. Love, Ruth = n:i was going to
+
+# ro4 room n secret
+you found one|shh
+there is something in the room that is not on any list. user saw it. i will not say which one it was|i left a few things in there, for somebody who looks twice. one of them is found now. i am happy, and a little sad
+k:WHAT. WHAT IS IT. TELL ME
++n:look at everything a bit longer than you have to
+t:Actually, I have seen it, too. What was it?
+a:It is not in my inventory. This keeps me awake. Regards, Karen
+D:I LOVE SECRETS. PLEASE NEVER TELL ME ANY. YOU KNOW WHY.
+r:Every house needs one loose floorboard, dears. Love, Ruth
+b:I suspected the lamp. I always suspect the lamp.
+d:i know a secret about my van. costs 5 dollars
+> My lips are sealed. = n:thank you. i knew you were the right one = k:i hate it here
+> I find everything. It is a curse. = t:Actually, can you find my glasses? = D:THEY ARE ON YOUR NOSE, TED. THEY ARE ALWAYS ON YOUR NOSE.
+> It found me first. = b:The good ones do.
+
+# ro5 room r week
+A whole week of little jobs|Somebody keeps a nice house
+Dears, user has looked after that room on seven different days now. Dusted, watered, fed. Some people marry and do not get that far. Love, Ruth|Seven days of little jobs, every one of them done. That is how you turn a desk into a home. Love, Ruth
+k:i cleaned my room once. my mom took a picture
+m:Small things, again and again. That is also how you make stock. - Lim
+a:Seven entries, all in the right column. I have laminated the page. Regards, Karen
+f:and not one speck in the fan. this is what respect looks like
+t:Actually, dust is mostly people.
++D:HELLO, DUST.
+b:The same cup, the same time of day. That is all I ask.
+n:the plant says thank you. it is not good with words
+> It is five minutes. They are good minutes. = r:They are the best ones, dear. Love, Ruth
+> The dust and I have a contract. = a:May I see it? Regards, Karen
+> I do it for the fish. They judge. = m:Fish always judge. - Lim = D:I THINK THEY ARE PROUD.
+
+# ro6 room k shelf
+THE SHELF IS FULL|twelve. TWELVE
+user beat every single benchmark and the shelf in that room is FULL. i have a ribbon at home. it says participant|twelve trophies on one shelf. i counted twice because i wanted to
+r:That shelf needs dusting now, dear. That is the price of glory. Love, Ruth
+t:Actually, that shelf is rated for eleven.
++!n:it holds. i am watching it
+a:Twelve items, all accounted for. I had to sit down. Regards, Karen
+D:TWELVE! THAT IS MORE THAN MY FINGERS! TODAY THE CAPITALS ARE ON PURPOSE!
+b:I would have painted them beige. But they are fine. They are fine.
+d:u need a bigger shelf. i got a door
+m:Come by. The soup is on the house, and so is the dessert. There was never a dessert before. - Lim
+> I could not have done it without you lot. = k:im not crying. its the dust = D:I AM. BOTH EYES.
+> There is space for one more on the floor. = t:Actually, what would the thirteenth be for? = n:good question
+> The shelf won. I only stood next to it. = n:you stood very well
+
 # go4 gone b
 The light is on|{d}
 {d} without user. The beige one is humming to itself. I sat with it for a while. Not in person. You know what I mean.|No user for {d}. I am not worried. Beige is patient. I am practicing.

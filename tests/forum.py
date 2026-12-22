@@ -14,7 +14,7 @@ window.kept=()=>{const s=JSON.parse(localStorage.getItem('overclock')),a=x=>JSON
 // What an answer pays. Experience also comes from awards, so it is looked at only in the moment of sending
 window.purse=()=>[F.f.n,F.f.th.filter(h=>h.a).length,G.s.p.boxes[0],G.s.p.scrap];window.xp=()=>G.s.p.lv*1e6+G.s.p.xp;
 """
-FORUM="G.s.si.n=2;G.s.p.arc.on=1;G.s.tut.arc=G.s.tut.keys=1;0"
+FORUM="G.s.si.n=2;G.s.p.arc.on=1;G.s.tut.arc=G.s.tut.keys=G.s.tut.room=G.s.tut.beat=1;0"
 class P(T):
     up=False
     def __init__(s,w,h,touch): super().__init__('clock',1,w,h,init="delete window.AudioContext;delete window.webkitAudioContext;",touch=touch)
