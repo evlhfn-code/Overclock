@@ -22,7 +22,7 @@ class P(T):
         await s.ev("window.until=async(f,max)=>{const V=G.view,fr=V.draw;V.draw=()=>{};let ok=f();for(let t=0;t<max&&!ok;t+=1/30){G.frame(1/30);for(let i=0;i<4;i++)await 0;ok=f()}V.draw=fr;return !!ok};0"); await s.draw(); return s
     async def draw(s): await super().step(.05)
     async def step(s,sec): await s.ev(f'until(()=>0,{sec})')
-    async def go(s,js): await s.ev(js); await s.ev(QUIET); await s.ev("G.s.tut.keys=G.s.tut.copy=1;G.s.p.arc.on=1;0"); await s.step(.6)
+    async def go(s,js): await s.ev(js); await s.ev(QUIET); await s.ev("for(const k of ['keys','copy','room','beat','forum'])G.s.tut[k]=1;G.s.p.arc.on=1;0"); await s.step(.6)
     # Steps the game until something is true. wait() is for what takes real time: windows, a held button, a smooth scroll
     async def until(s,js,sec=20): return await s.ev(f'until(()=>{js},{sec})')
     async def wait(s,js,ms=9000):
@@ -53,6 +53,7 @@ async def keys():
         await t.ev("G.ui.open('board','bios');0"); await key('ArrowDown','-G.ui.tree.y',up); await key('ArrowUp','G.ui.tree.y',up); await key('+','G.ui.tree.z',up); await key('-','-G.ui.tree.z',up); await key('Escape','G.ui.tab',lambda a,b:b is None)
         await opens('p','.phone'); await opens('o','.cup'); await opens('k','.keyl','k'); await opens('p','.phone','p'); await opens('o','.cup','o'); await key('q','G.core.coh<1',more,'G.core.coh=1')
         await t.ev("G.coach.show({id:'x',text:'x',btn:'Got it'});0"); await t.step(.6); await K.press('Enter'); await t.step(.6); check(await t.ev('G.coach.cur===null'),'Enter does not answer a note')
+        await key('h','G.room.on',more); check(await t.until("G.room.st==='here'"),'H does not reach the Room'); await K.press('Escape'); check(await t.until('!G.room.on&&!G.top'),'Esc does not leave the Room')
         await key('m','G.synth.mv+G.synth.sv',lambda a,b:a and not b); await key('m','G.synth.mv+G.synth.sv',more)
         await K.press('f'); did.add('f'); check(await t.wait('document.fullscreenElement'),'key f does not fill the screen'); await K.press('f'); check(await t.wait('!document.fullscreenElement&&G.view.W===1366&&G.view.H===633'),'key f does not leave full screen')
         # Tab walks over the buttons, Enter presses the one it is on
@@ -65,11 +66,11 @@ async def keys():
         OPEN="!!document.querySelector('.veil:not(.bye)')"; await K.press('Space'); await t.ev("G.layer.modal({body:'x',buttons:[['Fine',null,'go']]});0"); await K.press('Space'); await t.g.wait_for_timeout(60); check(await t.ev(OPEN),'Space closes a window nobody has read'); await t.g.wait_for_timeout(1000); await K.press('Space'); check(await t.wait('!'+OPEN),'Space does not close a window after a pause')
         await t.ev("G.sure('x','x','x').then(v=>window.said=v);0"); await K.press('2'); await t.g.wait_for_timeout(60); check(await t.ev(OPEN+'&&window.said===undefined'),'a number says yes to a red button'); await K.press('Escape'); check(await t.wait('window.said===false'),'Esc does not say no')
         await t.ev("void G.finale();0"); await t.step(.2); await t.ev('G.cine.fast=30;0'); check(await t.until("document.querySelector('.modal.end')",60),'the ending has no window')
-        for k in ('Space','Enter','1','2'): await t.g.wait_for_timeout(1000 if k=='Space' else 60); await K.press(k)
-        check(await t.ev(OPEN+'&&!G.dead'),'a key answers the ending'); await K.press('Escape'); check(await t.wait('!'+OPEN) and not await t.ev('G.dead'),'Esc does not wake the PC up again'); await t.go(LATE)
+        for k in ('Space','Enter','1','2','Escape'): await t.g.wait_for_timeout(1000 if k=='Space' else 60); await K.press(k)
+        await t.g.wait_for_timeout(400); check(await t.ev(OPEN+'&&!G.dead'),'a key answers the ending'); await K.press('Tab'); await K.press('Enter'); check(await t.wait('!'+OPEN) and not await t.ev('G.dead'),'Tab and Enter do not wake the PC up again'); await t.go(LATE)
         # numbers pick in a window
         await t.ev("G.s.p.picks=1;0"); await t.step(.2); n=await t.ev('G.s.p.lid.length'); await opens('l','.sk',''); await K.press('2'); check(await t.wait(f"G.s.p.lid.length==={n+1}&&G.s.p.picks===0&&!document.querySelector('.veil')"),'a number does not pick a sticker')
-        await t.ev("G.s.offers=G.core.dealBoards();G.ui.offers(i=>{window.took=i;G.s.offers=[]});0"); await K.press('3'); check(await t.wait('window.took===2'),'a number does not pick a board'); await t.wait("!document.querySelector('.veil')")
+        await t.ev("G.s.offers=G.core.dealBoards();G.ui.offers(i=>{window.took=i;G.s.offers=[]});0"); await t.g.wait_for_timeout(700); await K.press('3'); check(await t.wait('window.took===2'),'a number does not pick a board'); await t.wait("!document.querySelector('.veil')")
         await opens('o','.bxr',''); await K.press('1'); check(await t.wait("document.querySelector('.unbox .bx')"),'a number does not open a package')
         for _ in range(60): # Space cuts it open and puts it away
             if not await t.ev("G.play.boxN||document.querySelector('.veil:not(.bye)')?1:0"): break
@@ -250,7 +251,7 @@ EYE="""Object.assign(window,{
  // windows: every button can be brought into sight and pressed
  wins:()=>{const L=[],s=G.s;for(const [n,f] of Object.entries({keys:()=>G.keys.help(),files:()=>G.web.files(),text:()=>G.ui.io(),phone:()=>G.ui.phone.open('jobs'),van:()=>G.ui.phone.open('van'),drinks:()=>G.ui.box.panel(),stickers:()=>{s.p.picks=1;G.ui.box.pick()},boards:()=>{s.offers=G.core.dealBoards();G.ui.offers(()=>{})}})){f();const v=[...document.querySelectorAll('.veil')].pop();if(!v){L.push(n+' does not open');continue}for(const q of out())L.push(n+': '+q);for(const b of v.querySelectorAll('button'))if(seen(b)){b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(!e||!b.contains(e))L.push(n+': nobody can press '+tell(b))}v.remove()}s.offers=[];s.p.picks=0;G.layer.hush();return L},
  // where everything is, without what moves by itself or has another width with every number
- snap:()=>{const o={};document.querySelectorAll('div,button,canvas').forEach((e,i)=>{if(seen(e)&&!e.closest('#toasts,.now'))o[i+' '+tell(e).split(' ')[0]+' in '+(e.parentNode===document.body?'body':tell(e.parentNode).split(' ')[0])]=box(e).map(Math.round).join()});const w=G.world;o.world=[w.W,w.H,w.x0,w.y0,w.x1,w.y1,w.L,w.DW,w.D,w.col].join();o.mon=JSON.stringify([w.mon,G.view.R]);o.css=document.documentElement.style.cssText;o.cls=[...document.body.classList].sort().join();return o}});0"""
+ snap:()=>{const o={};[...document.querySelectorAll('div,button,canvas')].filter(e=>!e.closest('#toasts,.now')).forEach((e,i)=>{if(seen(e))o[i+' '+tell(e).split(' ')[0]+' in '+(e.parentNode===document.body?'body':tell(e.parentNode).split(' ')[0])]=box(e).map(Math.round).join()});const w=G.world;o.world=[w.W,w.H,w.x0,w.y0,w.x1,w.y1,w.L,w.DW,w.D,w.col].join();o.mon=JSON.stringify([w.mon,G.view.R]);o.css=document.documentElement.style.cssText;o.cls=[...document.body.classList].sort().join();return o}});0"""
 async def sizes():
     async with P() as t:
         await t.g.add_style_tag(content=STILL); await t.ev(EYE); n=0

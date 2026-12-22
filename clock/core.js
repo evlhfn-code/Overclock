@@ -30,15 +30,15 @@ export const fresh = () => ({
   auto: { hw: true, prog: true, swap: false, swapX: 2, bios: true, ker: true, board: 'ask', fit: true, fitBy: 'both', run: true },
   // everything version 2 added. All of it survives every reset.
   p: { v: 2, plant: 0, chg: 0, xp: 0, lv: 1, picks: 0, offer: [], stick: {}, lid: [], fin: {}, scrap: 0, boxes: [0, 0, 0, 0, 0], opened: 0, cans: CANS.map(() => 0), jobs: [], jobN: 0, once: {}, msgs: [], sent: {}, un: 0, file: 0, skins: { amber: 1, putty: 1, ring: 1, bare: 1 }, look: { crt: 'amber', case: 'putty', tap: 'ring', hat: 'bare', tape: 'auto' }, ev: {}, evN: 0, cat: { got: 0, pet: 0, t: 0 }, arc: { on: 0, hi: {}, won: 0, day: '', fish: {}, cab: 'usb', own: { usb: 1 }, bait: { cookie: 3, pass: 3 }, hook: 'cookie', baits: 0, aur: 0, night: null, shifts: 0, sun: 0, kit: 'dale', kits: {}, nm: {}, fixed: 0, ns: { cash: 0, lv: 0, over: 0, red: 0 } }, runs: 0, ai: 0, slice: 8, caught: 0, squash: 0, bag: 0, pity: 0, fights: {}, day: '', streak: 0, last: 0, fire: {}, van: null, calls: 0, duo: {}, list: null, lists: 0, hist: { t0: -1, dt: 30, y: [], m: [] }, st: { tap: 0, perf: 0, crit: 0, sync: 0, flow: 0, melt: 0, close: 0, runx: 0, fired: 0, bug: 0, face: 0, gold: 0, best: 0, corner: 0, mile: -1 },
-    // Build Day: builds by hand, how many of them clean, the best one, whether to ask (0), always build (1) or never (2), how many were started, and how often each step was done
-    bld: { n: 0, clean: 0, best: 0, how: 0, seen: 0, k: {} },
+    // Build Day: builds by hand, how many of them clean, the best one, whether to ask (0), always build (1) or never (2), how many were started, how often each step was done, and whether the question who builds it still waits for an answer
+    bld: { n: 0, clean: 0, best: 0, how: 0, seen: 0, k: {}, due: 0 },
     // the Room: the day somebody found the lamp, today and what has been done in it (days are numbers), complete days, the page on the calendar and how many went, packages it has shown, the photo, switches (curt: 1 is closed), what has arrived and when, secrets
     room: { on: 0, day: 0, done: {}, n: 0, cal: 0, torn: 0, px: 0, pic: 0, sw: { lamp: 0, post: 1, lava: 1, fairy: 1, neon: 1, curt: 0 }, seen: {}, sec: {} },
     // Beat Tape: the best result on every tape, and how many milliseconds the sound comes late
     // fc: nothing missed (1 side A, 2 side B). tap: how many milliseconds off this player likes to be. pace: how fast the notes come. n: levels played. last, side: what was played last
     tape: { hi: {}, off: 0, fc: {}, tap: 0, pace: 1, n: 0, last: '', side: 0 },
     // the forum: threads { template, seed, names and numbers, time, posts read, answer }, newest first. st, sn, sr, sa: the pinned thread, how much of it was read and when, the answers. n: posts by the player, c: threads so far, nx: when the next one is due, l: last time somebody looked, u: how often a template was used, k: what was already talked about, d: a reply that is not finished, gb: the guestbook, me: picture and signature, rg: home pages seen, w: fastest typing, hm: troll posts hit, dog: best run of BISCUIT.EXE
-    forum: { on: 0, th: [], st: [], sn: 0, sr: 0, sa: {}, n: 0, c: 0, nx: 0, l: 0, day: '', u: {}, k: [0, 0, 0], d: null, gb: null, me: [0, 0], rg: 0, w: 0, hm: 0, dog: 0, v: 0 },
+    forum: { on: 0, th: [], st: [], sn: 0, sr: 0, sa: {}, n: 0, c: 0, nx: 0, l: 0, day: 0, u: {}, k: [0, 0, 0], d: null, gb: null, me: [0, 0], rg: 0, w: 0, hm: 0, dog: 0, v: 0 },
   },
   buyN: 1, done: false, last: 0, ng: 0, tut: {}, seenX: {}, set: { music: 0.7, sfx: 0.8, hap: 1, notation: 'short', calm: false, awake: true, quality: 'auto', silent: false, ring: true, xmas: true, pulse: true, saver: true, eco: false, fuss: 1 },
 });
@@ -50,7 +50,7 @@ export function known(s) {
   s.offers = s.offers.filter(bd); if (!own(ARC, s.arch)) s.arch = 'stock'; if (!own(VIR, s.virus)) s.virus = null; for (const o of [s.bios, s.boards, s.cards, s.kern, s.dm, s.viruses, s.gates, s.archs, p.fin, p.stick]) for (const k in o) if (typeof o[k] !== 'number') { if (o[k] === true) o[k] = 1; else delete o[k]; }
   p.jobs = p.jobs.filter(j => j && own(WORK, j.id)); p.lid = p.lid.filter(L => L && own(STK, L[0])); p.msgs = p.msgs.filter(m => m && own(PEOPLE, m.w)); if (p.list && !Array.isArray(p.list.L)) p.list = null; if (p.van && !Array.isArray(p.van.L)) p.van = null; const L = fresh().p.look; for (const k in L) if (!SKINS.some(q => q.k === k && q.id === p.look[k])) p.look[k] = L[k];
   // Build Day
-  { const d = p.bld; s.board.w = clamp(+s.board.w || 0, 0, 1); d.best = clamp(+d.best || 0, 0, 1); d.how = [0, 1, 2].includes(d.how) ? d.how : 0; if (!d.k || typeof d.k !== 'object') d.k = {}; for (const k in d.k) if (!STEP_IDS.includes(k) || typeof d.k[k] !== 'number') delete d.k[k]; }
+  { const d = p.bld; s.board.w = clamp(+s.board.w || 0, 0, 1); d.best = clamp(+d.best || 0, 0, 1); d.how = [0, 1, 2].includes(d.how) ? d.how : 0; d.due = d.due ? 1 : 0; if (!d.k || typeof d.k !== 'object') d.k = {}; for (const k in d.k) if (!STEP_IDS.includes(k) || typeof d.k[k] !== 'number') delete d.k[k]; }
   // the Room
   { const q = p.room.seen; for (const k in q) if (typeof q[k] !== 'number' || !(/^(t\d\d?|jar|plant|lava|neon|fairy|dip)$/.test(k) || (k.startsWith('b_') && own(BOARD, k.slice(2))) || SKINS.some(d => d.id === k))) delete q[k]; }
   // Beat Tape

@@ -10,15 +10,22 @@ const lines = (c, L, x, y, lh, size, col = AM) => { c.font = `${size}px VT323`; 
 export const screws = async (g, k, out) => { for (const [x, y] of SCREWS) { const p = g.view.proj(x, y, 0.2); g.sfx.drill(out); hapPattern([[0, 0.6, 0.8, 0.16]]); g.world.burst(p[0], p[1], 12, [0xffe27a, 0xffffff, 0xffa02e], 190, 9, 1, 0.4, 500); await k.wait(out ? 0.2 : 0.15); } };
 const dust = (g, n) => { for (let i = 0; i < n; i++) { const p = g.view.proj(R() * 100, 60 + R() * 70, 0); g.world.part(3, p[0], p[1], (R() - 0.5) * 150, -20 - R() * 60, 0.9 + R() * 0.8, 34 + R() * 46, 0x9a8f7a, 0, 1.4); } };
 
+// The second half of a swap: the new board comes down, gets put together and starts
+const land = async (g, k) => {
+  const { view: v, world: w, s, sfx } = g, U = v.u; U.noBoard = false; U.brz = 0; U.bx = 0; U.reveal = 0; sfx.slide(); await k.tween(0.5, t => { U.by = 14 * (1 - ease.in3(t)); U.brx = 0.25 * (1 - t); }); U.by = 0; U.brx = 0; sfx.thud(); hapPattern([[0, 1, 0.3], [0.05, 1, 0.1, 0.22]]); w.shake = 1; dust(g, 26); await k.tween(0.28, t => { U.by = 0.35 * Math.sin(t * 3.14) * (1 - t); }); const done = await buildDay(g, k);
+  const nm = BOARD[s.board.id].name, t0 = v.t; g.film = (x, C, t) => { cls(x, C); const n = Math.floor((t - t0 - 0.25) * 34); const L = ['SKETCHY BIOS v0.86', 'MEMORY: SOME', 'FOUND NEW HARDWARE:', nm.toUpperCase()]; let q = Math.max(0, n); lines(x, L.map((l, j) => { const o = [l.slice(0, q), j === 3 ? HI : AM]; q = Math.max(0, q - l.length); return o; }), 36, 80, 68, 54); }; sfx.up(); U.fan = 1; await k.tween(1.5, t => { U.on = smooth(0, 0.25, t); U.power = smooth(0.1, 0.5, t); U.reveal = ease.io(clamp((t - 0.15) / 0.85, 0, 1)); U.lum = 0.65 + 0.35 * t; if (R() < 0.3) sfx.type(); }); sfx.boot(); hap(1, 0.8); await (done ? done() : k.wait(0.9));
+}, lit = g => { Object.assign(g.view.u, { by: 0, brx: 0, brz: 0, bx: 0, reveal: 1, power: 1, on: 1, lum: 1, fan: 1, noBoard: false }); g.film = null; g.world.quiet = false; g.song(); };
+// The game was closed while the new boards were lying there, or while somebody asked who builds it. The board still gets put together
+export async function landed(g) { await g.cine.run(async k => { g.skip(true); g.synth.play(null); g.synth.song = null; Object.assign(g.view.u, { on: 0, power: 0, fan: 0, lum: 0.65 }); await land(g, k); }); lit(g); }
+
 export async function swap(g) {
   const { view: v, world: w, core: c, s, sfx } = g, U = v.u, first = !s.si.n; let gain;
   await g.cine.run(async k => {
     g.skip(!first); w.quiet = true; w.pk.length = 0; g.synth.play(null); g.synth.song = null; small(g); g.film = (x, C) => { cls(x, C); lines(x, ['PLEASE WAIT', 'WHILE SOMEBODY', 'PULLS THE PLUG'], 40, 120, 64, 62); }; await k.wait(0.7); sfx.down(); hapPattern([[0, 0.7, 0.2, 0.7]], [[0, 1], [0.7, 0]]);
     await k.tween(0.9, t => { U.power = 1 - t; U.on = 1 - smooth(0.2, 0.9, t); U.fan = 1 - t; U.lum = 1 - 0.35 * t; }); U.on = 0; await screws(g, k, true); sfx.slide(); await k.tween(0.55, t => { U.by = 1.5 * ease.back(t); U.brx = -0.12 * t; }); hap(2, 1); await k.tween(0.6, t => { const e = ease.in3(t); U.by = 1.5 + 15 * e; U.brx = -0.12 - 0.9 * e; U.brz = 0.5 * e; U.bx = -3 * e; }); U.noBoard = true; gain = c.swap(); g.title('+' + fmt(gain) + ' Silicon', first ? 'one board down' : ''); sfx.node(); hapNote(0); await k.wait(first ? 1.7 : 1.1); g.title();
-    let i = 0; if (s.offers.length > 0 && s.auto.board === 'ask') i = await new Promise(r => g.ui.offers(r)); else i = c.bestOffer(s.auto.board); c.takeBoard(i); g.resync(); U.noBoard = false; U.brz = 0; U.bx = 0; U.reveal = 0; sfx.slide(); await k.tween(0.5, t => { U.by = 14 * (1 - ease.in3(t)); U.brx = 0.25 * (1 - t); }); U.by = 0; U.brx = 0; sfx.thud(); hapPattern([[0, 1, 0.3], [0.05, 1, 0.1, 0.22]]); w.shake = 1; dust(g, 26); await k.tween(0.28, t => { U.by = 0.35 * Math.sin(t * 3.14) * (1 - t); }); const done = await buildDay(g, k);
-    const nm = BOARD[s.board.id].name, t0 = v.t; g.film = (x, C, t) => { cls(x, C); const n = Math.floor((t - t0 - 0.25) * 34); const L = ['SKETCHY BIOS v0.86', 'MEMORY: SOME', 'FOUND NEW HARDWARE:', nm.toUpperCase()]; let q = Math.max(0, n); lines(x, L.map((l, j) => { const o = [l.slice(0, q), j === 3 ? HI : AM]; q = Math.max(0, q - l.length); return o; }), 36, 80, 68, 54); }; sfx.up(); U.fan = 1; await k.tween(1.5, t => { U.on = smooth(0, 0.25, t); U.power = smooth(0.1, 0.5, t); U.reveal = ease.io(clamp((t - 0.15) / 0.85, 0, 1)); U.lum = 0.65 + 0.35 * t; if (R() < 0.3) sfx.type(); }); sfx.boot(); hap(1, 0.8); await (done ? done() : k.wait(0.9));
+    let i = 0; if (s.offers.length > 0 && s.auto.board === 'ask') i = await new Promise(r => g.ui.offers(r)); else i = c.bestOffer(s.auto.board); c.takeBoard(i); g.resync(); await land(g, k);
   });
-  Object.assign(U, { by: 0, brx: 0, brz: 0, bx: 0, reveal: 1, power: 1, on: 1, lum: 1, fan: 1, noBoard: false }); g.film = null; w.quiet = false; g.song(); return gain;
+  lit(g); return gain;
 }
 
 export async function format(g) {

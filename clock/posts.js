@@ -106,5 +106,5 @@ const own = (T, k) => Object.prototype.hasOwnProperty.call(T, k), num = x => typ
 export function tidy(f) {
   f.th = f.th.filter(h => h && own(POST, h.i) && num(h.s) && num(h.t) && (!h.a || (Array.isArray(h.a) && POST[h.i].an[h.a[0]]))).slice(0, 24); for (const h of f.th) { if (!h.p || typeof h.p !== 'object') h.p = {}; if (typeof h.p.then !== 'string') delete h.p.then; if (!num(h.n)) h.n = 0; } f.th = f.th.filter(h => knows(POST[h.i], h.p));
   f.st = f.st.filter(num).slice(0, STORY.parts.length); for (const k in f.sa) { const P = STORY.parts[k]; if (!P || !P.an || !Array.isArray(f.sa[k]) || !P.an[f.sa[k][0]]) delete f.sa[k]; }
-  for (const k in f.u) if (!own(POST, k) || !num(f.u[k])) delete f.u[k]; if (f.d && !Array.isArray(f.d)) f.d = null; if (f.gb && !SIGN[f.gb[0]]) f.gb = null; if (!SIGS[f.me[1]]) f.me[1] = 0;
+  for (const k in f.u) if (!own(POST, k) || !num(f.u[k])) delete f.u[k]; if (f.d && !Array.isArray(f.d)) f.d = null; if (!num(f.day)) f.day = 0; if (f.gb && !SIGN[f.gb[0]]) f.gb = null; if (!SIGS[f.me[1]]) f.me[1] = 0;
 }

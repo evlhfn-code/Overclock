@@ -52,7 +52,7 @@ export class Forum {
   must(kind, p = {}, id = null) { if (this.f.on) this.due.push({ kind, p, id }); }
   core(k, d) {
     const s = this.s; if (k === 'crash' && ERRORS[d.i]) this.hear('crash', { code: ERRORS[d.i][0], say: ERRORS[d.i][1], n: fmt(s.st.crash) }, null, d.isNew ? 1.6 : 1); else if (k === 'virus' && VIR[d]) this.hear('virus', { v: VIR[d].name }, d, 1.3);
-    else if (k === 'stage' && !d.quick && d.to <= s.st.best && BENCH[d.from]) this.hear('again', { boss: BENCH[d.from].name });
+    else if (k === 'stage' && !d.quick && d.to <= this.f.k[0] && BENCH[d.from]) this.hear('again', { boss: BENCH[d.from].name });
   }
   play(k, d) {
     const s = this.s, p = s.p; if (k === 'eventend') { const L = s.board.cards.filter(Boolean); this.hear('event', { view: fmt(40 + Math.floor((d.score || 0) * 7)), board: BOARD[s.board.id].name, card: L.length ? CARD[pick(L)].name : '' }, d.id); } else if (k === 'pair' && PAIR[d]) { const q = PAIR[d]; this.hear('pair', { pair: q.name, say: q.say, one: CARD[q.a].name, two: CARD[q.b].name }, null, 1.5); } else if (k === 'star' && d.k === 4) this.must('wake', { old: CARD[d.id].name, card: AWAKE[d.id] });
@@ -171,7 +171,7 @@ export class Forum {
   send() {
     const f = this.f, d = f.d, now = this.now(); if (!d) return null; const t = this.ask(d[0], d[1]); if (!t || d[2] < t.length) return null; f.d = null; const out = { k: d[0], win: [], rank: 0 }; if (d[0] === 'gb') { if (f.gb) return null; f.gb = [d[1], now]; this.pay(out, { xp: 5, box: 0 }); } else {
       const h = this.find(d[0]); if (h === this.pin) { const k = f.st.findIndex((_, i) => STORY.parts[i].an && !f.sa[i]); f.sa[k] = [d[1], now]; this.pay(out, k > 5 ? { xp: 40, box: 3, pick: 1 } : { xp: 20, box: 1 }); } else { h.a = [d[1], now]; const G = POST[h.i].gift; this.pay(out, { xp: 6, scrap: 3 }); if (G === 'box0') this.pay(out, { box: 0 }); else if (G === 'can') this.pay(out, { can: 0 }); else if (G === 'pick') this.pay(out, { pick: 1 }); else if (G === 'scrap') this.pay(out, { scrap: 25 }); }
-      f.n++; const day = new Date(now * 1000).toDateString(); if (f.day !== day) { f.day = day; this.pay(out, { box: 0 }); } this.rise(out); if (this.g.play && this.g.play.count) this.g.play.count('post');
+      f.n++; const z = Math.floor(now / 86400 - new Date(now * 1000).getTimezoneOffset() / 1440); if (z > f.day) { f.day = z; this.pay(out, { box: 0 }); } else if (z < f.day - 1) f.day = z; /* a clock that was set back only waits */ this.rise(out); if (this.g.play && this.g.play.count) this.g.play.count('post');
     }
     this.lst = null; this.count(now); if (this.g.save) this.g.save(); return out;
   }

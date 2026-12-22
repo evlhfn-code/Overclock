@@ -44,7 +44,7 @@ export const SHOP = {
 
 export async function buildDay(g, k) {
   const s = g.s, d = s.p.bld; if (k.fast > 1 || d.how === 2) { await screws(g, k, false); return; } g.save(); // whatever happens now, the new board is in
-  if (d.how === 0 && d.seen >= 3 && !(await ask(g))) { g.sfx.talk(); await screws(g, k, false); return; } d.seen++; const B = new Build(g); g.build = B; return B.play(k);
+  if (d.how === 0 && d.seen >= 3) { d.due = 1; g.save(); const me = await ask(g); d.due = 0; g.save(); if (!me) { g.sfx.talk(); await screws(g, k, false); return; } } d.seen++; const B = new Build(g); g.build = B; return B.play(k);
 }
 // From the fourth board on it is an offer
 const ask = g => new Promise(done => {
@@ -90,7 +90,7 @@ export class Build {
   // A new thing to do: the hint comes at once the first time, later only to a finger that does nothing
   fresh(again) { this.idle = again ? 0.6 : this.new ? 1.75 : 0; this.untip(); } hintNow() { this.idle = this.new ? 1.8 : 0.9; this.untip(); }
   result(w, words) {
-    const { g, b } = this, i = this.i, n = clamp(w, 0, 1), clean = n > 0.985; if (this.got[i]) return; this.got[i] = clean ? 1 : n; this.untip(); this.q.good(i, clean); if (clean) { hapNote(0); g.view.flash(1, 0.95, 0.8, 0.22, 3); } else hap(1, 0.6); this.word(pick(words), clean); this.mark(); g.synth.crew = min(4, i + 1); const p = b.see(b.cur.x, b.cur.y, b.cur.z), W = g.world; if (clean) { W.burst(p[0], p[1], 34, [0xffe27a, 0xffffff, 0xffd23f, 0x8dffb0], 420, 13, 2, 0.9); W.ringAt(p[0], p[1], 40, 260, 0xffe27a, 0.5); }
+    const { g, b } = this, i = this.i, n = clamp(w, 0, 1), clean = n > 0.985; if (this.got[i]) return; this.got[i] = clean ? 1 : n; if (!this.paid) { g.s.board.w = this.w; g.save(); } this.untip(); this.q.good(i, clean); if (clean) { hapNote(0); g.view.flash(1, 0.95, 0.8, 0.22, 3); } else hap(1, 0.6); this.word(pick(words), clean); this.mark(); g.synth.crew = min(4, i + 1); const p = b.see(b.cur.x, b.cur.y, b.cur.z), W = g.world; if (clean) { W.burst(p[0], p[1], 34, [0xffe27a, 0xffffff, 0xffd23f, 0x8dffb0], 420, 13, 2, 0.9); W.ringAt(p[0], p[1], 40, 260, 0xffe27a, 0.5); }
   }
   get w() { return Math.round(this.got.reduce((a, b) => a + b, 0) / this.ids.length * 100) / 100; }
   get clean() { return this.got.every(x => x >= 1); }
