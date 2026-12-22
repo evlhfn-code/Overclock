@@ -27,6 +27,7 @@ export class Web {
   constructor(g) {
     this.g = g; this.ok = true; if (isNative) return; this.ok = claim(); this.was = this.ok ? ME : who(); this.tick = Date.now();
     window.addEventListener('storage', e => e.key === TAB && this.lost()); window.addEventListener('pagehide', () => g.save()); window.addEventListener('blur', () => g.save()); window.addEventListener('pageshow', e => e.persisted && this.lost()); this.timer = setInterval(() => this.watch(), 2000);
+    window.addEventListener('dragstart', e => e.preventDefault()); // marked text would come along with the mouse, and dropping it would ask whether to load that save
     // A file dropped on the page would replace the page
     for (const k of ['dragenter', 'dragover']) window.addEventListener(k, e => e.preventDefault()); window.addEventListener('drop', e => { e.preventDefault(); const d = e.dataTransfer, f = d && d.files[0], t = d && !f && d.getData('text'); if (f) this.read(f); else if (t) this.offer(parse(t)); });
     document.addEventListener('contextmenu', e => /^(TEXTAREA|INPUT)$/.test(e.target.tagName) || e.preventDefault()); window.addEventListener('wheel', e => e.ctrlKey && e.preventDefault(), { passive: false }); // pinching would blow up the page around the game

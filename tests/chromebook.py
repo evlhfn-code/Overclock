@@ -16,7 +16,7 @@ def fresh():
 NULL='--use-angle=null' # a graphics driver that only pretends to draw. Nothing below looks at a picture, and this takes half the time
 # T with what the parts share. Without sound the beat follows the stepped clock, so a player who taps on it always hits it
 class P(T):
-    def __init__(s): super().__init__(F,1,1366,633,init="delete window.AudioContext;delete window.webkitAudioContext;",touch=False)
+    def __init__(s,touch=False): super().__init__(F,1,1366,633,init="delete window.AudioContext;delete window.webkitAudioContext;",touch=touch)
     async def __aenter__(s):
         GL.append(NULL); await super().__aenter__(); GL.remove(NULL); s.K=s.g.keyboard; s.M=s.g.mouse
         await s.ev("window.until=async(f,max)=>{const V=G.view,fr=V.draw;V.draw=()=>{};let ok=f();for(let t=0;t<max&&!ok;t+=1/30){G.frame(1/30);for(let i=0;i<4;i++)await 0;ok=f()}V.draw=fr;return !!ok};0"); await s.draw(); return s
@@ -88,6 +88,9 @@ async def keys():
         for q in (1,z-1):
             await t.ev('G.ui.close();0'); await t.M.move(x,y+q); await t.g.wait_for_timeout(150); await t.M.down(); await t.M.move(x+1,y+q); await t.g.wait_for_timeout(60); await t.M.up(); check(await t.ev('G.ui.tab')=='parts',f'a button does not take a click {q:.0f} px below its upper edge')
         await t.ev('G.ui.close();0')
+        # marking text may end beside the window, and marked text cannot be dragged out of it
+        await t.ev("G.ui.io();0"); await t.g.wait_for_timeout(900); x,y,z=await t.ev("(()=>{const r=document.querySelector('.veil textarea').getBoundingClientRect(),m=document.querySelector('.veil .modal').getBoundingClientRect();return [r.x+30,r.y+20,m.x-60]})()")
+        await t.M.move(x,y); await t.M.down(); await t.M.move(z,y,steps=5); await t.M.up(); await t.g.wait_for_timeout(100); check(await t.ev("document.querySelectorAll('.veil:not(.bye)').length===1&&!!document.querySelector('.veil textarea')"),'marking text closes the window or opens another one'); await t.g.wait_for_timeout(900); await t.M.click(z,y); check(await t.wait("!document.querySelector('.veil')"),'a click beside the save text does not close it')
         # page keys scroll the drawer, and a keyboard with other letters works by the place of its keys
         await t.ev("G.ui.sub.more='set';G.ui.open('more');0"); await t.step(.4); await K.press('PageDown'); check(await t.wait("document.querySelector('#sheet .bd').scrollTop>40"),'Page Down does not scroll the drawer'); await K.press('PageUp'); await t.ev('G.ui.close();0')
         KEY=lambda key,c: t.ev(f"for(const k of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(k,{{key:'{key}',code:'{c}',bubbles:true,cancelable:true}}));0")
@@ -105,6 +108,16 @@ async def keys():
         await t.ev("G.arcade.start('frag');0"); await t.until("G.arcade.st==='play'"); await K.press('Escape'); check(await t.until('!G.arcade.on',3),'Esc does not quit a game')
         await t.ev("void G.doFormat();0"); check(await t.until("G.skipB.classList.contains('ok')",9),'the film of the second format has no Skip'); await key('Escape','G.cine.fast',lambda a,b:b==7); check(await t.until('!G.cine.on',60),'the film does not end')
         names={'Esc':'Escape','←':'ArrowLeft','→':'ArrowRight','↑':'ArrowUp','↓':'ArrowDown'}; did|={'ArrowDown','ArrowUp'}; listed=[names.get(k,k if len(k)>1 else k.lower()) for _,q in rows for k in q if k!='...']; check(set(listed)<=did,f'in the list, but not tested: {set(listed)-did}'); print('keys'.ljust(8),len(rows),'lines in the list,',len(did),'keys work, errors',len(t.errs))
+    # a Chromebook with a touch screen: the map of the BIOS stays where it is under a finger, and the texts talk about fingers
+    async with P(True) as t:
+        await t.go(LATE); await t.ev("G.ui.sub.board='bios';G.ui.open('board');0"); await t.step(.6); await t.g.wait_for_timeout(500)
+        L=await t.ev("(()=>{const v=document.querySelector('.tview').getBoundingClientRect();return [...document.querySelectorAll('.tn')].map(e=>{const r=e.getBoundingClientRect();return [e._n.id,r.x+r.width/2,r.y+r.height/2]}).filter(q=>Math.abs(q[1]-v.x-v.width/2)>50&&q[1]>v.x+30&&q[1]<v.right-30&&q[2]>v.y+30&&q[2]<v.bottom-60).slice(0,3)})()"); check(len(L)==3,f'the map of the BIOS shows {len(L)} chips')
+        a=await t.ev(MAP)
+        for i,x,y in L:
+            await t.g.touchscreen.tap(x,y); await t.g.wait_for_timeout(80); b=await t.ev(MAP); check(b==a,f'the map of the BIOS runs away from a finger: {a} {b}'); check(await t.ev("document.querySelector('.tn.sel')._n.id")==i,'a finger marks another chip than the one it is on')
+        await t.g.wait_for_timeout(800)
+        for _ in range(3): await t.K.press('Tab')
+        check(await t.ev(MAP)!=a,'Tab does not bring a chip into view'); await t.g.touchscreen.tap(700,20); check(await t.ev("G.by")=='touch','a finger does not count as one')
 
 # ---------- games
 # Players inside the page know the rules. What they decide is done with the real keyboard or the real mouse
@@ -130,6 +143,7 @@ async def games():
         # another window has the focus, or the list of keys is open: the game waits. And whoever hammers a key does not start the next round with it
         await J("G.arcade.start('drag');0"); await t.until("A.st==='play'&&A.r.ph==='race'",9); await J("window.dispatchEvent(new Event('blur'));0"); a=await J('A.r.pos'); await t.step(1); check(await J('A.r.pos')==a,'without the focus the race goes on'); await J("window.dispatchEvent(new Event('focus'));0"); check(await t.wait('A.wait===0'),'with the focus the race does not go on'); await t.step(.2); check(await J('A.r.pos')>a,'the race stands still')
         await K.press('k'); check(await t.wait("document.querySelector('.modal.how')&&A.wait"),'K does not show the keys of the game'); await K.press('k'); check(await t.wait("!document.querySelector('.veil')&&!A.wait"),'K does not close them again')
+        await J("G.layer.modal({body:'x',buttons:[['Fine',null,'go']]});0"); await t.step(.1); a=await J('A.r.pos'); await t.step(1); check(await J('A.r.pos')==a,'the race goes on under a window'); await t.g.wait_for_timeout(500); await K.press('Enter'); check(await t.wait("!document.querySelector('.veil')"),'Enter does not close a window over a race'); await t.step(.3); check(await J('A.r.pos')>a,'the race stands still after the window')
         await J("A.score=0;A.over={t:'x',by:'x',big:'x',sub:'a: b'};A.end();0")
         for _ in range(10): await K.press('Space'); await t.step(.2)
         check(await J("A.st==='end'"),'hammering Space starts the next race'); await t.step(.8); await K.press('Space'); check(await J("A.st==='play'"),'Space after a pause does not start the next race'); await K.press('Escape'); await t.until('!A.on',3)
@@ -254,6 +268,8 @@ async def sizes():
         # as narrow as a phone it is the page of the phone, and back again nothing has moved
         for k in ('','parts','more'):
             await t.ev(f"'{k}'?G.ui.open('{k}'):G.ui.close();0"); await size(1366,633,1.5); a=await t.ev('snap()'); at=await t.ev('G.at()'); await size(390,844,0); check(not await t.ev("/wide|three|short/.test(document.body.className)||!!G.world.L"),'390x844 is not the page of the phone: '+await t.ev('document.body.className')); await size(1366,633,0); b=await t.ev('snap()'); D=[f'{q} was {a.get(q)} and is {b.get(q)}' for q in {**a,**b} if a.get(q)!=b.get(q)]; check(not D,f'{k or "main screen"}: after a visit to the size of a phone {len(D)} things are somewhere else: '+'; '.join(D[:5])); await t.step(1.5); await t.draw(); q=await t.ev('G.at()'); check(math.dist(q,at)<12,f'{k or "main screen"}: the chip was at {at} and is at {q}')
+        # pop-ups make room for the drawer
+        await t.ev("G.ui.close();(()=>{const R=Math.random;for(const q of [.999,.5,.01]){Math.random=()=>q;G.popup(3)}Math.random=R})();G.ui.open('parts');0"); await t.g.wait_for_timeout(400); a=await t.ev("[...document.querySelectorAll('.ad')].map(e=>e.getBoundingClientRect().right-G.world.x1)"); check(len(a)==3 and max(a)<0,f'pop-ups lie on the drawer: {a}'); await t.ev('G.closeAds();0')
         # a wide window only draws what moves. The picture has to be the same as without that
         await size(1366,633,1.5); await t.go(LATE); await t.ev('G.s.set.shake=0;0')
         await t.ev("""window.CUT=()=>{const V=G.view,gl=V.g.gl,w=V.w,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),sc=gl.scissor;let n=0;gl.scissor=(...a)=>{n++;sc.apply(gl,a)};const take=on=>{V.ct=on?9:-1e9;V.crtT=9;const r=Math.random;Math.random=()=>.5;V.draw(0);Math.random=r;c.width=V.cv.width;c.height=V.cv.height;x.drawImage(V.cv,0,0);return x.getImageData(0,0,c.width,c.height).data},a=take(0),m=n,b=take(1);gl.scissor=sc;

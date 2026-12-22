@@ -28,7 +28,7 @@ export const fresh = () => ({
   auto: { hw: true, prog: true, swap: false, swapX: 2, bios: true, ker: true, board: 'ask', fit: true, fitBy: 'both', run: true },
   // everything version 2 added. All of it survives every reset.
   p: { v: 2, plant: 0, xp: 0, lv: 1, picks: 0, offer: [], stick: {}, lid: [], fin: {}, scrap: 0, boxes: [0, 0, 0, 0, 0], opened: 0, cans: CANS.map(() => 0), jobs: [], jobN: 0, once: {}, msgs: [], sent: {}, un: 0, file: 0, skins: { amber: 1, putty: 1, ring: 1, bare: 1 }, look: { crt: 'amber', case: 'putty', tap: 'ring', hat: 'bare', tape: 'auto' }, ev: {}, evN: 0, cat: { got: 0, pet: 0, t: 0 }, arc: { on: 0, hi: {}, won: 0, day: '', fish: {}, cab: 'usb', own: { usb: 1 }, bait: { cookie: 3, pass: 3 }, hook: 'cookie', baits: 0, aur: 0, night: null, shifts: 0, sun: 0, kit: 'dale', kits: {}, nm: {}, fixed: 0, ns: { cash: 0, lv: 0, over: 0, red: 0 } }, runs: 0, ai: 0, slice: 8, caught: 0, squash: 0, bag: 0, pity: 0, fights: {}, day: '', streak: 0, last: 0, fire: {}, van: null, calls: 0, duo: {}, list: null, lists: 0, hist: { t0: -1, dt: 30, y: [], m: [] }, st: { tap: 0, perf: 0, crit: 0, sync: 0, flow: 0, melt: 0, close: 0, runx: 0, fired: 0, bug: 0, face: 0, gold: 0, best: 0, corner: 0, mile: -1 } },
-  buyN: 1, done: false, ng: 0, tut: {}, seenX: {}, set: { music: 0.7, sfx: 0.8, hap: 1, notation: 'short', calm: false, awake: true, quality: 'auto', silent: false, ring: true, xmas: true, pulse: true, saver: true, eco: false, fuss: 1 },
+  buyN: 1, done: false, last: 0, ng: 0, tut: {}, seenX: {}, set: { music: 0.7, sfx: 0.8, hap: 1, notation: 'short', calm: false, awake: true, quality: 'auto', silent: false, ring: true, xmas: true, pulse: true, saver: true, eco: false, fuss: 1 },
 });
 // A save from a newer version, or a damaged one: whatever this version has never heard of is left out, so that the rest still plays
 const own = (T, k) => Object.prototype.hasOwnProperty.call(T, k), WORK = byId(JOBS);
@@ -206,7 +206,7 @@ export class Core {
   // Benchmarks near your record turn into a fight and fill slower by themselves. Old ones fly by
   get frontier() { return this.s.stage >= this.s.st.best - 1 && !this.s.virus; }
   bench(g, k) { const s = this.s, over = lg(s.run) - BENCH[s.stage].need; s.boss += g * k * (this.frontier ? 0.62 : 3) * this.benchS * Math.pow(10, clamp(over * 0.12, 0, 1)) / TUNE.bench; if (s.boss >= 1) this.pass(false); }
-  pass(quick) { const s = this.s, i = s.stage; s.boss = -1; s.st.best = Math.max(s.st.best, i + 1); if (i === 11) { s.done = true; this.emit('finale'); return; } s.stage++; this.recalc(); this.emit('stage', { from: i, to: s.stage, quick }); }
+  pass(quick) { const s = this.s, i = s.stage; s.boss = -1; s.st.best = Math.max(s.st.best, i + 1); if (i === 11) { s.done = true; s.last = 1; this.emit('finale'); return; } s.stage++; this.recalc(); this.emit('stage', { from: i, to: s.stage, quick }); }
 
   // --- buying
   buyHW(id, n, dry) { const h = HW[id], s = this.s, r = bulk(s.data, h.cost ** this.priceE, h.g ** this.priceE, s.hw[id], h.max, n); if (dry) return r; if (!r.n) return 0; s.data = s.data.sub(r.cost); if (s.data.lt(0)) s.data = Z(); s.hw[id] += r.n; this.recalc(); return r.n; }

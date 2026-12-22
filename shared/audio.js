@@ -3,7 +3,7 @@ export const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 export class Synth {
   constructor() { this.on = false; this.mv = 0.7; this.sv = 0.8; this.voices = 0; this.song = null; this.step = 0; this.int = 0; this.chord = [60, 64, 67, 71]; this.scale = [0, 2, 4, 7, 9]; this.root = 60; this.heat = 0; }
   start() {
-    if (this.hold) return;
+    this.woke = true; if (this.hold) return; // somebody has touched the page, so from now on there may be sound
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return; let c; try { c = new A({ latencyHint: 'interactive' }); } catch { return; } this.build(c); this.ctx.resume && this.ctx.resume().catch(() => {}); this.timer = setInterval(() => this.pump(), 40);
   }

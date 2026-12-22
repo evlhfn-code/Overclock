@@ -18,7 +18,7 @@ export const poke = e => { if (!seen(e)) return false; fire(e, 'pointerdown', 99
 
 export class Keys {
   constructor(g) {
-    this.g = g; this.held = {}; window.addEventListener('pointerdown', e => { if (e.pointerType !== 'key') { g.by = e.pointerType; this.walk = false; } }, true); window.addEventListener('keydown', e => this.key(e)); window.addEventListener('keyup', e => this.up(code(e))); window.addEventListener('blur', () => this.clear()); document.addEventListener('visibilitychange', () => document.hidden && this.clear());
+    this.g = g; this.held = {}; window.addEventListener('pointerdown', e => { if (e.pointerType !== 'key') { g.by = e.pointerType === 'mouse' ? 'mouse' : 'touch'; this.walk = false; } }, true); window.addEventListener('keydown', e => this.key(e)); window.addEventListener('keyup', e => this.up(code(e))); window.addEventListener('blur', () => this.clear()); document.addEventListener('visibilitychange', () => document.hidden && this.clear());
     const { ui } = g; ui.tb.dataset.key = 'T'; ui.fb.dataset.key = 'C'; ui.gov.dataset.key = 'A'; ui.phone.btn.dataset.key = 'P'; ui.box.btn.dataset.key = 'O'; ui.box.lv.dataset.key = 'L'; ui.scope.dataset.key = 'Q'; for (const k in TAB) ui.nb[TAB[k]].dataset.key = k.slice(-1); if (window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) { document.body.classList.add('keys'); g.by = 'mouse'; }
   }
   // A held key holds its button down until it comes back up

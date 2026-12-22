@@ -25,8 +25,8 @@ export const copyText = (s, ok, no) => {
 };
 // A browser asks the player first, and may say no
 export const askPaste = (cb, no) => { window.__paste = cb; if (port) return post('p'); const c = navigator.clipboard; if (c && c.readText) c.readText().then(cb).catch(() => no && no()); else if (no) no(); };
-let wake = null, awake = false;
-const stayUp = () => { if (!awake || document.hidden || (wake && !wake.released) || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then(l => { if (awake) wake = l; else l.release(); }).catch(() => {}); };
+let wake = null, awake = false, asks = false;
+const stayUp = () => { if (!awake || asks || document.hidden || (wake && !wake.released) || !navigator.wakeLock) return; asks = true; navigator.wakeLock.request('screen').then(l => { asks = false; if (awake) wake = l; else l.release(); }).catch(() => (asks = false)); };
 export const keepAwake = b => { awake = !!b; if (port) return post('k' + (b ? 1 : 0)); if (b) stayUp(); else if (wake) { wake.release().catch(() => {}); wake = null; } };
 if (!port && typeof document !== 'undefined') document.addEventListener('visibilitychange', stayUp); // a hidden page loses it
 export const going = { on: false }; // the game itself starts the page again, so nobody has to be asked
@@ -35,7 +35,7 @@ export const hardReload = () => { if (port) return post('r'); going.on = true; l
 const spare = key => (typeof window !== 'undefined' && !port && String(window.name).startsWith(key + ':') ? window.name.slice(key.length + 1) : null);
 export function readSave(key) {
   if (typeof window !== 'undefined' && window.__NATIVE && window.__NATIVE.save) return window.__NATIVE.save;
-  const n = spare(key); if (n) return n; try { return localStorage.getItem(key); } catch { return null; }
+  const n = spare(key), at = q => { try { return JSON.parse(q).seen || 0; } catch { return -1; } }; let l = null; try { l = localStorage.getItem(key); } catch {} if (!n || !l) return n || l; return at(l) > at(n) ? l : n; // the newer one, because another tab may have played on
 }
 export function dropSave(key) { try { localStorage.removeItem(key); } catch {} if (spare(key)) window.name = ''; }
 // Says whether it worked. The phone always can, a browser may not be allowed to
