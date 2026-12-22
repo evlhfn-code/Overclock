@@ -1,10 +1,10 @@
 // The game as a page in a browser. The app on the phone needs none of this: it saves by itself and there is only one of it.
 // Here two tabs could write over each other, a page may not be allowed to save at all, and a save travels as a file.
 import { h, tap } from '../shared/ui.js';
-import { isNative, packSave, hapNote, readSave, dropSave, hardReload, going } from '../shared/native.js';
+import { isNative, packSave, hapNote, readSave, writeSave, dropSave, readOld, writeOld, hardReload, going } from '../shared/native.js';
 import { time } from '../shared/num.js';
 import { gpic } from './art.js';
-const TAG = 'CLOCK1.', KEY = 'overclock', OLD = 'overclock.before', TAB = 'overclock.tab', ME = Math.random().toString(36).slice(2) + Date.now().toString(36);
+const TAG = 'CLOCK1.', KEY = 'overclock', TAB = 'overclock.tab', ME = Math.random().toString(36).slice(2) + Date.now().toString(36);
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return get(k) === v; } catch { return false; } };
 const who = () => get(TAB), claim = () => put(TAB, ME); let stuck = false; // the game did not start, so nothing it does may touch the save
 
@@ -17,7 +17,7 @@ export const parse = t => {
   return o && o.st && o.board && o.hw ? o : null;
 };
 // The PC that gets replaced stays around once more, in case it was the wrong save
-export const keepOld = s => { if (!isNative && s) put(OLD, s); }, dropOld = () => { try { localStorage.removeItem(OLD); } catch {} };
+export const keepOld = s => { if (!isNative && s) writeOld(KEY, s); }, dropOld = () => { if (!isNative) writeOld(KEY); };
 const fileName = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `Overclock save ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.txt`; };
 const send = json => { const u = URL.createObjectURL(new Blob([packSave(TAG, json)], { type: 'text/plain' })), a = h('a', { href: u, download: fileName() }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); };
 const read = (f, cb) => { if (f.size > 4e6) return cb(null); const r = new FileReader(); r.onload = () => cb(parse(r.result)); r.onerror = () => cb(null); r.readAsText(f); };
@@ -63,12 +63,12 @@ export class Web {
     g.sfx.key(); g.layer.modal({ body: [h('h2', {}, 'Load this save?'), h('p', {}, h('b', {}, w + '.')), h('p', {}, 'It replaces the PC you are playing right now. That one stays under Save files, as the PC before.')], buttons: [['Keep mine', null], ['Load it', () => { g.restore(o); }, 'go']] });
   }
   files() {
-    const g = this.g, old = parse(get(OLD)), b = (t, f, c = '') => tap(h('button', { class: 'btn ' + c }, t), f); g.sfx.key(); const m = g.layer.modal({ body: [h('h2', {}, 'Save files'), h('p', {}, this.ok ? 'The browser remembers your PC, but only here, and only until somebody clears its data. A private window or a guest account forgets it right away. A file is yours.' : 'This page keeps nothing. A file is the only way to take your PC with you.'), h('div', { class: 'fbs' }, b('Download a save file', () => { this.download(); }, 'go'), b('Load a save file', () => this.pick()), b('Copy or paste as text', () => { m.close(); g.ui.io(); }), old && b('Back to the PC before', () => this.offer(old))), h('p', {}, 'Coming from the phone? Tap Back up or restore there, then Copy, send it to yourself and paste it here.')], buttons: [['Close', null]] });
+    const g = this.g, old = parse(readOld(KEY)), b = (t, f, c = '') => tap(h('button', { class: 'btn ' + c }, t), f); g.sfx.key(); const m = g.layer.modal({ body: [h('h2', {}, 'Save files'), h('p', {}, this.ok ? 'The browser remembers your PC, but only here, and only until somebody clears its data. A private window or a guest account forgets it right away. A file is yours.' : 'This page keeps nothing. A file is the only way to take your PC with you.'), h('div', { class: 'fbs' }, b('Download a save file', () => { this.download(); }, 'go'), b('Load a save file', () => this.pick()), b('Copy or paste as text', () => { m.close(); g.ui.io(); }), old && b('Back to the PC before', () => this.offer(old))), h('p', {}, 'Coming from the phone? Tap Back up or restore there, then Copy, send it to yourself and paste it here.')], buttons: [['Close', null]] });
   }
   // What the game shows when it cannot start, or when it breaks again and again. In a browser there are ways out of it
   static sorry(e, late) {
-    const gl = e && e.message === 'webgl2', p = t => h('p', { style: 'margin:0 0 14px' }, t), raw = readSave(KEY), old = get(OLD), msg = h('p', { style: 'margin:0;color:#ffb98a' }); let sure = false; stuck = true;
-    const b = (t, f) => { const x = h('button', { class: 'btn', style: 'margin:0 10px 12px 0;width:auto' }, t); x.addEventListener('click', () => f(x)); return x; }, use = o => { if (!o) { msg.textContent = 'That is not an Overclock save.'; return; } if (raw) keepOld(raw); dropSave(KEY); put(KEY, JSON.stringify(o)); hardReload(); };
+    const gl = e && e.message === 'webgl2', p = t => h('p', { style: 'margin:0 0 14px' }, t), raw = readSave(KEY), old = readOld(KEY), msg = h('p', { style: 'margin:0;color:#ffb98a' }); let sure = false; stuck = true;
+    const b = (t, f) => { const x = h('button', { class: 'btn', style: 'margin:0 10px 12px 0;width:auto' }, t); x.addEventListener('click', () => f(x)); return x; }, use = o => { if (!o) { msg.textContent = 'That is not an Overclock save.'; return; } if (raw) keepOld(raw); o.seen = Date.now(); writeSave(KEY, JSON.stringify(o)); hardReload(); };
     const ways = isNative ? null : h('div', { style: 'margin:0 0 6px' }, !gl && b('Reload', () => hardReload()), raw && b('Download my save', () => { try { send(raw); } catch {} }), !gl && b('Load a save file', () => ask(use)), !gl && old && b('Back to the PC before', () => use(parse(old))), !gl && raw && b('Start over', x => { if (!sure) { sure = true; x.textContent = 'Really? Press again'; return; } keepOld(raw); dropSave(KEY); hardReload(); }), msg);
     document.body.append(h('div', { style: 'position:fixed;inset:0;overflow:auto;background:#1b1512;color:#ffe9c4;padding:12vh 24px 40px;font:600 18px/1.45 "Saira Condensed",sans-serif;z-index:99;-webkit-user-select:text;user-select:text' }, h('div', { style: 'max-width:560px;margin:0 auto' }, h('h1', { style: 'font:800 44px/1 "Saira Extra Condensed",sans-serif;color:#ffb547;margin:0 0 14px' }, gl ? 'No graphics' : late ? 'Something broke' : 'It did not start'),
       gl ? [p('First press the reload key, or Ctrl and R. Often that is all it takes.' + (raw ? ' Your PC is saved.' : '')), p('Overclock draws with WebGL 2, and this browser does not offer it right now. If reloading does not help, restart the Chromebook and look for updates in Settings under About ChromeOS.'), p('On other computers: use a current Chrome, Edge, Firefox or Safari, and switch on graphics acceleration in its settings.'), ways] : [p(`${late ? 'Your progress is saved.' : 'Your save is untouched.'} ${isNative ? 'Close the app and open it again.' : 'Reload the page.'} If this comes back, the text below says why.`), ways, h('pre', { style: 'white-space:pre-wrap;font:13px/1.4 monospace;color:#ffb98a' }, String((e && e.stack) || e).slice(0, 900))])));

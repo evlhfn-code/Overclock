@@ -31,14 +31,19 @@ export const keepAwake = b => { awake = !!b; if (port) return post('k' + (b ? 1 
 if (!port && typeof document !== 'undefined') document.addEventListener('visibilitychange', stayUp); // a hidden page loses it
 export const going = { on: false }; // the game itself starts the page again, so nobody has to be asked
 export const hardReload = () => { if (port) return post('r'); going.on = true; location.reload(); setTimeout(() => { going.on = false; if (window.__stuck) window.__stuck(); }, 4000); };
-// Where a browser keeps nothing for the page, the name of its window still carries the save over a reload
-const spare = key => (typeof window !== 'undefined' && !port && String(window.name).startsWith(key + ':') ? window.name.slice(key.length + 1) : null);
+// The name of the window carries the save over a reload as well. Some browsers keep nothing for a page that was opened as a file,
+// and Chrome now and then reloads such a page with an old copy of its storage. The newer of the two counts. Behind a line break comes the PC before
+const word = key => (typeof window !== 'undefined' && !port && String(window.name).startsWith(key + ':') ? window.name.slice(key.length + 1).split('\n') : []);
+const say = (key, s, old = word(key)[1]) => { window.name = key + ':' + s + (old ? '\n' + old : ''); }, ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const newer = (n, l) => { const at = q => { try { return JSON.parse(q).seen || 0; } catch { return -1; } }; return !n || !l ? n || l || null : at(l) > at(n) ? l : n; }; // another tab may have played on, so the storage can be newer, too
 export function readSave(key) {
   if (typeof window !== 'undefined' && window.__NATIVE && window.__NATIVE.save) return window.__NATIVE.save;
-  const n = spare(key), at = q => { try { return JSON.parse(q).seen || 0; } catch { return -1; } }; let l = null; try { l = localStorage.getItem(key); } catch {} if (!n || !l) return n || l; return at(l) > at(n) ? l : n; // the newer one, because another tab may have played on
+  const s = newer(word(key)[0], ls(key)); return s && s.startsWith('{"gone"') ? null : s;
 }
-export function dropSave(key) { try { localStorage.removeItem(key); } catch {} if (spare(key)) window.name = ''; }
+export const readOld = key => newer(word(key)[1], ls(key + '.before'));
+export function writeOld(key, s) { say(key, word(key)[0] || '', s || ''); try { if (s) localStorage.setItem(key + '.before', s); else localStorage.removeItem(key + '.before'); } catch {} }
+export function dropSave(key) { try { localStorage.removeItem(key); } catch {} if (!port) say(key, `{"gone":1,"seen":${Date.now()}}`); }
 // Says whether it worked. The phone always can, a browser may not be allowed to
-export function writeSave(key, str) { post('s' + str); if (!port) try { localStorage.setItem(key, str); if (localStorage.getItem(key) !== str) throw 0; if (spare(key)) window.name = ''; } catch { window.name = key + ':' + str; return false; } return true; }
+export function writeSave(key, str) { if (port) { post('s' + str); return true; } say(key, str); try { localStorage.setItem(key, str); return localStorage.getItem(key) === str; } catch { return false; } }
 export const packSave = (tag, json) => tag + btoa(unescape(encodeURIComponent(json)));
 export function unpackSave(tag, s) { s = (s || '').trim().replace(/\s+/g, ''); if (!s.startsWith(tag)) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(s.slice(tag.length))))); return o && typeof o === 'object' ? o : null; } catch { return null; } }
