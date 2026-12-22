@@ -135,7 +135,7 @@ async def games():
         async def click(x=220,y=400): await point(x,y); await M.down(); await M.up()
         # Esc while a game is still loading: the monitor goes back and the race engine is quiet
         await J("G.sfx.engine=(f=>(...a)=>{window.rpm=a[0];return f.apply(G.sfx,a)})(G.sfx.engine);0")
-        for id in ('drag','shift','bug'):
+        for id in ('drag','shift','bug','beat','forum'):
             for sec in (.03,.45): await J(f"G.arcade.start('{id}');0"); await t.step(sec); await K.press('Escape'); await t.step(1.2); check(await J("!A.on&&G.view.u.full===0&&!window.rpm&&!/\\b(arc|cine)\\b/.test(document.body.className)"),f'{id}: Esc after {sec} s leaves something behind')
         # Night Shift with the keyboard alone: another slot, a tool on the second card, a card one slot further
         await J("G.arcade.start('shift');0"); await t.until("A.st==='play'",3); await K.press('Space'); await J("A.N.cash=99;A.N.shelf[3]={k:'tool',id:'driver'};0"); n=await J('A.N.open.length'); await K.press('6'); await K.press('Enter'); check(await J('A.N.open.length')==n+1,'shift: 6 and Enter do not open a slot')
