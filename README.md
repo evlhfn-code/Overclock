@@ -1,6 +1,6 @@
 # Overclock
 
-An incremental game for iPhone about a dusty old PC that you push far past what is good for it. Tap the chip on the beat, ride the red without crashing, set off chains of expansion cards, and swap, format and leap your way through hundreds of hours. There is a cat.
+An incremental game about a dusty old PC that you push far past what is good for it, for iPhone and for any computer with a browser. Tap the chip on the beat, ride the red without crashing, set off chains of expansion cards, and swap, format and leap your way through hundreds of hours. There is a cat.
 
 ![Six screens from the game: a Run on the motherboard, two from Night Shift, Phishing under northern lights, a Drag Race at sunset, and the safe with its dial](docs/preview.jpg)
 
@@ -14,14 +14,25 @@ An incremental game for iPhone about a dusty old PC that you push far past what 
 
 Everything is drawn and played by the game's own code. It carries no pictures or sound files, only fonts and the app icon.
 
-## Install
+## Play on a computer or a Chromebook
+
+1. Download [`dist/Overclock.html`](dist/Overclock.html) (the arrow at the top right of that page). It is one file and needs no internet.
+2. Open it. On a Chromebook: Files app, Downloads, double-click.
+
+Mouse, trackpad, touch screen and keyboard all work. Press `K` in the game for the list of keys, `F` for full screen.
+
+Your PC is saved in the browser you play in. More, then Settings, then Save files turns it into a file that you can keep or take to another computer. A newer `Overclock.html` opens the same save, also when it has another name.
+
+## Play on an iPhone
 
 1. Download [`dist/Overclock.ipa`](dist/Overclock.ipa). It is not signed.
 2. Sign and install it with a signing app on the phone, such as KSign. It needs iOS 15 or newer.
 
-Install newer builds over the old one to keep your save. More, then Settings, has a code to back it up.
+Install newer builds over the old one to keep your save. More, then Settings, has a code to back it up. The same code moves a save between the phone and a computer.
 
-Status: version 2.0, build 5. It passes its tests in Chromium and in Safari's engine on a computer. It has not been confirmed on a real iPhone yet.
+## Status
+
+Version 2.0. The app is build 5, the page for computers has the same content with its own layout, mouse and keyboard on top. Both pass their tests in Chromium, the app also in Safari's engine. Neither has been confirmed on a real iPhone or a real Chromebook yet.
 
 ## Build it yourself
 
@@ -31,6 +42,7 @@ No Mac needed, Linux with Node and Python will do.
 tools/setup.sh                   once
 node tools/build.mjs clock dev   then open build/clock/index.html in a browser
 python3 tools/pack.py clock      writes dist/Overclock.ipa
+node tools/build.mjs clock html  writes dist/Overclock.html
 ```
 
 `tools/setup.sh tests` and `python3 tests/run.py` run the tests. [NOTES.md](NOTES.md) has the plan and the balance numbers, [CLAUDE.md](CLAUDE.md) explains how the code is organized.

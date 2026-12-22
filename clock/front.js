@@ -12,7 +12,8 @@ export class Front {
   // The cup holder. There is always some disc in it
   tray() { const g = this.g, on = !this.tr.classList.contains('out'); if (on) { const [t, c] = pick(DISCS); this.disc.firstChild.textContent = t; this.disc.style.setProperty('--c', c); } this.tr.classList.toggle('out', on); this.cd.classList.toggle('out', on); g.sfx.drawer(on ? 1 : 0); hap(2, 0.7); }
   tick(dt) {
-    if (!this.g.world.L || (this.t -= dt) > 0) return; this.t = 1; const L = this.g.s.p.lid, w = this.pl.clientWidth, H = this.pl.clientHeight, k = w + 'x' + H + L.map(q => q.join()).join(); if (k === this._k) return; this._k = k; this.pl.innerHTML = ''; if (H < 58) return;
+    if (!this.g.world.L || (this.t -= dt) > 0) return; this.t = 1; const L = this.g.s.p.lid, C = this.pl.parentNode; if (this.cd.offsetHeight) this.ch = this.cd.offsetHeight + 20; C.classList.toggle('low', L.length > 0 && C.clientHeight - this.fd.offsetHeight - (this.ch || 0) < 58); const w = this.pl.clientWidth, // a low window has room for the CD drive or the stickers
+      H = this.pl.clientHeight, k = w + 'x' + H + L.map(q => q.join()).join(); if (k === this._k) return; this._k = k; this.pl.innerHTML = ''; if (H < 58) return;
     const z = Math.min(86, Math.max(50, H * 0.42)); for (const [id, x, y, a] of L.slice(-46)) { const e = sticker(id, z); e.style.transform = `translate(${(x * (w - z * 0.86) - z * 0.07).toFixed(1)}px,${(y * (H - z * 0.86) - z * 0.07).toFixed(1)}px) rotate(${a}rad)`; this.pl.append(e); }
   }
 }

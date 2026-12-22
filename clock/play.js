@@ -114,7 +114,7 @@ export class Play {
     if (!this.busy && up && !s.virus && s.t > 110) { if (!ev && this.quiet) return; if (ev) { ev.t += dt; if (ev.t >= ev.d) this.endEvent(); } else if (s.boss < 0 && (this.evIn -= dt * (s.set.fuss ?? 1)) < 0) this.startEvent(); }
   }
   // --- Dale's van: four things at a time, paid for in scraps
-  get van() { const p = this.p; if (!p.van || !p.van.L || Date.now() >= p.van.t) this.restock(); return p.van; }
+  get van() { const p = this.p; if (!p.van || !p.van.L || Date.now() >= p.van.t || p.van.t - Date.now() > 36e5) this.restock(); return p.van; }
   restock() {
     const s = this.s, p = this.p, L = []; for (let i = 0; i < 2; i++) { const id = drawCard(s, this.c.luck * 2.5, 0.4, k => !L.some(o => o.id === k.id)), r = RAR[id], f = this.roll(2 * this.c.luck), up = f > (p.fin[id] || 0); L.push({ k: 'card', id, f: up ? f : 0, n: [6, 4, 3, 2, 1][r], c: Math.round([14, 32, 85, 230, 700][r] * (up ? [1, 1.6, 2.6, 5, 11, 26][f] : 1)) }); }
     if (R() < 0.5) { const q = R(), t = q < 0.5 ? 0 : q < 0.8 ? 1 : q < 0.95 ? 2 : 3; L.push({ k: 'box', t, c: [18, 45, 130, 420][t] }); } else L.push({ k: 'can', i: Math.floor(R() * 6), n: 2, c: 16 }); const S = SKINS.filter(k => k.r && !p.skins[k.id]); if (S.length && R() < 0.7) { const k = pick(S); L.push({ k: 'skin', id: k.id, c: [0, 40, 90, 220, 600][k.r] }); } else L.push({ k: 'pick', c: 150 + 14 * p.lv }); p.van = { t: Date.now() + 30 * 6e4, L };

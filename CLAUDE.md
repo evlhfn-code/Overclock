@@ -1,6 +1,6 @@
 # Overclock
 
-An incremental game about a dusty PC, for iPhone. It is one HTML page (own WebGL2 engine, own synth, DOM for the menus) inside a small Objective-C app. It builds on Linux without Xcode. The player signs the `.ipa` with KSign on the phone.
+An incremental game about a dusty PC, for iPhone and for computers. It is one HTML page (own WebGL2 engine, own synth, DOM for the menus). On the phone it sits inside a small Objective-C app, which builds on Linux without Xcode, and the player signs the `.ipa` with KSign on the phone. On a computer, a Chromebook above all, the page itself is the game: `dist/Overclock.html`, downloaded and opened as a file.
 
 `NOTES.md` has the state of the game, the plan for the next build, ideas, balance numbers and what has never been tested. Read it before starting on features, and keep it up to date.
 
@@ -18,6 +18,7 @@ python3 tests/run.py all         every test, before a build goes to a phone
 python3 tests/films.py           one test alone
 npm run lint
 python3 tools/pack.py clock      release build, writes dist/Overclock.ipa
+node tools/build.mjs clock html  release build for a computer, writes dist/Overclock.html
 sim/balance.sh 300               simulated players: hours until every milestone
 ```
 
@@ -38,7 +39,8 @@ sim/balance.sh 300               simulated players: hours until every milestone
 2. `python3 tools/pack.py clock`, then `python3 tests/run.py all` (some of the tests play the packed app).
 3. `python3 tests/old_saves.py keep 2.1-build-6` keeps a save of this version for later.
 4. Look at the pictures: `tests/pictures.py`, `tests/phones.py se3,p16,pmax,ipad`, `tests/night_pictures.py`.
-5. Update `NOTES.md` and commit with `dist/Overclock.ipa`, because that is where the phone downloads it from.
+5. `node tools/build.mjs clock html`, so that the page for computers has the same content.
+6. Update `NOTES.md` and commit with `dist/Overclock.ipa` and `dist/Overclock.html`, because that is where they get downloaded from.
 
 ## Where things are
 
@@ -49,13 +51,16 @@ sim/balance.sh 300               simulated players: hours until every milestone
 | `main.js` | The game loop, input, what the PC says, the monitor, the tutorial notes |
 | `view.js`, `geo.js`, `world.js`, `stage.js` | WebGL scene and shaders, models, things on the board, the live show (Runs, events, fights, the cat) |
 | `ui.js`, `box.js`, `phone.js`, `safe.js`, `style.css` | Panels, packages and stickers, the phone, the safe |
+| `wide.js`, `front.js`, `keys.js`, `web.js` | Only on a computer: the columns, the front of the case, the keyboard, tabs and save files |
 | `arcade.js`, `drag.js`, `phish.js`, `night.js` + `shift.js` | Games on the monitor. Night Shift has its rules in `night.js` and its show in `shift.js` |
 | `sound.js`, `band.js`, `tapes.js`, `shared/audio.js` | Sound effects and songs, instruments, collectable songs, the synth |
 | `cine.js`, `face.js`, `toys.js`, `art.js` | Reset films, the PC's face, sprites, icons and card faces |
 
 ## Things that bite
 
-- **All arcade games share one prototype.** A game with the id `x` has `i_x` (start), `t_x(dt)`, `d_x`/`m_x`/`u_x` (touch) and `p_x(c, t)` (paint). Every other method name must be different from those of all the other games.
+- **All arcade games share one prototype.** A game with the id `x` has `i_x` (start), `t_x(dt)`, `d_x`/`m_x`/`u_x` (touch), `k_x(code, down, repeat)` (keyboard), `h_x(x, y)` (mouse without a button) and `p_x(c, t)` (paint). Every other method name must be different from those of all the other games.
+- **There are two layouts.** Upright is the phone. In a window wider than tall the PC only gets a part of the screen: use `world.x0`, `x1`, `cx`, `zw`, `y0`, `y1` instead of `w.W` and `w.H`, and `ui.over` (a drawer covers the PC) instead of `ui.tab`. On the phone they mean the same.
+- **Everything needs a mouse and a key.** `ui.open` or a new window with `.btns` gets Enter, Esc and the numbers by itself (`win()` in `keys.js`), anything else must be added there. Texts that say TAP go through `arcade.hand()`.
 - **The monitor is a CRT shader and washes out bright areas.** Use dark fills with bright lines and text.
 - **The label texture is full at 40 cards.** Card 41 needs a new spot in `labels()` in `art.js`.
 - **Balance works on a log scale.** Capped multipliers, even x100, hardly change the time to beat. Permanent ones add up. Run `sim/balance.sh` after touching numbers.

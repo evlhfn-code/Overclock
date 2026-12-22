@@ -3,8 +3,9 @@ export const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 export class Synth {
   constructor() { this.on = false; this.mv = 0.7; this.sv = 0.8; this.voices = 0; this.song = null; this.step = 0; this.int = 0; this.chord = [60, 64, 67, 71]; this.scale = [0, 2, 4, 7, 9]; this.root = 60; this.heat = 0; }
   start() {
+    if (this.hold) return;
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); return; }
-    const A = window.AudioContext || window.webkitAudioContext; if (!A) return; this.build(new A({ latencyHint: 'interactive' })); this.ctx.resume && this.ctx.resume().catch(() => {}); this.timer = setInterval(() => this.pump(), 40);
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return; let c; try { c = new A({ latencyHint: 'interactive' }); } catch { return; } this.build(c); this.ctx.resume && this.ctx.resume().catch(() => {}); this.timer = setInterval(() => this.pump(), 40);
   }
   build(ctx) {
     this.ctx = ctx; const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
@@ -26,7 +27,8 @@ export class Synth {
   v(o) { try { this.tone1(o); } catch (e) { if (this.offline) throw e; } }
   n(o) { try { this.noise1(o); } catch (e) { if (this.offline) throw e; } }
   tone1(o) {
-    const c = this.ctx; if (!c || c.state !== 'running' && !this.offline) return; if (this.voices > 64 && !this.offline) return; const t = Math.max(c.currentTime, o.t ?? c.currentTime), d = o.d ?? 0.2, a = o.a ?? 0.004, r = o.r ?? 0.08, bus = o.m ? this.music : this.sfx, vol = (o.v ?? 0.2) * (o.m && this.song ? this.song.gain || 1 : 1); if (vol <= 0.0005) return;
+    const c = this.ctx; if (!c || c.state !== 'running' && !this.offline) return; if (!this.offline && (this.voices > 64 || !(o.m ? this.mv : this.sv))) return; // a voice nobody hears would cost as much as a loud one
+    const t = Math.max(c.currentTime, o.t ?? c.currentTime), d = o.d ?? 0.2, a = o.a ?? 0.004, r = o.r ?? 0.08, bus = o.m ? this.music : this.sfx, vol = (o.v ?? 0.2) * (o.m && this.song ? this.song.gain || 1 : 1); if (vol <= 0.0005) return;
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); if (o.s !== undefined) { g.gain.setTargetAtTime(vol * o.s, t + a, d * 0.3); g.gain.setTargetAtTime(0, t + d, r / 3); } else g.gain.setTargetAtTime(0, t + a, d / 3.2);
     const end = t + a + d + (o.s !== undefined ? r * 2 : d * 0.9); let last = g; if (o.c) { const f = c.createBiquadFilter(); f.type = o.ft || 'lowpass'; f.Q.value = o.q ?? 0.8; f.frequency.setValueAtTime(o.c, t); if (o.ce) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.ce), t + (o.ct ?? d)); f.connect(g); last = f; }
     const mk = (det, w) => { const s = c.createOscillator(); s.type = w; s.frequency.setValueAtTime(o.f, t); if (o.fe) s.frequency.exponentialRampToValueAtTime(Math.max(10, o.fe), t + (o.ft2 ?? d)); if (det) s.detune.value = det; if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(s.detune); l.start(t); l.stop(end); } s.connect(last); s.start(t); s.stop(end); return s; };
@@ -35,7 +37,7 @@ export class Synth {
   }
   route(g, o, bus) { let x = g; if (o.p && this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.p)); g.connect(p); x = p; } x.connect(bus); if (o.rv) { const k = this.ctx.createGain(); k.gain.value = o.rv; x.connect(k); k.connect(o.m ? this.mrev : this.srev); } if (o.dl) { const k = this.ctx.createGain(); k.gain.value = o.dl; x.connect(k); k.connect(this.mdel); } }
   noise1(o) {
-    const c = this.ctx; if (!c || c.state !== 'running' && !this.offline) return; if (this.voices > 64 && !this.offline) return; const t = Math.max(c.currentTime, o.t ?? c.currentTime), d = o.d ?? 0.1, s = c.createBufferSource(); s.buffer = this.nb; s.loop = true; const f = c.createBiquadFilter(); f.type = o.ft || 'highpass'; f.Q.value = o.q ?? 0.7; f.frequency.setValueAtTime(o.f ?? 6000, t); if (o.fe) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.fe), t + d);
+    const c = this.ctx; if (!c || c.state !== 'running' && !this.offline) return; if (!this.offline && (this.voices > 64 || !(o.m ? this.mv : this.sv))) return; const t = Math.max(c.currentTime, o.t ?? c.currentTime), d = o.d ?? 0.1, s = c.createBufferSource(); s.buffer = this.nb; s.loop = true; const f = c.createBiquadFilter(); f.type = o.ft || 'highpass'; f.Q.value = o.q ?? 0.7; f.frequency.setValueAtTime(o.f ?? 6000, t); if (o.fe) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.fe), t + d);
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((o.v ?? 0.1) * (o.m && this.song ? this.song.gain || 1 : 1), t + (o.a ?? 0.002)); g.gain.setTargetAtTime(0, t + (o.a ?? 0.002) + (o.h ?? 0), d / 3.2); s.connect(f); f.connect(g); this.route(g, o, o.m ? this.music : this.sfx); s.start(t, Math.random()); s.stop(t + d * 1.9 + (o.a ?? 0) + (o.h ?? 0)); this.voices++; s.onended = () => { this.voices--; g.disconnect(); };
   }
   kick(t, v = 0.5, f = 118) { this.v({ t, f, fe: 42, ft2: 0.09, w: 'sine', d: 0.3, v, m: 1, a: 0.002 }); this.n({ t, d: 0.018, v: v * 0.16, f: 2600, m: 1 }); if (this.pumpK) { const g = this.duck.gain; g.setValueAtTime(1 - this.pumpK, t); g.linearRampToValueAtTime(1, t + 0.2); } }

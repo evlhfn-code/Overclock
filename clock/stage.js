@@ -10,6 +10,7 @@ import { WARM, RAINBOW } from './world.js';
 const R = Math.random, hx = c => parseInt(c.slice(1), 16), sg = n => (R() < 0.5 ? -n : n);
 export const HELP = ['Tap the icons', 'Tap the right answer', 'Bugs yes, mines no', 'Close everything', 'Tap on the beat', 'Tap where it strikes', 'Pick the right reply', 'Catch the mouse', 'Turn the red ones green', 'Watch, then repeat', 'Pop them big. Not too big', 'All of it'];
 const TALK = [['how are you?', 'good', 'moist', '7'], ['do you like me?', 'yes', 'who', 'error'], ['favorite color?', 'beige', 'soup', 'tuesday'], ['what is 2 + 2?', '4', 'fish', '22'], ['are you a robot?', 'no', 'beep', 'maybe'], ['can i have a snack?', 'yes', 'ants', 'taxes'], ['is it raining?', 'inside?', 'yes', 'spoon'], ['do you dream?', 'yes', 'shh', 'invoice'], ['i am scared', 'i am here', 'ok bye', 'same'], ['tell me a joke', 'knock', 'death', 'no'], ['who is dale?', 'a guy', 'god', 'a boat'], ['are you real?', 'yes', 'ask mom', '404'], ['is this love?', 'warmth', 'gas', 'lag'], ['what am i?', 'a friend', 'a box', 'dinner']];
+const help = (g, i) => (g.by === 'touch' ? HELP[i] : HELP[i].replace(/^Tap/, 'Click'));
 export const RUSH = [13, 9, 6.5]; // seconds a fight for bronze, silver and gold
 export const tierOf = m => { let k = 0; while (k < TIERS.length - 1 && m >= TIERS[k + 1][0]) k++; return k; };
 
@@ -38,7 +39,7 @@ export class Stage {
     if (!nw) { w.float(u.name, mx, my - 46, 25, 0xffe27a, 1); await wait(0.12); return; }
     w.fl = w.fl.filter(f => !f.duo); w.float('SECRET PAIR', w.cx, my - 104, 25, 0xffffff, 2); w.fl[w.fl.length - 1].duo = 1; w.float(u.name, w.cx, my - 66, Math.min(46, 640 / Math.max(10, u.name.length)), 0xffe27a, 2.1); w.fl[w.fl.length - 1].duo = 1; w.burst((q[0] + z[0]) / 2, (q[1] + z[1]) / 2, 70, RAINBOW, 430, 13, 2, 1.1); v.ring((q[0] + z[0]) / 2, (q[1] + z[1]) / 2, 30, 620); v.flash(1, 0.86, 0.45, 0.5, 2); w.shake = Math.max(w.shake, 0.8); this.confetti(20); hapPattern([[0, 1, 0.5], [0.09, 0.8, 0.8], [0.18, 1, 0.9], [0.3, 0.6, 1]], [[0, 0.8], [0.4, 0]]); g.stop(0.09); g.say('big', 'ooh'); await wait(0.85);
   }
-  confetti(n) { const w = this.w; for (let i = 0; i < n; i++) w.part(4, w.x0 + w.zw * (0.1 + R() * 0.8), w.y0 - 20, (R() - 0.5) * 260, -120 - R() * 180, 1.8 + R() * 1.4, 7 + R() * 7, pick(RAINBOW), 420, 1.1); }
+  confetti(n) { const w = this.w; for (let i = 0; i < n; i++) w.part(4, w.x0 + w.zw * (0.1 + R() * 0.8), w.L ? w.y0 - 20 : w.mon.y + w.mon.h * 0.9, (R() - 0.5) * 260, -120 - R() * 180, 1.8 + R() * 1.4, 7 + R() * 7, pick(RAINBOW), 420, 1.1); }
 
   // --- things to hit
   hitFx(t, col = WARM, n = 14) { const w = this.w; w.burst(t.sx, t.sy, n, col, 260, 11, 2, 0.5); w.ringAt(t.sx, t.sy, 10, 46, Array.isArray(col) ? 0xffffff : col, 0.3); }
@@ -88,7 +89,7 @@ export class Stage {
 
   // --- benchmark fights
   begin(i) {
-    const g = this.g, w = this.w; this.f = { i, hp: 0, k: i, t: 0, n: 0, nextT: 1.1, q: null, hits: 0, seq: [], pos: 0, show: 0, on: 1 }; this.p.busy = true; document.body.classList.add('fight'); g.title(BENCH[i].name, HELP[i]); g.sfx.boss(); hapPattern([[0, 1, 0.4], [0.3, 1, 0.4], [0.6, 1, 0.8]]); g.view.flash(1, 0.25, 0.1, 0.4, 1.8); g.song(); setTimeout(() => this.f && this.f.i === i && g.title(), 1500); if (i === 8) this.lights(); if (i === 7) this.mouse(); void w;
+    const g = this.g, w = this.w; this.f = { i, hp: 0, k: i, t: 0, n: 0, nextT: 1.1, q: null, hits: 0, seq: [], pos: 0, show: 0, on: 1 }; this.p.busy = true; document.body.classList.add('fight'); g.title(BENCH[i].name, help(g, i)); g.sfx.boss(); hapPattern([[0, 1, 0.4], [0.3, 1, 0.4], [0.6, 1, 0.8]]); g.view.flash(1, 0.25, 0.1, 0.4, 1.8); g.song(); setTimeout(() => this.f && this.f.i === i && g.title(), 1500); if (i === 8) this.lights(); if (i === 7) this.mouse(); void w;
   }
   // The Stress Test: every fight you have passed, back to back, against the clock
   rush() { const g = this.g; this.rs = { n: clamp(g.core.s.st.best, 4, 12), i: 0, t: 0 }; this.begin(0); }
@@ -104,7 +105,7 @@ export class Stage {
   over(win) { const f = this.f; if (!f) return; this.f = null; this.p.busy = false; document.body.classList.remove('fight'); this.w.clear('fight'); this.g.title(); if (win) { this.confetti(60); this.g.view.ring(this.w.cx, this.w.top, 30, 700); } }
   tile(o) { return this.w.target({ spr: 'tile', z: 74, r: 46, tag: 'fight', c: 0x3d5c99, tc: 0xffffff, ...o }); }
   fight(dt) {
-    const f = this.f, g = this.g, w = this.w; if (!f || g.core.down > 0 || g.running) return; f.t += dt; if (f.i === 11 && f.t > f.n * 11) { w.clear('fight'); f.n++; f.k = [0, 1, 5, 2, 9, 10, 6, 8][(f.n - 1) % 8]; f.q = null; f.nextT = 0.5; f.pos = 0; f.seq = []; w.float(HELP[f.k], w.cx, g.at()[1] + 70, 27, 0xffe27a, 2); if (f.k === 8) this.lights(); } const go = (f.nextT -= dt) < 0, k = f.k, pop = c => ({ on: null, ...c });
+    const f = this.f, g = this.g, w = this.w; if (!f || g.core.down > 0 || g.running) return; f.t += dt; if (f.i === 11 && f.t > f.n * 11) { w.clear('fight'); f.n++; f.k = [0, 1, 5, 2, 9, 10, 6, 8][(f.n - 1) % 8]; f.q = null; f.nextT = 0.5; f.pos = 0; f.seq = []; w.float(help(g, f.k), w.cx, g.at()[1] + 70, 27, 0xffe27a, 2); if (f.k === 8) this.lights(); } const go = (f.nextT -= dt) < 0, k = f.k, pop = c => ({ on: null, ...c });
     if (k === 0) { if (go) { f.nextT = 0.75; const [x, y] = this.spot(), id = pick(CARDS).id; this.w.target({ x, y, spr: 'c_' + id, z: 60, r: 42, m: 1.9, halo: 1.5, hc: 0xffd23f, tag: 'fight', on: t => { w.drop(t); this.hitFx(t); this.hit(0.075, t); } }); } }
     else if (k === 1) { if (go && !f.q) { const a = 2 + Math.floor(R() * 12), b = 2 + Math.floor(R() * 12), op = pick(['+', '-', '×']), A = op === '-' ? a + b : a, v = op === '+' ? a + b : op === '-' ? a : Math.min(a, 9) * Math.min(b, 9), L = shuffle([v, v + pick([1, 2, 10]), Math.max(0, v - pick([1, 2, 3]))]); f.q = op === '×' ? `${Math.min(a, 9)} × ${Math.min(b, 9)} = ?` : `${A} ${op === '-' ? '-' : '+'} ${b} = ?`; L.forEach((n, j) => this.tile({ x: 20 + j * 30, y: 96 + (j === 1 ? 6 : 0), txt: n, m: 9, good: n === v, on: t => { const ok = t.good; w.clear('fight'); f.q = null; f.nextT = 0.35; if (ok) { this.hitFx(t); g.sfx.right(); this.hit(0.13, t); } else this.bad(t); }, miss: () => { f.q = null; f.nextT = 0.3; w.clear('fight'); } })); } }
     else if (k === 2) { if (go) { f.nextT = 0.5; const [x, y] = this.spot(), mine = R() < 0.32; w.target({ x, y, spr: mine ? 'mine' : q => 'bg' + (Math.floor(q.t * 8) % 2), z: 58, r: 40, m: 1.7, rot: mine ? 0 : R() * 6, tag: 'fight', on: t => { w.drop(t); if (mine) { this.hitFx(t, [0xff5a43, 0xffd23f, 0x444444], 40); g.view.ring(t.sx, t.sy, 24, 600); g.core.T += 5; this.bad(t, 0.07, 'BOOM'); } else { this.p.count('bug'); this.hitFx(t, 0x8bc34a); g.sfx.squash(1); this.hit(0.06, t); } } }); } }

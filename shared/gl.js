@@ -115,20 +115,34 @@ export class GlyphFont {
 // Keeps the frame rate up by trading resolution for speed on slower phones. If going all the way down
 // changes nothing, something else sets the pace (Low Power Mode caps at 30), so it goes back to sharp and stays there.
 export class Scaler {
-  constructor(max) { this.max = max; this.s = max; this.t = 0; this.n = 0; this.cool = 2; this.want = null; this.up = 0; this.tries = 0; this.min = 1; }
+  constructor(max) { this.max = max; this.s = max; this.t = 0; this.n = 0; this.cool = 2; this.want = null; this.min = 1; this.fresh(); }
+  // Forget what was learned, for example because the window has another size now
+  fresh() { this.up = this.tries = this.capped = this.was = this.top = this.dull = this.nope = this.fast = 0; this.from = null; this.locked = false; }
   set(s, cool = 2) { this.s = s; this.cool = cool; this.up = 0; return true; }
   tick(dt) {
     if (this.want) return this.want !== this.s ? this.set(this.want) : false; if (this.hold) { this.t = this.n = 0; this.cool = 2; return false; } if (dt > 0.1) return false;
-    this.t += dt; this.n++; if (this.t < 1.2) return false; const fps = this.n / this.t; this.t = this.n = 0; if (this.cool > 0) { this.cool--; return false; }
-    if (this.capped) { if (fps > this.capped * 1.5) { this.capped = 0; this.from = null; } else if (fps < this.capped * 0.85 && this.s > this.min) return this.set(Math.max(this.min, this.s - 0.5)); return false; }
+    this.t += dt; this.n++; if (this.t < 1.2) return false; const fps = this.n / this.t; this.t = this.n = 0; if (this.cool > 0) { this.cool--; return false; } if (this.min < 1) return this.seek(fps);
+    if (this.capped) { if (fps > this.capped * 1.5) { this.capped = 0; this.from = null; } else if (fps < this.capped * 0.85 && this.s > 1) return this.set(Math.max(1, this.s - 0.5)); return false; }
     if (fps < 50) {
-      const lo = this.min; if (!this.from) this.from = { fps, s: this.s };
-      if (this.s > lo + 0.3) return this.set(Math.max(lo, this.s - 0.35));
-      if (this.s > lo && fps > this.from.fps * 1.15 && fps < 28) return this.set(lo);
-      this.capped = fps; return this.set(fps < this.from.fps * 1.15 ? this.from.s : lo < 1 ? lo : Math.max(1, (1 + this.from.s) / 2));
+      if (!this.from) this.from = { fps, s: this.s };
+      if (this.s > 1.3) return this.set(Math.max(1, this.s - 0.35));
+      if (this.s > 1 && fps > this.from.fps * 1.15 && fps < 28) return this.set(1);
+      this.capped = fps; return this.set(fps < this.from.fps * 1.15 ? this.from.s : Math.max(1, (1 + this.from.s) / 2));
     }
     this.from = null;
     if (fps > 57 && this.s < this.max && !this.locked && ++this.up > 20) { if (++this.tries > 2) this.locked = true; return this.set(Math.min(this.max, this.s + 0.25)); }
+    return false;
+  }
+  // A computer: anything between a weak chip that needs far fewer dots and a slow processor that would not care. Try the lowest level once. If that is no faster, dots are not the problem.
+  // If it is, climb until a step is too much, and stay on the one before
+  seek(fps) {
+    const { was: b, from: f } = this; if (fps < 50) {
+      this.up = 0; if (b) { this.was = this.age = 0; this.top = this.s; return this.set(b); }
+      if (f) { this.from = null; if (fps < f.fps * 1.15) { this.nope = Math.min(5, this.nope + 1); this.dull = 60 << this.nope; return this.set(f.s); } this.top = f.s; return false; }
+      if (this.dull > 0 || this.s <= this.min) { this.dull--; return false; } this.from = { fps, s: this.s }; return this.set(this.min);
+    }
+    if (f) { this.top = f.s; this.from = null; this.age = 0; this.fast = 1; } if (b && ++this.ok > 8) this.was = 0; if (this.top && ++this.age > 150 && this.tries < 3) { this.top = 0; this.tries++; }
+    const n = Math.min(this.max, this.s + 0.15); if (fps > 57 && n > this.s && n < (this.top || 9) && ++this.up > (this.fast ? 4 : 20)) { this.up = this.ok = 0; this.was = this.s; return this.set(n); }
     return false;
   }
 }

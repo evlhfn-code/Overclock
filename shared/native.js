@@ -19,20 +19,25 @@ export function hapPattern(events, curve) {
   lastH = performance.now();
   post('a' + JSON.stringify({ Version: 1, Pattern: P }));
 }
-export const copyText = s => { if (port) post('c' + s); else if (navigator.clipboard) navigator.clipboard.writeText(s).catch(() => {}); };
+export const copyText = (s, ok, no) => {
+  if (port) { post('c' + s); ok && ok(); return; } const old = () => { const t = document.createElement('textarea'), a = document.activeElement; t.value = s; t.style.cssText = 'position:fixed;left:-999px'; document.body.append(t); t.select(); let r = false; try { r = document.execCommand('copy'); } catch {} t.remove(); if (a && a.focus) a.focus(); if (r) ok && ok(); else no && no(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(() => ok && ok(), old); else old();
+};
 // A browser asks the player first, and may say no
 export const askPaste = (cb, no) => { window.__paste = cb; if (port) return post('p'); const c = navigator.clipboard; if (c && c.readText) c.readText().then(cb).catch(() => no && no()); else if (no) no(); };
 let wake = null, awake = false;
 const stayUp = () => { if (!awake || document.hidden || (wake && !wake.released) || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then(l => { if (awake) wake = l; else l.release(); }).catch(() => {}); };
 export const keepAwake = b => { awake = !!b; if (port) return post('k' + (b ? 1 : 0)); if (b) stayUp(); else if (wake) { wake.release().catch(() => {}); wake = null; } };
 if (!port && typeof document !== 'undefined') document.addEventListener('visibilitychange', stayUp); // a hidden page loses it
-export const hardReload = () => { if (port) post('r'); else location.reload(); };
+export const going = { on: false }; // the game itself starts the page again, so nobody has to be asked
+export const hardReload = () => { if (port) return post('r'); going.on = true; location.reload(); setTimeout(() => { going.on = false; if (window.__stuck) window.__stuck(); }, 4000); };
 // Where a browser keeps nothing for the page, the name of its window still carries the save over a reload
 const spare = key => (typeof window !== 'undefined' && !port && String(window.name).startsWith(key + ':') ? window.name.slice(key.length + 1) : null);
 export function readSave(key) {
   if (typeof window !== 'undefined' && window.__NATIVE && window.__NATIVE.save) return window.__NATIVE.save;
   const n = spare(key); if (n) return n; try { return localStorage.getItem(key); } catch { return null; }
 }
+export function dropSave(key) { try { localStorage.removeItem(key); } catch {} if (spare(key)) window.name = ''; }
 // Says whether it worked. The phone always can, a browser may not be allowed to
 export function writeSave(key, str) { post('s' + str); if (!port) try { localStorage.setItem(key, str); if (localStorage.getItem(key) !== str) throw 0; if (spare(key)) window.name = ''; } catch { window.name = key + ':' + str; return false; } return true; }
 export const packSave = (tag, json) => tag + btoa(unescape(encodeURIComponent(json)));

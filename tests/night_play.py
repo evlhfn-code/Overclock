@@ -4,7 +4,7 @@ async def main():
     async with T('clock',2) as t:
         await t.step(0.5); await t.ev(SET); await t.ev("G.s.p.arc.on=1;0"); await t.step(.4); A="G.arcade"; n=[]
         await t.ev(f"{A}.start('shift');0"); await t.step(1.6); tm0=await t.ev(f"{A}.tt")
-        async def at(x,y): return await t.ev(f"[{A}.gx({x})*{A}.k,{A}.gy({y})*{A}.k]")
+        async def at(x,y): return await t.ev(SPOT(f"{A}.gx({x})",f"{A}.gy({y})"))
         async def tap(x,y,s=.3):
             a=await at(x,y); await t.ev(f"{A}.down({a[0]},{a[1]});{A}.up();0"); await t.step(s,1/40)
         VH=await t.ev(f"{A}.VH"); log=[]
@@ -32,5 +32,5 @@ async def main():
             await t.step(1.4); await tap(200,500,.8)
         for l in log: print(l)
         await t.step(3); await t.shot(f'g{len(n)}'); n.append(f'g{len(n)}'); print('errors',len(t.errs),t.errs[:3])
-    sheet(n[:4],'night_play1',.62); sheet(n[4:],'night_play2',.62)
+    sheet(n[:4],'night_play1',.62); n[4:] and sheet(n[4:],'night_play2',.62) # a short night has fewer pictures
 run(main)

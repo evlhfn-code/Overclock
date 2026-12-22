@@ -9,11 +9,11 @@ export const near = (a, b) => { const d = (((a - b) % N) + N) % N; return Math.m
 export function crack(g, done) {
   const k = Math.min(3, window.devicePixelRatio || 2), c = h('canvas', { class: 'safe' }), x = c.getContext('2d'), R = Math.random; c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px';
   const goal = []; while (goal.length < 3) { const n = Math.floor(R() * N); if (near(n, 0) > 7 && goal.every(q => near(q, n) > 9)) goal.push(n); }
-  const tip = h('p', { class: 'tip' }, 'Turn the dial. Stop where it clunks.'), s = { a: 0, v: 0, got: 0, hold: 0, on: null, last: 0, spin: 0, glow: [0, 0, 0], shake: 0, end: 0, t: 0, felt: -1 }; let live = true, raf = 0;
+  const tip = h('p', { class: 'tip' }, g.by === 'key' ? 'The arrow keys turn the dial. Stop where it clunks.' : 'Turn the dial. Stop where it clunks.'), s = { a: 0, v: 0, got: 0, hold: 0, on: null, last: 0, spin: 0, glow: [0, 0, 0], shake: 0, end: 0, t: 0, felt: -1 }; let live = true, raf = 0;
   const kick = tap(h('button', { class: 'btn small' }, 'Kick it open'), () => { if (s.end) return; live = false; cancelAnimationFrame(raf); g.sfx.boom ? g.sfx.boom() : 0; hap(2, 1); m.close(); done(0); });
   const m = g.layer.modal({ cls: 'clear', shut: false, body: h('div', { class: 'unbox crk' }, c, tip, kick) }); g.sfx.boxIn(); hap(2, 0.8);
   const val = () => (((-s.a / TAU * N) % N) + N) % N, ang = e => { const b = c.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - CY * b.height / H, e.clientX - b.left - CX * b.width / W); };
-  c.addEventListener('pointerdown', e => { e.preventDefault(); if (s.end) return; s.on = ang(e); s.v = 0; try { c.setPointerCapture(e.pointerId); } catch {} hap(4, 0.4); });
+  c.addEventListener('pointerdown', e => { e.preventDefault(); if (s.end || e.button > 0) return; s.on = ang(e); s.v = 0; try { c.setPointerCapture(e.pointerId); } catch {} hap(4, 0.4); });
   c.addEventListener('pointermove', e => { if (s.on === null || s.end) return; const a = ang(e); let d = a - s.on; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; s.on = a; s.a += d; s.v = lerp(s.v, d * 60, 0.35); });
   const up = () => { s.on = null; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('wheel', e => { e.preventDefault(); if (!s.end) s.v = clamp(s.v + (e.deltaY + e.deltaX) * 0.004, -3, 3); }, { passive: false }); s.key = 0;
   const tick = dt => {

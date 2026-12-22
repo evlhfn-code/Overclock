@@ -421,7 +421,7 @@ export const MANUAL = [
   ['tape', 'Tapes', 'Found in packages. Pick one in More, under Looks. The beat ring follows the tape, so a fast one gives you more beats to hit.'],
   ['paw', 'Heatsink', 'All data doubles while he naps on the board. Rub him.'],
 ];
-export const KEYHELP = ['usb', 'Mouse and keyboard', 'Everything works with either. Space taps the chip, R starts a Run, the arrows move the lever, and K shows all the keys. Packets are yours when the mouse touches them. Your PC is saved in this browser, and Settings can turn it into a file.'];
+export const KEYHELP = ['usb', 'Mouse and keyboard', 'Everything works with either. Space taps the chip, R starts a Run, the arrows move the lever, Tab walks over the buttons, and K shows all the keys. Packets are yours when the mouse touches them. Your PC is saved in this browser, and Settings can turn it into a file.'];
 // First thing it says when something strange starts
 export const EVSAY = { storm: 'is that thunder', swarm: 'get them OFF', flood: 'mail!!', heat: 'who did this', cold: 'brrrrr', dark: 'who turned me off', live: 'hi chat', flare: 'space did it', gold: 'shiny', haunt: 'that was not me', zoom: 'oh no. zoomies', van: 'not on the BOARD', update: 'not now. NOT NOW', disco: 'this is my song', sleigh: 'is that on MY roof' };
 // Job title, one every five levels

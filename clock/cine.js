@@ -44,6 +44,7 @@ export async function leap(g) {
 }
 
 export async function finale(g) {
+  g.skip(0); // the button may still be there from the last film
   const { view: v, world: w, core: c, s, sfx } = g, U = v.u; const wrap = (t, n) => { const o = ['']; for (const q of t.split(' ')) { if ((o[o.length - 1] + ' ' + q).length > n) o.push(q); else o[o.length - 1] += (o[o.length - 1] ? ' ' : '') + q; } return o; };
   await g.cine.run(async k => {
     w.quiet = true; w.pk.length = 0; g.synth.play(null); g.synth.song = null; let txt = '', shown = 0, col = AM; small(g); g.film = (x, C, t) => { cls(x, C); const full = C.width === 440, L = wrap(txt.slice(0, shown), full ? 21 : 27), z = full ? 46 : 58; lines(x, L.map((l, i) => l + (i === L.length - 1 && (t * 2) % 1 < 0.55 ? '_' : '')), full ? 34 : 40, full ? C.height * 0.4 : 110, z * 1.12, z, col); }; sfx.down(); await k.tween(1.2, t => { U.glitch = Math.sin(t * 3.14) * 0.6; }); U.glitch = 0; await k.wait(1);

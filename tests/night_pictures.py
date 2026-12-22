@@ -16,7 +16,7 @@ async def main():
             await t.step(.05,1/60)
         await t.shot(tag+'5'); n.append(tag+'5'); await t.step(2)
         await t.ev(st%23); await t.ev(f"{A}.N.bag=['haunt'];{A}.N.sup=1;{A}.call();{A}.N.job.need=1;0"); await t.step(1.3,1/60); await t.ev(f"{A}.go(0);0"); await t.step(1.2,1/60); await t.shot(tag+'6'); n.append(tag+'6'); await t.step(14,1/40); print(await t.ev(f"JSON.stringify([{A}.N.ph,{A}.N.n,{A}.w.pay])"))
-        a=await t.ev(f"[{A}.gx(200)*{A}.k,{A}.gy(300)*{A}.k]"); await t.ev(f"{A}.down({a[0]},{a[1]});{A}.up();0"); await t.step(.25,1/60); await t.shot(tag+'7'); n.append(tag+'7')
+        a=await t.ev(SPOT(f"{A}.gx(200)",f"{A}.gy(300)")); await t.ev(f"{A}.down({a[0]},{a[1]});{A}.up();0"); await t.step(.25,1/60); await t.shot(tag+'7'); n.append(tag+'7')
         await t.ev(f"(()=>{{const A={A},g=A.N;g.next();g.job.tries=1;g.job.need=1e30;A.w.got=0;A.go(0)}})();0"); await t.step(16,1/40); await t.shot(tag+'8'); n.append(tag+'8'); print('end',await t.ev(f"JSON.stringify([{A}.st,{A}.win,{A}.over,{A}.p.night,{A}.p.shifts,{A}.p.sun,G.s.p.arc.hi])")); print('errors',len(t.errs),t.errs[:4])
     k=.62 if W<500 else .36; sheet(n[:4],tag+'a',k); sheet(n[4:],tag+'b',k)
 run(main)

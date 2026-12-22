@@ -4,7 +4,9 @@
 
 **Version 2.0, build 5** (December 22, 2026). `dist/Overclock.ipa` is built from exactly the source in the first commit of 2.0.
 
-**Never tested:** a real iPhone. Nobody has confirmed yet that it installs and starts, and nobody has judged haptics, sound by ear, heat, battery or frame rate on a phone. Everything else below comes from tests in Chromium, in WebKitGTK (Safari's engine) and from simulated players. The first report from a phone beats all of them.
+**`dist/Overclock.html`** is the same game as one file for a computer, a Chromebook above all. It came right after build 5, so its source is newer than the one in the `.ipa`: the next build of the app contains the wide layout, the keys and the browser part too, but a phone never shows them.
+
+**Never tested:** a real iPhone and a real Chromebook. Nobody has confirmed yet that it installs and starts, and nobody has judged haptics, sound by ear, heat, battery or frame rate on a device. Everything else below comes from tests in Chromium, in WebKitGTK (Safari's engine) and from simulated players. The first report from a device beats all of them.
 
 ## Next up
 
@@ -45,6 +47,16 @@ In numbers: 40 cards, 36 secret pairs, 20 boards, 18 board quirks, 12 fights, 38
 
 Games unlock 200 seconds after the first swap, or at the second one.
 
+## On a computer
+
+The page has to work when somebody downloads it, opens it from the Files app and never thinks about it again.
+
+- **Columns** (`wide.js`). Taller than wide, or under 600 pixels: the phone. Under 1060 pixels: monitor and controls on the left, the PC on the right, drawers cover the PC. Above that a third column holds the open drawer beside the PC. Usual Chromebook windows are 1366 x 633, 1536 x 730 and 683 x 633 (half the screen), and browser zoom makes them smaller. Under 560 pixels of height the front of the case (`front.js`) disappears.
+- **Pictures that are made for upright** (games on the monitor, films) sit in the middle, the games with their keys and medals beside them.
+- **Hands.** `g.by` is what the player used last: `touch`, `mouse`, `pen` or `key`. Texts and prompts follow it. The mouse collects packets by touching them. `K` lists the keys.
+- **Saving** (`web.js`). A page opened as a file shares its storage with every other file on that computer, so a newer version under another name finds the save. Only one tab plays, the newest one. If the browser keeps nothing (a preview, a private window), the game says so and carries the save over a reload in the name of the window. A save travels as a file or as text, also from and to the phone.
+- **Not there:** haptics, because browsers on a computer have none.
+
 ## Balance
 
 Measured with `sim/balance.sh`, `sim/live.mjs` and `sim/night.mjs`.
@@ -67,3 +79,4 @@ The numbers that steer it: `TUNE` and `BENCH` in `clock/core.js` and `clock/data
 - **1.0** The idle game: heat lever, parts, apps, cards on a board, three reset layers, twelve benchmarks. Its game code is the first commit after the initial one.
 - **2.0 build 1** Everything under "The idea behind 2.0" except what follows.
 - **2.0 builds 2 to 5** Calls, Super Runs, packet chains, secret pairs, Drag Race, tapes, screensaver, daily list, records, cards that wake up at four stars, history graph, battery saver, Phishing, Night Shift, the safe, sleigh and New Year countdown, four more cards. A window tells players of the first 2.0 build what is new.
+- **2.0 for a computer** `dist/Overclock.html`: wide layout, mouse, keyboard, save files.

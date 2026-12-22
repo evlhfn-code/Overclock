@@ -74,7 +74,9 @@ export const need = n => { const k = Math.min(n, 60); return TUNE.a * Math.pow(T
 export class Night {
   constructor(sv, rnd = Math.random, kit = 'dale') {
     this.rnd = rnd; Object.assign(this, { n: 0, cash: 6, bank: 0, open: SLOTS.slice(0, 4), cards: {}, runs: 0, flow: 10, streak: 0, ai: 0, plant: 6, slice: 8, pk: 0, fill: 0, tf: 0, sup: 0, tape: 0, coffee: 0, cat: 0, bag: [], seen: [], ph: 'shop', shelf: [], rr: 1, free4: 0, chill: 0, job: null, top: 0, crashes: 0, sun: 0, kit }, sv || {});
-    if (!sv) { const k = this.k; this.cash = k.cash; this.pk = k.pk || 0; this.open = SLOTS.slice(0, 4 + (k.slots || 0)); this.cards = {}; for (const i in k.cards) { const [id, lv = 1, f = 0] = k.cards[i]; this.cards[i] = { id, lv, f }; } this.stock(); }
+    if (!sv) { const k = this.k; this.cash = k.cash; this.pk = k.pk || 0; this.open = SLOTS.slice(0, 4 + (k.slots || 0)); this.cards = {}; for (const i in k.cards) { const [id, lv = 1, f = 0] = k.cards[i]; this.cards[i] = { id, lv, f }; } this.stock(); return; }
+    // From a newer version: cards, tools and nightmares this one has never heard of
+    const J = this.job; for (const i in this.cards) if (!this.cards[i] || !CARD[this.cards[i].id]) delete this.cards[i]; this.shelf = this.shelf.map(o => (o && (o.k === 'card' ? CARD[o.id] : o.k === 'tool' && TOOLS[o.id]) ? o : null)); this.bag = this.bag.filter(k => NIGHTMARES[k]); if (J && !NIGHTMARES[J.rule]) J.rule = null; if (J && !WHO[J.who]) J.who = 0;
   }
   get k() { return KIT[this.kit] || KITS[0]; }
   get base() { return 36 - (this.k.cold || 0); }
