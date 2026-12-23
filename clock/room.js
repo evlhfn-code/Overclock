@@ -25,15 +25,17 @@ const hex = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16) / 255), BULB
 // What the PC says when somebody looks at it from over here
 const SAY = ['i thought the light was a setting', 'i look smaller from there', 'is that what the back of me looks like', 'i drew this window before i saw it', 'you have been standing there for a while. i like it', 'all this, and you mostly look at me', 'so that is where the sound goes when it leaves', 'there is a chair. it is yours, i think', 'if you stand there i can see both of us in the window', 'i know every number in this room now. it is a good number'];
 
+const KEYS = [['Walk from thing to thing', '←', '→', '↑', '↓'], ['All of them, one by one', 'Tab'], ['Poke it', 'Enter', 'Space'], ['Today: the next little job', 'T'], ['Phone', 'P'], ['Packages and drinks', 'O'], ['Back to the PC', 'Esc', 'H'], ['Sound on or off', 'M'], ['Full screen', 'F'], ['This list', 'K']];
+
 export class Room {
   constructor(g) {
     this.g = g; this.on = false; this.st = 'out'; this.k = 0; this.since = 0; this.cache = new Map(); this.tints = new Map(); this.ln = [0, 1, 2].map(() => ({ a: 1, ox: 0, oy: 0 })); this.ms = 0;
-    const e = mk(96, 96); e.c.setTransform(3.5, 0, 0, 3.5, 48, 50); pen(e.c); T.house(e.c); this.btn = tap(h('button', { id: 'roomb', 'aria-label': 'Step back' }, e, h('em')), () => this.enter()); this.btn.dataset.key = 'H'; document.body.append(this.btn);
+    const e = mk(96, 96); e.c.setTransform(3.5, 0, 0, 3.5, 48, 50); pen(e.c); T.house(e.c); let at = null; this.btn = tap(h('button', { id: 'roomb', 'aria-label': 'Step back' }, e, h('em')), () => { const w = g.world, q = at; at = null; if (q && (w.hitT(...q) || w.hit(...q))) { g.press(...q, 'roomb'); g.release('roomb'); } else this.enter(); }); this.btn.addEventListener('pointerdown', ev => (at = ev.pointerType === 'key' ? null : [ev.clientX, ev.clientY])); this.btn.dataset.key = 'H'; document.body.append(this.btn);
     // Two fingers: together steps back, apart goes to the PC. Both have to move, a second thumb that taps is no pinch
     const F = new Map(), far = () => { const [a, b] = [...F.values()]; return hypot(a.x - b.x, a.y - b.y); }; g.cv.addEventListener('pointerdown', ev => { if (ev.pointerType !== 'touch') return; F.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, a: ev.clientX, b: ev.clientY }); this.pd = F.size === 2 ? far() : 0; this.pt = performance.now(); });
     window.addEventListener('pointermove', ev => { const q = F.get(ev.pointerId); if (!q) return; q.x = ev.clientX; q.y = ev.clientY; if (F.size !== 2 || !this.pd || performance.now() - this.pt < 80) return; const m = far() / this.pd; if ([...F.values()].some(f => hypot(f.x - f.a, f.y - f.b) < 18)) return; if (m < 0.62 && this.st === 'out' && g.s.st.best >= 2) { this.pd = 0; this.enter(); } else if (m > 1.4 && this.st === 'here' && !this.veil) { this.pd = 0; this.dn = null; this.leave(); } });
     for (const k of ['pointerup', 'pointercancel']) window.addEventListener(k, ev => { F.delete(ev.pointerId); this.pd = 0; });
-    g.cv.addEventListener('wheel', ev => { if (ev.ctrlKey) { ev.preventDefault(); if (ev.deltaY > 4 && this.st === 'out' && g.s.st.best >= 2 && !g.arcade.on) this.enter(); else if (ev.deltaY < -4 && this.st === 'here') this.leave(); } else if (this.st === 'here') { this.to = null; this.v = clamp(this.v + (ev.deltaX + ev.deltaY) * 4, -1600, 1600); } }, { passive: false });
+    g.cv.addEventListener('wheel', ev => { if (ev.ctrlKey) { ev.preventDefault(); const n = performance.now(), a = n - (this.wt || 0) < 250 ? this.wz : 0; this.wt = n; this.wz = a + ev.deltaY; if (abs(a) > 12) return; if (this.wz > 12 && this.st === 'out' && g.s.st.best >= 2 && !g.arcade.on) this.enter(); else if (this.wz < -12 && this.st === 'here') this.leave(); } else if (this.st === 'here') { this.to = null; this.v = clamp(this.v + (ev.deltaX + ev.deltaY) * 4, -1600, 1600); } }, { passive: false });
     window.addEventListener('keydown', ev => { if (ev.code !== 'Tab' || this.st !== 'here' || this.veil) return; ev.preventDefault(); ev.stopImmediatePropagation(); document.body.classList.add('keys'); g.by = 'key'; this.walk(ev.shiftKey ? -1 : 1); }, true);
   }
   now() { return new Date(); }
@@ -44,7 +46,7 @@ export class Room {
 
   // --- while the player is at the PC: the small button on the monitor
   idle(dt) {
-    if (this.st !== 'out') return; this.since += dt; if ((this.it = (this.it || 0) - dt) > 0) return; this.it = 0.3; const { s, view: v } = this.g, b = this.btn, P = s.p.room, on = s.st.best >= 2, m = v.mon; setC(b, 'on', on); if (!on || !m) return;
+    if (this.st !== 'out') return; this.since += dt; if ((this.it = (this.it || 0) - dt) > 0) return; this.it = 0.3; const { s, view: v } = this.g, b = this.btn, P = s.p.room, on = s.st.best >= 2, m = v.mon; setC(b, 'on', on); if (!on || !m) { this.since = 0; return; }
     const at = `translate(${round(m.x + (m.w * 1.47 - 44) / 2)}px,${round(m.y + m.h - 13.5)}px)`; if (at !== this.at) b.style.transform = this.at = at; setC(b, 'new', !P.on || (P.day < this.dayN(this.now()) && !!P.on)); setC(b, 'first', !P.on);
   }
   ok() {
@@ -54,7 +56,7 @@ export class Room {
 
   // --- the way in
   enter() {
-    if (this.st === 'back') { this.st = 'in'; document.body.classList.add('rm'); return; } if (!this.ok()) return; const g = this.g, { s, view: v } = g, p = s.p, P = (this.p = this.P = p.room); this.p0 = p; g.layer.hush(); g.coach.hide(); g.closeAds(); g.hold = null; g.world.quiet = true; this.on = true; this.calm = !!s.set.calm; this.first = !P.on;
+    if (this.st === 'back') { this.st = 'in'; this.sc = 0; document.body.classList.add('rm'); return; } if (!this.ok()) return; const g = this.g, { s, view: v } = g, p = s.p, P = (this.p = this.P = p.room); this.p0 = p; g.layer.hush(); g.coach.hide(); g.closeAds(); g.hold = null; g.world.quiet = true; this.on = true; this.calm = !!s.set.calm; this.first = !P.on;
     Object.assign(this, { st: 'in', k: 0, zt: 0, t: 0, t0: 0, cx: 1000, v: 0, to: null, runs: [], fly: [], ps: [], arr: [], arrT: 0.2, arrN: 0, mark: null, hot: null, look: null, lookT: 0, dn: null, veil: false, shk: 0, hid: 0, gift: null, fetch: null, hatFly: null, wave: 0, wx: 0, talkT: this.first ? 1e9 : 5 + R() * 6, said: [], pcQ: [], capT: 0, pcT: 0, panned: 0, fill: 0, spOk: false, torn: P.torn, moved: 0, told: 0, old: v.scaler.want, os: v.scaler.s, sc: 0, odd: 0, acc: 0, neon: 0 });
     this.today = 0; this.tank = null; this.day(); if (P.done.cat) this.fill = 0.15; this.lum = this.first ? 0 : 1; this.open = this.first || P.sw.curt ? 0 : 1; this.lv = {}; for (const k of ['lamp', 'post', 'lava', 'fairy', 'neon']) this.lv[k] = P.sw[k] ? 1 : 0; if (this.first) this.lv.lamp = P.sw.lamp = 0;
     this.street = new Street(this); this.tank = new Tank(this); this.tom = null; this.pile = []; this.L = stuff(this); this.by = {}; const C = g.stage.cat; // one cat, one place
@@ -110,7 +112,7 @@ export class Room {
   // f runs from 0 to 1 in d seconds, then e. Whoever leaves in the middle leaves it all behind: nothing in here decides about rewards
   run(d, f, e) { const q = { t: 0, d, f, e }; this.runs.push(q); return q; }
   camera(dt) {
-    if (this.st === 'here' && !(this.dn && this.dn.m === 'pan')) { if (this.to !== null) { const d = this.to - this.cx; this.cx += d * min(1, dt * 6.5); if (abs(d) < 0.6) { this.cx = this.to; this.to = null; } } else { this.cx += this.v * dt; this.v *= exp(-dt * 3.4); const e = this.cx < this.lo ? this.lo : this.cx > this.hi ? this.hi : null; if (e !== null) { this.cx += (e - this.cx) * min(1, dt * 11); this.v *= exp(-dt * 14); if (abs(e - this.cx) < 0.3) this.cx = e; } if (abs(this.v) < 3) this.v = 0; } }
+    if (this.st === 'here' && !(this.dn && this.dn.m === 'pan')) { const cx = this.cx; if (this.to !== null) { const d = this.to - this.cx; this.cx += d * min(1, dt * 6.5); if (abs(d) < 0.6) { this.cx = this.to; this.to = null; } } else { this.cx += this.v * dt; this.v *= exp(-dt * 3.4); const e = this.cx < this.lo ? this.lo : this.cx > this.hi ? this.hi : null; if (e !== null) { this.cx += (e - this.cx) * min(1, dt * 11); this.v *= exp(-dt * 14); if (abs(e - this.cx) < 0.3) this.cx = e; } if (abs(this.v) < 3) this.v = 0; } this.panned += abs(this.cx - cx); }
     const { W, H, s, cw, ch } = this, m = this.g.view.mon, my = MB - (this.mh = (MW * m.h) / m.w) / 2; let z = 1, X = this.cx, Y = this.cy; if (this.k < 1) { const k = ease.io(clamp(this.k, 0, 1)), Z = m.w / (MW * s); z = exp(log(Z) * (1 - k)); const u = abs(Z - 1) < 0.01 ? k : (Z - z) / (Z - 1); X = 955 - (lerp(m.x + m.w / 2, W / 2 + (955 - X) * s, u) - W / 2) / (s * z); Y = my - (lerp(m.y + m.h / 2, H / 2 + (my - Y) * s, u) - H / 2) / (s * z); }
     this.z = z; const q = this.calm ? 0 : this.shk * this.shk * 9, sx = q && (R() - 0.5) * q, sy = q && (R() - 0.5) * q; for (let L = 0; L < 3; L++) { const l = this.ln[L], a = (l.a = this.a0 * (z === 1 ? 1 : 1 + (z - 1) * ZOOM[L])); l.ox = cw / 2 - (1000 + (X - 1000) * DEEP[L] + sx) * a; l.oy = ch / 2 - (Y + sy) * a; if (z === 1) { l.ox = round(l.ox); l.oy = round(l.oy); } } this.shift = (this.ln[0].ox - this.ln[1].ox) / this.a0;
   }
@@ -137,7 +139,7 @@ export class Room {
   }
   // Three of them. The box lands right here and then finds its own way to the others
   whole(two) {
-    const g = this.g, x = clamp(this.cx - min(this.hw * 0.5, 350), 400, 1500), y = 846, q = this.by.gift; this.gift = { x, y, t: 0 }; q.x = x; q.y = y; // left of the strip of paper that talks about it
+    const g = this.g, x = clamp(this.cx - min(this.hw * 0.5, 350), 400, 1500), y = this.W < 460 ? min(846, this.un(1, 0, this.H - 112)[1]) : 846, q = this.by.gift; this.gift = { x, y, t: 0 }; q.x = x; q.y = y; // left of the strip of paper that talks about it
     q.have = 1; q.ar = 0; q.p = c => T.parcel(c, two ? 1 : 0); q.key = () => (two ? '1' : '0'); g.sfx.gift(); hapNote(0); if (this.tom && this.tom.idle) this.tom.say(1, 3); this.look = [x, y]; this.lookT = 3; this.run(0.3, null, () => { this.shake(0.8); g.sfx.thud(); for (let i = 0; i < 34; i++) this.ps.push({ k: 'conf', L: 1, x, y: y - 40, vx: (R() - 0.5) * 460, vy: -160 - R() * 420, t: 0, d: 1.3 + R() * 0.8, s: 5 + R() * 5, c: T.BULB[i % 6], r: R() * 6 }); }); const D = this.p.n;
     this.say(two ? `${D} days of this. The room put in a second one.` : pick(['The room is happy. It left something for you.', 'Three little things. Somebody noticed.', 'Done for today. There is a package, and nobody knows from whom.']), D > 1 ? `${D} days in this room` : 'The day is done', 'gold'); if (D === 7) g.forum.tell('room', { k: 'week' }); this.run(5.5, null, () => this.stash());
   }
@@ -230,7 +232,7 @@ export class Room {
   step(dx, dy) { if (!this.mark || !this.spots().includes(this.mark)) { this.go(this.start()); return; } const [x, y] = this.mid(this.mark); let b = null, m = 1e9; for (const q of this.spots()) { if (q === this.mark) continue; const [a, c] = this.mid(q), f = dx * (a - x) + dy * (c - y), s = abs(dx * (c - y) + dy * (a - x)); if (f < 6) continue; const n = f + s * 2.3; if (n < m) { m = n; b = q; } } if (b) this.go(b); else { this.g.sfx.no(); hap(2, 0.4); } }
   key(c, down, rep) {
     const g = this.g; if (!down) return; if (c === 'Escape' || c === 'KeyH' || c === 'Backspace') { if (!rep) this.leave(); return; } if (this.st !== 'here') return /^(Arrow|Space|Enter)/.test(c); if (c === 'Space' && !this.spOk) { if (!g.keys.calm || this.t0 < 0.4) return; this.spOk = true; } const A = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[c]; if (A) { this.step(...A); return; }
-    if (rep) return; const u = this.coach.cur; if (c === 'Enter' || c === 'Space') { if (u && u.btn) { poke(this.coach.go); return; } const q = this.mark; if (!q) { this.go(this.start()); return; } const [x, y] = q.at ? q.at(q) : [this.mid(q)[0] - (q.L ? 0 : this.shift), this.mid(q)[1]]; this.use(q, x, y); } else if (c === 'KeyT' || c === 'Digit1') this.next(); else if (c === 'KeyK') g.keys.help(); else if (c === 'KeyP') this.use(this.by.phone, 1243, 660); else if (c === 'KeyO') g.ui.box.panel(); else return false;
+    if (rep) return; const u = this.coach.cur; if (c === 'Enter' || c === 'Space') { if (u && u.btn) { poke(this.coach.go); return; } const q = this.mark; if (!q) { this.go(this.start()); return; } const [x, y] = q.at ? q.at(q) : [this.mid(q)[0] - (q.L ? 0 : this.shift), this.mid(q)[1]]; this.use(q, x, y); } else if (c === 'KeyT' || c === 'Digit1') this.next(); else if (c === 'KeyK') g.keys.help(KEYS); else if (c === 'KeyP') this.use(this.by.phone, 1243, 660); else if (c === 'KeyO') g.ui.box.panel(); else return false;
   }
 
   // --- sound: from across the room everything is softer and warmer
@@ -255,7 +257,7 @@ export class Room {
     for (const [n, i, X, Y] of [['scr', 0, MW, this.mh], ['brd', 4, HOLE[2], HOLE[3]]]) { let I = this.cache.get(n); if (!I) { I = mk(X * this.a0, Y * this.a0); I.c.imageSmoothingQuality = 'high'; this.cache.set(n, I); } I.c.drawImage(q, S[i] * f, S[i + 1] * f, S[i + 2] * f, S[i + 3] * f, 0, 0, I.width, I.height); }
   }
   // The part of the big picture that becomes the inside of the case
-  from() { const v = this.g.view, a = v.proj(0, 0), b = v.proj(100, 0), c = v.proj(0, 130), d = v.proj(100, 130), y0 = min(a[1], b[1]), y1 = max(c[1], d[1]), x0 = (a[0] + c[0]) / 2, x1 = (b[0] + d[0]) / 2, q = HOLE[2] / HOLE[3]; let h0 = y1 - y0, w = min(x1 - x0, h0 * q); h0 = min(h0, w / q); return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h0 / 2, w, h0]; }
+  from() { const v = this.g.view, a = v.proj(0, 0), b = v.proj(100, 0), c = v.proj(0, 130), d = v.proj(100, 130), m = v.mon, x0 = (a[0] + c[0]) / 2, x1 = (b[0] + d[0]) / 2, y0 = max(min(a[1], b[1]), m.x < x1 && m.x + m.w > x0 ? m.y + m.h : 0), y1 = max(c[1], d[1]), q = HOLE[2] / HOLE[3]; let h0 = y1 - y0, w = min(x1 - x0, h0 * q); h0 = min(h0, w / q); return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h0 / 2, w, h0]; }
   lens(c, L) { const l = this.ln[L]; c.setTransform(l.a, 0, 0, l.a, l.ox, l.oy); return l; }
   strips(c, L) { const l = this.ln[L], f = l.a / this.a0; c.setTransform(1, 0, 0, 1, 0, 0); for (const q of this.bits) { if (q.L !== L) continue; const x = this.z === 1 ? round(l.ox + q.x0 * l.a) + q.i * 1000 : l.ox + q.x0 * l.a + q.i * 1000 * f, y = this.z === 1 ? round(l.oy + q.y0 * l.a) : l.oy + q.y0 * l.a; if (x > this.cw || x + q.w * f < 0) continue; const I = q.cv || this.bit(q); if (this.z === 1) c.drawImage(I, x, y); else c.drawImage(I, x, y, q.w * f, q.h * f); } }
   show(q) {

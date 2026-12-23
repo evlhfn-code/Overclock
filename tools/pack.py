@@ -1,11 +1,11 @@
 # python3 tools/pack.py clock            builds Overclock for release and writes dist/Overclock.ipa (unsigned)
 # python3 tools/pack.py clock --native   also compiles native/main.m again (needs clang and lld), otherwise native/prebuilt is used
-# Raise the build number in VERS for every build that goes to a phone.
+# Raise the build number in VERS for every build that goes to a phone, and VER in clock/data.js with it.
 import os,plistlib,shutil,subprocess,sys,zipfile,time
 from PIL import Image
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=R+'/dist'; os.makedirs(OUT,exist_ok=True)
 APPS={'void':('Voidmunch','app.incremental.voidmunch','0x23122e'),'clock':('Overclock','app.incremental.overclock','0x1b1814')}
-VERS={'void':('1.0','1'),'clock':('2.0','5')}
+VERS={'void':('1.0','1'),'clock':('2.1','6')}
 NATIVE='--native' in sys.argv; ONLY=[a for a in sys.argv[1:] if a!='--native'] or list(APPS)
 def plist(name,bid,ver,num):
     P='UIInterfaceOrientationPortrait'

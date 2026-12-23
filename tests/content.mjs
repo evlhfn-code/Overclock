@@ -7,4 +7,5 @@ const ids = M.data.ACH.map(a => a[0]), twice = ids.filter((x, i) => ids.indexOf(
 // The games on the monitor share one prototype: a name is one method or one field there, never two things
 const { readFileSync } = await import('fs'), meth = Object.create(null), field = Object.create(null); for (const f of ['arcade', 'drag', 'phish', 'shift', 'beat']) { const s = readFileSync(`clock/${f}.js`, 'utf8'), t = s.slice(s.search(/^export (class Arcade|const (Drag|Phish|Shift|BeatTape) =) \{$/m)); for (const m of t.matchAll(/^ {2}(?:get )?(\w+)\([^)]*\) \{/gm)) (meth[m[1]] ||= []).push(f); for (const m of t.matchAll(/\bthis\.(\w+)\s*=(?!=)/g)) field[m[1]] = f; }
 const clash = Object.keys(meth).filter(k => k !== 'constructor' && (meth[k].length > 1 || field[k])); console.log(Object.keys(meth).length, 'arcade methods', clash.length ? 'NAMES USED TWICE ' + clash.map(k => k + ' in ' + [...meth[k], field[k]].filter(Boolean)).join('; ') : 'all different');
-process.exit(bad.length || twice.length || clash.length ? 1 : 0);
+const V = readFileSync('tools/pack.py', 'utf8').match(/'clock':\('([\d.]+)','(\d+)'\)/), old = M.data.VER !== `${V[1]} build ${V[2]}`; console.log('version', M.data.VER, old ? 'NOT WHAT tools/pack.py SAYS' : 'as in tools/pack.py');
+process.exit(bad.length || twice.length || clash.length || old ? 1 : 0);

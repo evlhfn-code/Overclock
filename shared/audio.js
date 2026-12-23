@@ -50,9 +50,13 @@ export class Synth {
 
   // Pull the music down for a moment so a big hit has room
   dip(v, t) { if (!this.ctx) return; const g = this.duck.gain, n = this.ctx.currentTime; try { g.cancelScheduledValues(n); g.setTargetAtTime(v, n, 0.03); g.setTargetAtTime(1, n + t, 0.18); } catch {} }
-  play(song, soft) { if (this.song === song) return; this.next = song; if (!this.song || !soft) { this.song = song; this.step = 0; if (this.ctx) this.nt = this.ctx.currentTime + 0.12; } }
+  play(song, soft) { if (this.song === song) { this.next = song; return; } this.next = song; if (!this.song || !soft) { this.song = song; this.step = 0; if (this.ctx) this.nt = this.ctx.currentTime + 0.12; } }
   stop(t = 0.4) { this.next = null; this.song = null; }
-  pump() { const c = this.ctx; if (!c || c.state !== 'running') return; if (this.nt === undefined || this.nt < c.currentTime - 0.4) this.nt = c.currentTime + 0.06; while (this.nt < c.currentTime + 0.18) { this.tickSong(this.nt); } }
+  pump() {
+    const c = this.ctx; if (!c || c.state !== 'running') return;
+    // Running on paper, but its clock stands still: off and on again
+    if (c.currentTime !== this.ct) { this.ct = c.currentTime; this.cn = 0; } else if (!this.hold && ++this.cn > 12) { this.cn = 0; c.suspend().then(() => c.resume()).catch(() => {}); return; }
+    if (this.nt === undefined || this.nt < c.currentTime - 0.4) this.nt = c.currentTime + 0.06; while (this.nt < c.currentTime + 0.18) { this.tickSong(this.nt); } }
   tickSong(t) {
     if (this.next && this.next !== this.song && this.step % 16 === 0) { this.song = this.next; this.step = 0; } const s = this.song; if (!s) { this.nt = t + 0.1; return; }
     const spb = 60 / (s.bpm * (this.rate || 1)) / 4, i = this.step % 16, bar = Math.floor(this.step / 16), sw = i % 2 ? (s.swing || 0) * spb : 0; const ch = s.prog[bar % s.prog.length]; if (i % 4 === 0) { (this.beats ||= []).push([t, spb * 4, Math.floor(this.step / 4)]); if (this.beats.length > 8) this.beats.shift(); } this.chord = ch[1]; this.bass = ch[0]; this.scale = s.scale; this.root = s.root; this.del.delayTime.setTargetAtTime(spb * (s.echo || 3), t, 0.05); try { s.play(this, t + sw, i, bar, ch, spb); } catch (e) { console.error(e); } this.step++; this.nt = t + spb;

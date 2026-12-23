@@ -64,11 +64,13 @@ export class Build {
     if (this.line && this.ln < this.line.length) { this.ln = min(this.line.length, this.ln + dt * 46); const n = Math.floor(this.ln); if (n !== this.lk) { this.lk = n; setT(this.tx, this.line.slice(0, n)); setT(this.ty, this.line.slice(n)); if (n % 4 === 1) this.g.sfx.talk(); } } this.tips(dt);
   }
   // --- fingers and keys
-  down(x, y) { if (this.tag) { this.shut(); return; } const c = this.cur; if (!c || !c.on) return; this.busy(); this.dn = true; c.down(x, y); } move(x, y) { if (this.dn && this.cur) { this.idle = 0; this.cur.move(x, y); } } up() { if (this.dn && this.cur) this.cur.up(); this.dn = false; }
+  still() { const n = performance.now(), ok = n - (this.lt || 0) > 700; this.lt = n; return ok; }
+  down(x, y) { const st = this.still(); if (this.tag) { if (st) this.shut(); return; } const c = this.cur; if (!c || !c.on) return; this.busy(); this.dn = true; c.down(x, y); } move(x, y) { if (this.dn && this.cur) { this.idle = 0; this.cur.move(x, y); } } up() { if (this.dn && this.cur) this.cur.up(); this.dn = false; }
+  get grip() { const c = this.cur; return this.dn && !!c && c.on && c.hold; }
   hover(x, y, on) { const c = this.cur; if (c && c.on && on && c.hover) c.hover(x, y); const q = on && ((c && c.on) || this.tag) ? 'grab' : ''; if (this.cu !== q) this.g.cv.style.cursor = this.cu = q; }
   key(c, on, r) {
     const n = { Space: 'go', Enter: 'go', ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[c], q = this.cur; if (!on) { for (const k in this.keyed) if (!c || k === c) { delete this.keyed[k]; if (q) q.key(k === 'Space' || k === 'Enter' ? 'go' : n || 'go', false); } return; } if (c === 'Escape') { if (!r) this.tag ? this.shut() : this.skip(); return; } if (!n) return false; if (r) return;
-    if (this.tag) { if (c !== 'Space' || this.g.keys.calm) this.shut(); return; } if (!q || !q.on || (c === 'Space' && !this.warm && !this.g.keys.calm)) return; this.warm = true; this.busy(); this.keyed[c] = 1; q.key(n, true);
+    { const st = this.still(); if (this.tag) { if (st && (c !== 'Space' || this.g.keys.calm)) this.shut(); return; } } if (!q || !q.on || (c === 'Space' && !this.warm && !this.g.keys.calm)) return; this.warm = true; this.busy(); this.keyed[c] = 1; q.key(n, true);
   }
   busy() { this.idle = 0; if (this.tip) this.untip(); }
   // --- the scene
@@ -115,7 +117,7 @@ export class Build {
   say(t) { if (this.over) return; this.line = t; this.ln = 0; this.lk = -1; setT(this.tx, ''); setT(this.ty, t); const e = this.sy; if (!t) { e.classList.remove('in'); return; } e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); e.style.setProperty('--r', (R() - 0.5) * 2.4 + 'deg'); }
   big(t) { this.word(t, true, 'huge'); } word(t, clean, c = '') { const e = this.wd, n = t.length * (c ? 30.5 : 22.8), W = this.g.world.zw - 34; e.className = 'bl-word'; if (!t) return; e.textContent = t; e.style.fontSize = n > W ? Math.floor((c ? 84 : 62) * W / n) + 'px' : ''; void e.offsetWidth; e.className = 'bl-word in ' + (clean ? 'clean ' : '') + c; e.style.setProperty('--r', (clean ? -5 : 3) + R() * 2 + 'deg'); } unword() { this.wd.className = 'bl-word'; }
   tips(dt) {
-    const c = this.cur; if (!c || !c.on || this.dn || Object.keys(this.keyed).length) { if (this.gh._on) { this.gh._on = 0; this.gh.classList.remove('in'); } return; } this.idle += dt; if (this.idle < 2) return; const by = this.g.by, t = c.hint()[by] || c.hint().touch; if (!this.tip) { this.tip = true; this.tt = 0; this.hn.classList.add('in'); } setT(this.hn, t); if (by === 'key') { this.gh.classList.remove('in'); return; } this.tt += dt; const p = c.ghost(this.tt); if (!this.gh._on) { this.gh._on = 1; this.gh.classList.add('in'); } this.gh.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; if (this.gh._d !== !!p[2]) { this.gh._d = !!p[2]; this.gh.classList.toggle('dn', !!p[2]); }
+    const c = this.cur; if (!c || !c.on || this.dn || Object.keys(this.keyed).length) { if (this.gh._on) { this.gh._on = 0; this.gh.classList.remove('in'); } return; } this.idle += dt; if (this.idle < 2) return; const by = this.g.by, t = c.hint()[by] || c.hint().touch; if (!this.tip) { this.tip = true; this.tt = 0; this.hn.classList.add('in'); } setT(this.hn, t); this.hn.style.bottom = this.i === this.ids.length && !this.g.world.L ? 'calc(var(--sb) + 20px)' : ''; if (by === 'key') { this.gh.classList.remove('in'); return; } this.tt += dt; const p = c.ghost(this.tt); if (!this.gh._on) { this.gh._on = 1; this.gh.classList.add('in'); } this.gh.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; if (this.gh._d !== !!p[2]) { this.gh._d = !!p[2]; this.gh.classList.toggle('dn', !!p[2]); }
   }
   untip() { if (!this.hn) return; this.tip = false; this.hn.classList.remove('in'); this.gh._on = 0; this.gh.classList.remove('in'); }
 

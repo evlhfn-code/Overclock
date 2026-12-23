@@ -32,7 +32,7 @@ export class Keys {
     // A monitor program may want every key for itself, letters and Esc too
     if (!v && g.arcade.on && g.arcade.raw && g.arcade.raw(c, r)) { e.preventDefault(); return; }
     // The browser moves the focus with Tab. Enter presses what it is on
-    if (c === 'Tab') { this.walk = true; if (v && !v.contains(document.activeElement)) { const B = [...v.querySelectorAll('button')].filter(seen), b = B[e.shiftKey ? B.length - 1 : 0]; if (b) { b.focus(); e.preventDefault(); } } return; } const a = document.activeElement; if (c === 'Enter' && !r && this.walk && a !== document.body && (!v || v.contains(a)) && !g.arcade.on && !g.cine.on && poke(a)) { e.preventDefault(); return; }
+    if (c === 'Tab') { this.walk = true; if (v && !v.contains(document.activeElement)) { const B = [...v.querySelectorAll('button')].filter(seen), b = B[e.shiftKey ? B.length - 1 : 0]; if (b) { b.focus(); e.preventDefault(); } } return; } const a = document.activeElement; if (c === 'Enter' && !r && this.walk && a !== document.body && (v ? v.contains(a) : !g.top) && !g.arcade.on && !g.cine.on && poke(a)) { e.preventDefault(); return; }
     if (k === 'f' && !r) g.full(); else if (k === 'm' && !r) g.hushAll(); else if (v) this.win(v, c, r); else if (g.top && g.top.key) { if (g.top.key(c, true, r) === false) return; } else if (g.arcade.on && k === 'k' && !r) g.arcade.howto(); else if (g.arcade.on) { if (c === 'Escape') { if (!r) g.arcade.leave(); } else if (g.arcade.key(c, true, r) === false) return; } else if (g.cine.on) { if (!r && /^(Space|Enter|Escape)$/.test(c)) poke(g.skipB); } else if (this.main(c, k, r) === false) return; e.preventDefault();
   }
   main(c, k, r) {
@@ -54,5 +54,5 @@ export class Keys {
     if (c === 'Space' && !this.calm && !v.querySelector('.unbox')) return; // still tapping the chip: a window nobody has read stays
     if (c === 'Enter' || c === 'Space') { const u = v.querySelector('.unbox.flat'); if (u && !u.done) { fire(u, 'pointerdown', 98); return; } const go = all('.job.ok:not(.paid) .lk')[0] || B.find(b => b.classList.contains('go')) || all('#openall')[0] || all('.bxr')[0] || (B.length === 1 && B[0]) || all('.pk.end').pop(); if (go && !(c === 'Space' && v.querySelector('.phone'))) poke(go); else if (v.querySelector('.unbox')) fire(v, 'pointerdown', 98); }
   }
-  help() { const g = this.g; g.sfx.key(); g.layer.modal({ cls: 'keym', body: [h('h2', {}, 'Keys'), h('p', {}, 'The mouse does everything, too.'), h('div', { class: 'keyl' }, LIST.map(([t, ...q]) => h('div', {}, h('span', {}, q.map(x => (x === '...' ? ' to ' : h('kbd', {}, x)))), t)))], buttons: [['Got it', null, 'go']] }); }
+  help(L = LIST) { const g = this.g; g.sfx.key(); g.layer.modal({ cls: 'keym', body: [h('h2', {}, 'Keys'), h('p', {}, 'The mouse does everything, too.'), h('div', { class: 'keyl' }, L.filter(q => q[1] !== 'H' || L !== LIST || g.s.st.best >= 2).map(([t, ...q]) => h('div', {}, h('span', {}, q.map(x => (x === '...' ? ' to ' : h('kbd', {}, x)))), t)))], buttons: [['Got it', null, 'go']] }); }
 }

@@ -83,7 +83,11 @@ async def keys():
         # the mouse lifts things and changes the cursor
         r=await js(t,"(()=>{const b=G.room.rect(G.room.by.mug);return [b.left+b.width/2,b.top+b.height/2]})()"); await t.g.mouse.move(*r); await t.step(.3); check(await js(t,"[G.room.hot&&G.room.hot.id,G.cv.style.cursor]")==['mug','pointer'],'the mouse lifts nothing')
         # a smaller window in the middle, a window on top, and out with Esc
-        await t.g.set_viewport_size({'width':900,'height':600}); await t.g.wait_for_timeout(250); await t.step(.5); check(await js(t,"[G.room.W,G.room.cv.width>800&&G.room.cv.width<=2048]")==[900,True],'the Room keeps the old size'); await t.ev("G.ui.box.panel();0"); await t.step(.3); await k.press('Escape'); await t.g.wait_for_timeout(350); await t.step(.3); check(await t.ev("G.room.st")=='here','Esc closes the window and the Room at once')
+        await t.g.set_viewport_size({'width':900,'height':600})
+        for i in range(80): # nothing gets drawn in here, so the browser says it when it likes
+            await t.g.wait_for_timeout(100)
+            if await t.ev("G.view.W")==900: break
+        await t.step(.5); check(await js(t,"[G.room.W,G.room.cv.width>800&&G.room.cv.width<=2048]")==[900,True],'the Room keeps the old size'); await t.ev("G.ui.box.panel();0"); await t.step(.3); await k.press('Escape'); await t.g.wait_for_timeout(350); await t.step(.3); check(await t.ev("G.room.st")=='here','Esc closes the window and the Room at once')
         await k.press('Escape'); await out(t,'Esc'); await k.press('h'); await inside(t); await k.press('h'); await out(t,'H')
 async def main():
     for f in [phone,everything,keys]:

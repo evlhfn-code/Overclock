@@ -1131,7 +1131,7 @@ D:I LET MINE GO. HE LOOKED LIKE HE HAD PLANS.
 n:it is deep down there. i dropped a sentence once. i still hear it
 > Next one is for Heatsink. = r:He heard that, dear. He is sitting up straight. Love, Ruth
 > It was THIS big. = t:Actually, your arms are not in the picture.
-> The {fish} caught me. We agreed on a draw. = h:That is how it should be. Over.
+> The {fish} caught me. We agreed on a draw. = k:who won tho = h:That is how it should be. Over.
 
 # pl1 plant r
 Is that my kind of plant|The plant is doing well
