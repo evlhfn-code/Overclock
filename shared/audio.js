@@ -8,7 +8,7 @@ export class Synth {
   }
   build(ctx) {
     this.ctx = ctx; const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
-    this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -12; this.lim.knee.value = 8; this.lim.ratio.value = 10; this.lim.attack.value = 0.003; this.lim.release.value = 0.16; this.out = g(0.8); this.out.connect(this.lim); this.lim.connect(ctx.destination);
+    this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -12; this.lim.knee.value = 8; this.lim.ratio.value = 10; this.lim.attack.value = 0.003; this.lim.release.value = 0.16; this.out = g(this.quiet ? 0 : 0.8); this.out.connect(this.lim); this.lim.connect(ctx.destination);
     this.music = g(this.mv); this.duck = g(1); this.tone = ctx.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 18000; this.music.connect(this.duck);
     // A phone speaker cannot play the low notes. Their overtones can be heard, and the ear fills in the rest
     { const f = (type, hz) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = hz; return b; }, lo = f('lowpass', 200), sh = ctx.createWaveShaper(), n = 1024, cv = new Float32Array(n + 1), up = f('highpass', 210), top = f('lowpass', 1900), air = f('highshelf', 4200); for (let i = 0; i <= n; i++) cv[i] = Math.tanh(6 * (i / n * 2 - 1) + 0.45) - Math.tanh(0.45); sh.curve = cv; this.warm = g(0.5); air.gain.value = 5; this.music.connect(lo); lo.connect(sh); sh.connect(up); up.connect(top); top.connect(this.warm); this.warm.connect(this.duck); this.duck.connect(air); air.connect(this.tone); }
@@ -21,6 +21,8 @@ export class Synth {
   }
   sync() { if (!this.ctx) return; const t = this.ctx.currentTime; this.music.gain.setTargetAtTime(this.mv * 0.8, t, 0.05); this.sfx.gain.setTargetAtTime(this.sv, t, 0.02); this.mrev.gain.setTargetAtTime(this.mv * 0.55, t, 0.05); this.mdel.gain.setTargetAtTime(this.mv * 0.5, t, 0.05); this.srev.gain.setTargetAtTime(this.sv * 0.45, t, 0.05); }
   volume(m, s) { this.mv = m; this.sv = s; this.sync(); }
+  // The master switch. Songs and the beat keep going without a sound, so tapping on the beat still works
+  hush(v) { this.quiet = !!v; if (this.out) this.out.gain.setTargetAtTime(v ? 0 : 0.8, this.ctx.currentTime, 0.03); }
   // One pitched voice. w: wave, a/d/s/r envelope, c: filter cutoff, ce: cutoff at the end, det: second oscillator offset in cents
   // A bad note must never stop the game.
   v(o) { try { this.tone1(o); } catch (e) { if (this.offline) throw e; } }

@@ -6,6 +6,8 @@
 
 **Never tested:** a real iPhone. Nobody has confirmed yet that it installs and starts, and nobody has judged haptics, sound by ear, heat, battery or frame rate on a phone. Everything else below comes from tests in Chromium, in WebKitGTK (Safari's engine) and from simulated players. The first report from a phone beats all of them.
 
+**Since build 5, not shipped yet:** the game opens muted (`set.hush`, on for everybody). The key on the monitor's edge turns the sound on, it goes quiet again after more than a minute away. `synth.hush()` turns the last knob of the mix, so the song and the beat ring keep running without sound (`tests/muted.py`).
+
 ## Next up
 
 1. **Polish audit.** Go through every screen, window, event, fight and film, early, in the middle and late (`tests/pictures.py`, `tests/phones.py`, `tests/night_pictures.py`), and fix whatever looks off: crowded or cut text, things that pop in without a move, weak feedback, dull moments, colors that wash out on the monitor. One known thing: the first songs of the House Mix can peak at 1.08 for an instant (`tests/sound.py`), so the drums or the whole mix could come down a touch.

@@ -6,7 +6,7 @@
 import os,subprocess,sys,time
 from concurrent.futures import ThreadPoolExecutor
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PY=sys.executable; N=lambda f:['node','tools/run.mjs',f]; P=lambda f,*a:[PY,f'tests/{f}.py',*a]
-QUICK={'lint':['npx','eslint','clock','void','shared'],'content':N('tests/content.mjs'),'rules':N('tests/rules.mjs'),'pairs':N('tests/pairs.mjs'),'old_saves':P('old_saves'),'stray_words':P('stray_words'),'calls':P('calls'),'films':P('films'),'night_kill':P('night_kill'),'chaos':P('chaos','45','1'),'chaos_night':P('chaos_night','30')}
+QUICK={'lint':['npx','eslint','clock','void','shared'],'content':N('tests/content.mjs'),'rules':N('tests/rules.mjs'),'pairs':N('tests/pairs.mjs'),'old_saves':P('old_saves'),'stray_words':P('stray_words'),'calls':P('calls'),'muted':P('muted'),'films':P('films'),'night_kill':P('night_kill'),'chaos':P('chaos','45','1'),'chaos_night':P('chaos_night','30')}
 MORE={'tutorial':P('tutorial'),'chaos_events':P('chaos','80','2','events'),'chaos_release':P('chaos','80','3','all','release'),'chaos_void':P('chaos','40','1','void'),'chaos_games':P('chaos_games'),'night_play':P('night_play'),'old_ios':P('old_ios'),'safe':P('safe'),'weather':P('weather'),'december':P('december'),'slow_phone':P('slow_phone'),'idle':P('idle'),'leak':P('leak'),'sound':P('sound'),'native_shell':P('native_shell'),'safari':P('safari')}
 ALONE={'frame_rate':P('frame_rate'),'drag_sync':P('drag_sync')} # these measure real time, so nothing else may run next to them
 want=sys.argv[1:]; every={**QUICK,**MORE,**ALONE}
