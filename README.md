@@ -1,6 +1,6 @@
 # Overclock
 
-An incremental game about a dusty old PC that you push far past what is good for it, for iPhone and for any computer with a browser. Tap the chip on the beat, ride the red without crashing, set off chains of expansion cards, and swap, format and leap your way to a LAN party, and from there a good deal further. It takes about 600 hours. There is a cat.
+An incremental game about a dusty old PC that you push far past what is good for it, for iPhone and for any computer with a browser. Tap the chip on the beat, ride the red without crashing, set off chains of expansion cards, and swap, format and leap your way to a LAN party, and from there a good deal further. It takes 600 to 700 hours. There is a cat.
 
 ![Six screens from the game: a Run on the motherboard, two from Night Shift, Phishing under northern lights, a Drag Race at sunset, and the safe with its dial](docs/preview.jpg)
 

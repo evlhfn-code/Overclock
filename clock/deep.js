@@ -8,8 +8,8 @@ const soft = (x, s, p) => (x <= s ? x : s * Math.pow(x / s, p));
 
 // --- numbers that steer the length. T: how many zeros of data a layer asks for. P: how fast its currency grows with them. E, q: how much its machine bends all data upward. H: hours after which a machine is worth twice as much, because they get better with age
 export const DT = {
-  lan: { T: 640, P: 9, age: 10800, E: 0.032, q: 0.45, H: 25 }, mind: { T: 1450, P: 9, age: 28800, E: 0.041, q: 0.45, H: 40 }, cld: { T: 4200, P: 9, age: 36000, E: 0.052, q: 0.45, H: 55 },
-  sky: { T: 17300, P: 9, age: 43200, E: 0.066, q: 0.45, H: 75 }, tim: { T: 78e3, P: 9, age: 54000, E: 0.025, q: 0.45, H: 95 }, plg: { T: 25e4, P: 9, age: 72000, E: 0.15, q: 0.45, H: 125 }, end: 1e6,
+  lan: { T: 640, P: 9, age: 10800, E: 0.032, q: 0.45, H: 27 }, mind: { T: 1450, P: 9, age: 28800, E: 0.041, q: 0.45, H: 43 }, cld: { T: 4200, P: 9, age: 36000, E: 0.052, q: 0.45, H: 60 },
+  sky: { T: 17300, P: 9, age: 43200, E: 0.066, q: 0.45, H: 83 }, tim: { T: 8e4, P: 9, age: 54000, E: 0.025, q: 0.45, H: 106 }, plg: { T: 265e3, P: 9, age: 72000, E: 0.07, q: 0.45, H: 140 }, end: 1e6,
 };
 
 // --- small resets. at: what they count, in the unit of the bar. need: where the next one is. gives: per step
@@ -85,7 +85,7 @@ export const LAYERS = [
   {
     id: 'plg', name: 'The plug', cur: 'Sparks', one: 'Spark', y: 'Current', bench: 20, verb: 'Pull the plug', count: 'Times unplugged', took: 'the plug was pulled', lose: 'Out it comes. It keeps running, and that raises questions. Moments, the clockwork and everything under them go. Cards, stickers and downloads stay.', say: 'The cable was never connected to anything.',
     perks: [[1, 'The fuse box opens. Every pull makes everything below stronger'], [2, 'Moments spend themselves'], [3, 'The clockwork survives a pull'], [4, 'Rewinds can happen by themselves'], [6, 'Earn 1% of your pending Moments every second'], [10, 'A rewind no longer resets anything']],
-    ups: [U('g1', 'Static Socks', 2, 6, [['amp', 'x', 3]], 'Shuffle, shuffle, zap.'), U('g2', 'Extension Cord', 2, 7, [['tim', 'x', 3], ['spin', 'x', 3]], 'Plugged into itself. It works. Do not look at it.'), U('g3', 'Wireless Power', 5, 6, [['dl', '+', 0.15]], 'You can feel it in your teeth.', 20), U('g4', 'Loose Ends', 8, 14, [['sky', 'x', 60], ['lit', 'x', 1e3]], 'One of them is live.'), U('g5', 'Open Circuit', 30, 40, [['exp', '^', 0.05]], 'It goes on and on.', 60), U('g6', 'Lightning Rod', 200, 35, [['amp', 'x', 9]], 'You are the rod.'), U('g7', 'Perpetual Motion', 500, 50, [['plg', 'x', 1.6]], 'The patent office hung up.')],
+    ups: [U('g1', 'Static Socks', 2, 6, [['amp', 'x', 3]], 'Shuffle, shuffle, zap.'), U('g2', 'Extension Cord', 2, 7, [['tim', 'x', 3], ['spin', 'x', 3]], 'Plugged into itself. It works. Do not look at it.'), U('g3', 'Wireless Power', 5, 6, [['dl', '+', 0.15]], 'You can feel it in your teeth.', 20), U('g4', 'Loose Ends', 8, 14, [['sky', 'x', 60], ['lit', 'x', 1e3]], 'One of them is live.'), U('g5', 'Open Circuit', 30, 40, [['exp', '^', 0.04]], 'It goes on and on.', 60), U('g6', 'Lightning Rod', 200, 35, [['amp', 'x', 9]], 'You are the rod.'), U('g7', 'Perpetual Motion', 500, 50, [['plg', 'x', 1.6]], 'The patent office hung up.')],
   },
 ];
 export const LAY = Object.fromEntries(LAYERS.map(l => [l.id, l])), LIDX = Object.fromEntries(LAYERS.map((l, i) => [l.id, i]));
@@ -128,7 +128,7 @@ export const UNI = Object.fromEntries(UNIS.map(u => [u.id, u])), UTIER = 6;
 export const WHEELS = ['Second Hand', 'Minute Hand', 'Hour Hand', 'Day Wheel', 'Moon Wheel', 'Year Wheel', 'Century Wheel', 'The Slow One'], TEETH = [12, 14, 16, 18, 20, 24, 30, 40];
 // --- the fuse box: one fuse for everything you ever counted. Every third step also bends its own currency
 export const FUSES = [
-  { id: 'data', name: 'Data', fx: [['exp', '^', 0.03]], k: 'data' }, { id: 'si', name: 'Silicon', fx: [['si', 'x', 1e15]], k: 'si' }, { id: 'ker', name: 'Kernels', fx: [['ker', 'x', 1e9]], k: 'ker' }, { id: 'qb', name: 'Qubits', fx: [['qb', 'x', 1e6]], k: 'qb' },
+  { id: 'data', name: 'Data', fx: [['exp', '^', 0.02]], k: 'data' }, { id: 'si', name: 'Silicon', fx: [['si', 'x', 1e15]], k: 'si' }, { id: 'ker', name: 'Kernels', fx: [['ker', 'x', 1e9]], k: 'ker' }, { id: 'qb', name: 'Qubits', fx: [['qb', 'x', 1e6]], k: 'qb' },
   { id: 'lan', name: 'Links', fx: [['lan', 'x', 1e3], ['bw', 'x', 1e6]], k: 'lan' }, { id: 'mind', name: 'Thoughts', fx: [['mind', 'x', 200], ['dust', 'x', 1e5]], k: 'mind' }, { id: 'cld', name: 'Drops', fx: [['cld', 'x', 50], ['rain', 'x', 1e4]], k: 'cld' }, { id: 'sky', name: 'Stars', fx: [['sky', 'x', 15], ['lit', 'x', 1e3]], k: 'sky' }, { id: 'tim', name: 'Moments', fx: [['tim', 'x', 6], ['spin', 'x', 1.6]], k: 'tim' },
 ];
 export const FUSE = Object.fromEntries(FUSES.map(f => [f.id, f]));

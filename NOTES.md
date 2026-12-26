@@ -24,9 +24,10 @@ A player finished every upgrade of build 5 in an hour and wrote: "make it like r
 ## Next up
 
 1. A player who reports how the first evening feels, and when the first LAN party really happens. The bot says 13 to 17 hours.
-2. Something on the PC itself that shows which layers were reached (a network cable, a night cap, a cloud over the case).
+2. More on the PC itself that shows which layers were reached. So far there is only something in the air (`air()` in `main.js`): packets from friends, pink dust, rain, falling stars, a tick, sparks.
 3. Songs for the layers. The panels are silent apart from their sounds.
-4. More weird things to find in the later layers: calls, texts and forum threads that know about the network, the dreams and the universes.
+4. Forum threads that know about the network, the dreams and the universes. Texts and calls do already.
+5. `tests/build_day.py` counts on a slow machine: some of its waits run on the game's clock while Build Day looks at the real one, so on a fast computer the part with the mouse fails. It failed the same way before 3.0.
 
 ## Ideas for later
 
@@ -51,7 +52,7 @@ Version 1 gave the hands nothing to do: cards were silent percentages, benchmark
 9. **The cat.** Naps on the warm chip, bats packets, brings presents, purrs.
 10. **Games on the monitor.** Night Shift, Drag Race, Phishing, Bug Breaker, Defrag, Long Cable, Stress Test.
 
-In numbers: 40 cards, 36 secret pairs, 20 boards, 18 board quirks, 24 benchmarks with 12 kinds of fights, 9 big resets with a film each, 4 small resets, 6 machines, 16 downloads, 10 constellations, 8 broken universes, 38 stickers, 201 awards, 24 story files, 24 calls, 40 texts, 45 kinds of jobs, 24 rivals, 32 species, 10 cables, 14 nightmares, 9 tools, 6 starting kits.
+In numbers: 40 cards, 36 secret pairs, 20 boards, 18 board quirks, 24 benchmarks with 12 kinds of fights, 9 big resets with a film each, 4 small resets, 6 machines, 16 downloads, 10 constellations, 8 broken universes, 38 stickers, 201 awards, 24 story files, 32 calls, 68 texts, 45 kinds of jobs, 24 rivals, 32 species, 10 cables, 14 nightmares, 9 tools, 6 starting kits.
 
 **Night Shift** is a card roguelike that uses the real Run engine with a stand-in core (`Core.prototype.runPlan.call(...)`), so all cards, pairs and stars work in it. A shelf to buy from, 12 slots, Safe, Hot or Red risk, a nightmare every third customer, sunrise at 24, endless after that. It saves between Runs. Fixed nightmares go into the museum, each makes Runs 3% stronger for good.
 
@@ -84,15 +85,15 @@ These hours come from a bot. It buys sensibly but it does not think, so a clever
 
 | | |
 | --- | --- |
-| Beat the game ("You", 1e1,000,000), always playing actively | about 600 hours |
-| Beat the game, active 30 to 40% of the time | about 610 hours |
-| Beat the game, active 10% of the time | about 640 hours |
+| Beat the game ("You", 1e1,000,000), always playing actively | about 610 hours |
+| Beat the game, active 35% of the time | 633 and 650 hours |
+| Beat the game, active 10% of the time | about 636 hours |
 | First Overvolt, first swap | 4 and 12 minutes |
 | First Flash, first format | half an hour, about an hour and a half |
 | First leap | 2 to 5 hours |
-| LAN party, Mind, Cloud | about 15, 45 and 95 hours |
-| Sky, Time, Plug | about 180, 290 and 430 hours |
-| Longest time without anything new (rewards, metals, stars, fuses, universes, benchmarks) | 6 to 9 hours, in the last third |
+| LAN party, Mind, Cloud | about 15, 45 and 102 hours |
+| Sky, Time, Plug | about 188, 310 and 475 hours |
+| Longest time without anything new (rewards, metals, stars, fuses, universes, benchmarks) | 6 to 15 hours, after the first 250 hours |
 | Night Shift, careless player | about 5 customers |
 | Night Shift, casual player | about 8 customers |
 | Night Shift, calculating player | sunrise in about a quarter of the shifts |
