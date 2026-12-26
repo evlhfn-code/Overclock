@@ -6,25 +6,25 @@ import { D, ZERO, lg, p10, bulk, clamp } from '../shared/num.js';
 const Z = () => D(0), one = d => lg(d.add(1)), INF = 1e9;
 const soft = (x, s, p) => (x <= s ? x : s * Math.pow(x / s, p));
 
-// --- numbers that steer the length. T: how many zeros of data a layer asks for. P: how fast its currency grows with them. E, q: how much its machine bends all data upward
+// --- numbers that steer the length. T: how many zeros of data a layer asks for. P: how fast its currency grows with them. E, q: how much its machine bends all data upward. H: hours after which a machine is worth twice as much, because they get better with age
 export const DT = {
-  lan: { T: 600, P: 9, age: 10800, E: 0.08, q: 0.6 }, mind: { T: 2000, P: 9, age: 28800, E: 0.13, q: 0.6 }, cld: { T: 5000, P: 9, age: 36000, E: 0.2, q: 0.6 },
-  sky: { T: 17e3, P: 9, age: 43200, E: 0.3, q: 0.6 }, tim: { T: 68e3, P: 9, age: 54000, E: 0.1, q: 0.6 }, plg: { T: 18e4, P: 9, age: 72000, E: 1.1, q: 0.6 }, end: 1e6,
+  lan: { T: 640, P: 9, age: 10800, E: 0.08, q: 0.45, H: 25 }, mind: { T: 2000, P: 9, age: 28800, E: 0.11, q: 0.45, H: 40 }, cld: { T: 5300, P: 9, age: 36000, E: 0.15, q: 0.45, H: 55 },
+  sky: { T: 17e3, P: 9, age: 43200, E: 0.2, q: 0.45, H: 75 }, tim: { T: 68e3, P: 9, age: 54000, E: 0.07, q: 0.45, H: 95 }, plg: { T: 19e4, P: 9, age: 72000, E: 0.7, q: 0.45, H: 125 }, end: 1e6,
 };
 
 // --- small resets. at: what they count, in the unit of the bar. need: where the next one is. gives: per step
 export const RUNGS = [
-  { id: 'volt', name: 'Overvolt', unit: 'Volt', units: 'Volts', from: c => c.s.stage > 0 || c.s.st.best > 1 || c.s.si.n > 0, at: c => c.s.hw.cpu, need: n => Math.round(20 + 14 * n + 0.3 * n * n), show: v => 'Processor level ' + Math.floor(v), gives: [['data', 'x', 2.5], ['clock', 'x', 1.12], ['cool', 'x', 1.12]], loses: 'Your Parts burn out. Data and Apps stay.', say: 'More volts. What could happen.' },
-  { id: 'flash', name: 'Flash the BIOS', unit: 'Version', units: 'Versions', from: c => c.s.si.n >= 3 || c.s.ker.n > 0, at: c => lg(c.s.si.tot), need: n => 4.3 + 1.6 * n + 0.15 * n * n, show: v => (v > -9 ? 'e' + v.toFixed(1) : 'no') + ' Silicon', gives: [['si', 'x', 2], ['data', 'x', 4]], loses: 'This board, your Silicon and the BIOS chips go back to zero.', say: 'Do not unplug it now. Seriously.' },
-  { id: 'comp', name: 'Recompile', unit: 'Build', units: 'Builds', from: c => c.s.ker.n >= 3, at: c => lg(c.s.ker.tot), need: n => 1.9 + 1 * n + 0.12 * n * n, show: v => (v > -9 ? 'e' + v.toFixed(1) : 'no') + ' Kernels', gives: [['ker', 'x', 1.8], ['si', 'x', 3]], loses: 'Kernels, their upgrades and everything under them go. Threads stay.', say: '4,096 warnings. No errors. Ship it.' },
-  { id: 'ent', name: 'Entangle', unit: 'Pair', units: 'Pairs', from: c => c.s.qb.n >= 3, at: c => lg(c.s.qb.tot), need: n => 1.6 + 0.7 * n + 0.1 * n * n, show: v => (v > -9 ? 'e' + v.toFixed(1) : 'no') + ' Qubits', gives: [['qb', 'x', 1.6], ['ker', 'x', 2.5]], loses: 'Qubits, gates and everything under them go. Chips stay.', say: 'Poke one. The other says ow.' },
+  { id: 'volt', name: 'Overvolt', unit: 'Volt', units: 'Volts', from: c => c.s.stage > 0 || c.s.st.best > 1 || c.s.si.n > 0, at: c => c.s.hw.cpu, need: n => Math.round(20 + 14 * n + 0.3 * n * n), gives: [['data', 'x', 2.5], ['clock', 'x', 1.12], ['cool', 'x', 1.12]], loses: 'Your Parts burn out. Data and Apps stay.', say: 'More volts. What could happen.' },
+  { id: 'flash', name: 'Flash the BIOS', unit: 'Version', units: 'Versions', from: c => c.s.si.n >= 3 || c.s.ker.n > 0, at: c => lg(c.s.si.tot), need: n => 4.3 + 1.6 * n + 0.15 * n * n, gives: [['si', 'x', 2], ['data', 'x', 4]], loses: 'This board, your Silicon and the BIOS chips go back to zero.', say: 'Do not unplug it now. Seriously.' },
+  { id: 'comp', name: 'Recompile', unit: 'Build', units: 'Builds', from: c => c.s.ker.n >= 3, at: c => lg(c.s.ker.tot), need: n => 1.9 + 1 * n + 0.12 * n * n, gives: [['ker', 'x', 1.8], ['si', 'x', 3]], loses: 'Kernels, their upgrades and everything under them go. Threads stay.', say: '4,096 warnings. No errors. Ship it.' },
+  { id: 'ent', name: 'Entangle', unit: 'Pair', units: 'Pairs', from: c => c.s.qb.n >= 3, at: c => lg(c.s.qb.tot), need: n => 1.6 + 0.7 * n + 0.1 * n * n, gives: [['qb', 'x', 1.6], ['ker', 'x', 2.5]], loses: 'Qubits, gates and everything under them go. Chips stay.', say: 'Poke one. The other says ow.' },
 ];
 // The highest step ever reached opens these for good: [step, text, effects, flag]
 export const FEATS = {
-  volt: [[2, 'Overvolting fills the Run ring', null, 'ring'], [4, 'A quarter of your Parts survives an Overvolt', null, 'keep'], [6, 'Taps ×3', [['clk', 'x', 3]]], [9, 'The PC overvolts itself', null, 'auto'], [13, 'Runs ×3', [['run', 'x', 3]]], [18, 'Silicon ×3', [['si', 'x', 3]]], [25, 'Every board starts at 5 Volts', null, 'start'], [34, 'Kernels ×2', [['ker', 'x', 2]]], [45, 'All data ×1,000', [['data', 'x', 1e3]]], [60, 'Qubits ×2', [['qb', 'x', 2]]], [80, 'Downloads 25% faster', [['dl', 'x', 1.25]]], [110, 'Links ×2', [['lan', 'x', 2]]], [150, 'Thoughts ×2', [['mind', 'x', 2]]], [200, 'Drops ×2', [['cld', 'x', 2]]], [260, 'Stars ×2', [['sky', 'x', 2]]]],
-  flash: [[1, 'BIOS chips hold 20% more levels for each Version'], [2, 'Boards burn in twice as fast', null, 'burn'], [3, 'Keep 2% of your Silicon through a flash', null, 'keep'], [5, 'Card power +50%', [['card', '+', 0.5]]], [7, 'The BIOS flashes itself', null, 'auto'], [9, 'Kernels ×2', [['ker', 'x', 2]]], [12, 'All data ×1,000', [['data', 'x', 1e3]]], [15, 'Qubits ×2', [['qb', 'x', 2]]], [19, 'Downloads 25% faster', [['dl', 'x', 1.25]]], [24, 'Links ×2', [['lan', 'x', 2]]], [30, 'Thoughts ×2', [['mind', 'x', 2]]]],
-  comp: [[1, 'Every Build is a free level of the endless Kernel upgrades'], [2, 'Drives settle twice as fast', null, 'burn'], [3, 'Formats start with 5% of your best Silicon', null, 'keep'], [5, 'Silicon ×100', [['si', 'x', 100]]], [7, 'The kernel recompiles itself', null, 'auto'], [9, 'Qubits ×2', [['qb', 'x', 2]]], [12, 'Downloads 25% faster', [['dl', 'x', 1.25]]], [16, 'Links ×2', [['lan', 'x', 2]]], [21, 'Thoughts ×2', [['mind', 'x', 2]]]],
-  ent: [[1, 'Every Pair is a free level of the endless gates'], [2, 'Leaps cool down twice as fast', null, 'burn'], [3, 'Leaps start with a tenth of your best Kernels', null, 'keep'], [5, 'Kernels ×50', [['ker', 'x', 50]]], [7, 'Pairs entangle themselves', null, 'auto'], [10, 'Links ×2', [['lan', 'x', 2]]], [14, 'Downloads 25% faster', [['dl', 'x', 1.25]]], [19, 'Thoughts ×2', [['mind', 'x', 2]]]],
+  volt: [[2, 'Overvolting fills the Run ring', null, 'ring'], [4, 'A quarter of your Parts survives an Overvolt', null, 'keep'], [6, 'Taps ×3', [['clk', 'x', 3]]], [9, 'The PC overvolts itself', null, 'auto'], [13, 'Runs ×3', [['run', 'x', 3]]], [18, 'Silicon ×3', [['si', 'x', 3]]], [25, 'Every board starts at 5 Volts', null, 'start'], [34, 'Kernels ×2', [['ker', 'x', 2]]], [45, 'All data ×1,000', [['data', 'x', 1e3]]], [60, 'Qubits ×2', [['qb', 'x', 2]]], [80, 'Downloads 20% faster', [['dl', 'x', 1.2]]], [110, 'Links ×2', [['lan', 'x', 2]]], [150, 'Thoughts ×2', [['mind', 'x', 2]]], [200, 'Drops ×2', [['cld', 'x', 2]]], [260, 'Stars ×2', [['sky', 'x', 2]]]],
+  flash: [[1, 'BIOS chips hold 20% more levels for each Version'], [2, 'Boards burn in twice as fast', null, 'burn'], [3, 'Keep 2% of your Silicon through a flash', null, 'keep'], [5, 'Card power +50%', [['card', '+', 0.5]]], [7, 'The BIOS flashes itself', null, 'auto'], [9, 'Kernels ×2', [['ker', 'x', 2]]], [12, 'All data ×1,000', [['data', 'x', 1e3]]], [15, 'Qubits ×2', [['qb', 'x', 2]]], [19, 'Downloads 20% faster', [['dl', 'x', 1.2]]], [24, 'Links ×2', [['lan', 'x', 2]]], [30, 'Thoughts ×2', [['mind', 'x', 2]]]],
+  comp: [[1, 'Every Build is a free level of the endless Kernel upgrades'], [2, 'Drives settle twice as fast', null, 'burn'], [3, 'Formats start with 5% of your best Silicon', null, 'keep'], [5, 'Silicon ×100', [['si', 'x', 100]]], [7, 'The kernel recompiles itself', null, 'auto'], [9, 'Qubits ×2', [['qb', 'x', 2]]], [12, 'Downloads 20% faster', [['dl', 'x', 1.2]]], [16, 'Links ×2', [['lan', 'x', 2]]], [21, 'Thoughts ×2', [['mind', 'x', 2]]]],
+  ent: [[1, 'Every Pair is a free level of the endless gates'], [2, 'Leaps cool down twice as fast', null, 'burn'], [3, 'Leaps start with a tenth of your best Kernels', null, 'keep'], [5, 'Kernels ×50', [['ker', 'x', 50]]], [7, 'Pairs entangle themselves', null, 'auto'], [10, 'Links ×2', [['lan', 'x', 2]]], [14, 'Downloads 20% faster', [['dl', 'x', 1.2]]], [19, 'Thoughts ×2', [['mind', 'x', 2]]]],
 };
 export const RUNG = Object.fromEntries(RUNGS.map(r => [r.id, r]));
 
@@ -60,32 +60,32 @@ export const LAYERS = [
   {
     id: 'lan', name: 'LAN party', cur: 'Links', one: 'Link', y: 'Bandwidth', bench: 11, verb: 'Throw a LAN party', count: 'Parties', took: 'the last party', lose: 'Everybody brings a PC, yours starts from zero. Qubits, gates, Pairs and everything under them go. Cards, stars, stickers and downloads stay.', say: 'Kev brings snacks. Ruth brings a cable that is older than Kev.',
     perks: [[1, 'The network opens. Every party makes data, Silicon, Kernels and Qubits stronger'], [2, 'Quantum gates buy themselves'], [3, 'Keep your chips through a party'], [4, 'Leaps can happen by themselves'], [6, 'Earn 1% of your pending Qubits every second'], [10, 'A leap no longer resets anything']],
-    ups: [U('l1', 'Longer Cable', 2, 6, [['bw', 'x', 3]], 'Reaches the bathroom now.'), U('l2', 'Shared Folder', 2, 7, [['qb', 'x', 3], ['ker', 'x', 10]], 'Somebody put a horse in it.'), U('l3', 'Group Download', 5, 9, [['dl', 'x', 1.3]], 'Seven PCs, one file, no patience.'), U('l4', 'Snack Table', 6, 12, [['run', 'x', 20], ['clk', 'x', 20]], 'Orange dust on every key.'), U('l5', 'Overkill Switch', 25, 40, [['exp', '^', 0.02]], '48 ports. You use three.', 40), U('l6', 'Host Advantage', 40, 25, [['data', 'x', 1e12], ['si', 'x', 1e3]], 'It is your basement.'), U('l7', 'Same Time Zone', 60, 60, [['tempo', '+', 0.15]], 'It is 3 in the morning everywhere.', 30), U('l8', 'Low Ping', 150, 35, [['bw', 'x', 8]], 'You hit them before they join.'), U('l9', 'Sleepover', 400, 50, [['lan', 'x', 1.6]], 'Nobody told their parents.')],
+    ups: [U('l1', 'Longer Cable', 2, 6, [['bw', 'x', 3]], 'Reaches the bathroom now.'), U('l2', 'Shared Folder', 2, 7, [['qb', 'x', 3], ['ker', 'x', 10]], 'Somebody put a horse in it.'), U('l3', 'Group Download', 5, 6, [['dl', '+', 0.15]], 'Seven PCs, one file, no patience.', 20), U('l4', 'Snack Table', 6, 12, [['run', 'x', 20], ['clk', 'x', 20]], 'Orange dust on every key.'), U('l5', 'Overkill Switch', 25, 40, [['exp', '^', 0.02]], '48 ports. You use three.', 40), U('l6', 'Host Advantage', 40, 25, [['data', 'x', 1e12], ['si', 'x', 1e3]], 'It is your basement.'), U('l7', 'Same Time Zone', 60, 60, [['tempo', '+', 0.15]], 'It is 3 in the morning everywhere.', 30), U('l8', 'Low Ping', 150, 35, [['bw', 'x', 8]], 'You hit them before they join.'), U('l9', 'Sleepover', 400, 50, [['lan', 'x', 1.6]], 'Nobody told their parents.')],
   },
   {
     id: 'mind', name: 'The PC', cur: 'Thoughts', one: 'Thought', y: 'Dream dust', bench: 12, verb: 'Let it wake up', count: 'Awakenings', took: 'it last woke up', lose: 'It wakes up and forgets the whole evening. Links, the network and everything under them go. Cards, stars, stickers and downloads stay.', say: 'It would like to know who has been tapping it.',
     perks: [[1, 'It can dream. Every awakening makes everything below stronger'], [2, 'Link upgrades and network PCs buy themselves'], [3, 'It remembers its friends. The PCs on the network stay'], [4, 'LAN parties can happen by themselves'], [6, 'Earn 1% of your pending Links every second'], [10, 'A LAN party no longer resets anything']],
-    ups: [U('m1', 'Pillow Mode', 2, 6, [['dust', 'x', 3]], 'The keyboard is now a mattress.'), U('m2', 'Small Talk', 2, 7, [['lan', 'x', 3], ['bw', 'x', 20]], 'It asked Kev about his weekend.'), U('m3', 'Curiosity', 5, 9, [['dl', 'x', 1.35]], 'It reads the files before you do.'), U('m4', 'Muscle Memory', 8, 12, [['run', 'x', 1e3], ['clk', 'x', 1e3]], 'It has no muscles. It remembers yours.'), U('m5', 'Opinions', 30, 40, [['exp', '^', 0.025]], 'It thinks your wallpaper is brave.', 40), U('m6', 'Vivid Colors', 40, 30, [['luc', 'x', 2]], 'It dreams in 16 million of them.'), U('m7', 'Impatience', 80, 70, [['tempo', '+', 0.2]], 'Are we there yet? It is.', 30), U('m8', 'Deep Sleep', 200, 35, [['dust', 'x', 9]], 'Do not press any key.'), U('m9', 'Self Help', 500, 50, [['mind', 'x', 1.6]], 'Chapter one: you are a good computer.')],
+    ups: [U('m1', 'Pillow Mode', 2, 6, [['dust', 'x', 3]], 'The keyboard is now a mattress.'), U('m2', 'Small Talk', 2, 7, [['lan', 'x', 3], ['bw', 'x', 20]], 'It asked Kev about his weekend.'), U('m3', 'Curiosity', 5, 6, [['dl', '+', 0.15]], 'It reads the files before you do.', 20), U('m4', 'Muscle Memory', 8, 12, [['run', 'x', 1e3], ['clk', 'x', 1e3]], 'It has no muscles. It remembers yours.'), U('m5', 'Opinions', 30, 40, [['exp', '^', 0.025]], 'It thinks your wallpaper is brave.', 40), U('m6', 'Vivid Colors', 40, 30, [['luc', 'x', 2]], 'It dreams in 16 million of them.'), U('m7', 'Impatience', 80, 70, [['tempo', '+', 0.2]], 'Are we there yet? It is.', 30), U('m8', 'Deep Sleep', 200, 35, [['dust', 'x', 9]], 'Do not press any key.'), U('m9', 'Self Help', 500, 50, [['mind', 'x', 1.6]], 'Chapter one: you are a good computer.')],
   },
   {
     id: 'cld', name: 'The cloud', cur: 'Drops', one: 'Drop', y: 'Rain', bench: 14, verb: 'Upload it', count: 'Uploads', took: 'the last upload', lose: 'It leaves the case and moves into the sky. Thoughts, its dreams and everything under them go. Cards, stars, stickers and downloads stay.', say: 'Turns out the cloud is just clouds.',
     perks: [[1, 'The clouds arrive. Every upload makes everything below stronger'], [2, 'Thoughts spend themselves'], [3, 'Dream dust survives an upload'], [4, 'It can wake up by itself'], [6, 'Earn 1% of your pending Thoughts every second'], [10, 'Waking up no longer resets anything']],
-    ups: [U('c1', 'Umbrella Stand', 2, 6, [['rain', 'x', 3]], 'It collects what drips off.'), U('c2', 'Silver Lining', 2, 7, [['mind', 'x', 3], ['dust', 'x', 20]], 'Every one has one. This one is real silver.'), U('c3', 'Tail Wind', 5, 9, [['dl', 'x', 1.4]], 'Downloads fall down faster than they climb.'), U('c4', 'Cloud Nine', 8, 14, [['lan', 'x', 30], ['bw', 'x', 1e3]], 'One to eight are fine, too.'), U('c5', 'Weather Machine', 30, 40, [['exp', '^', 0.03]], 'One dial. It says: more.', 40), U('c6', 'Puff Factory', 15, 14, [['puff', 'a', 1]], 'New clouds arrive one size bigger.', 60), U('c7', 'Jet Stream', 80, 80, [['tempo', '+', 0.25]], 'Your PC is now a tail wind.', 30), U('c8', 'Monsoon', 200, 35, [['rain', 'x', 9]], 'Bring a boat. You have one.'), U('c9', 'Backup of the Backup', 500, 50, [['cld', 'x', 1.6]], 'It is clouds all the way up.')],
+    ups: [U('c1', 'Umbrella Stand', 2, 6, [['rain', 'x', 3]], 'It collects what drips off.'), U('c2', 'Silver Lining', 2, 7, [['mind', 'x', 3], ['dust', 'x', 20]], 'Every one has one. This one is real silver.'), U('c3', 'Tail Wind', 5, 6, [['dl', '+', 0.15]], 'Downloads fall down faster than they climb.', 20), U('c4', 'Cloud Nine', 8, 14, [['lan', 'x', 30], ['bw', 'x', 1e3]], 'One to eight are fine, too.'), U('c5', 'Weather Machine', 30, 40, [['exp', '^', 0.03]], 'One dial. It says: more.', 40), U('c6', 'Puff Factory', 15, 14, [['puff', 'a', 1]], 'New clouds arrive one size bigger.', 60), U('c7', 'Jet Stream', 80, 80, [['tempo', '+', 0.25]], 'Your PC is now a tail wind.', 30), U('c8', 'Monsoon', 200, 35, [['rain', 'x', 9]], 'Bring a boat. You have one.'), U('c9', 'Backup of the Backup', 500, 50, [['cld', 'x', 1.6]], 'It is clouds all the way up.')],
   },
   {
     id: 'sky', name: 'The sky', cur: 'Stars', one: 'Star', y: 'Starlight', bench: 16, verb: 'Bang', count: 'Universes', took: 'the last bang', lose: 'It boots a universe, and yours is in the way. Drops, the clouds and everything under them go. Cards, stars on cards, stickers and downloads stay.', say: 'Loud, bright, and nobody signed for it.',
     perks: [[1, 'The night sky opens. Every universe makes everything below stronger'], [2, 'Drops spend themselves'], [3, 'The clouds survive a bang'], [4, 'Uploads can happen by themselves'], [6, 'Earn 1% of your pending Drops every second'], [10, 'An upload no longer resets anything']],
-    ups: [U('s1', 'Brighter Bulbs', 2, 6, [['lit', 'x', 3]], 'Somebody has to change them.'), U('s2', 'Gravity', 2, 7, [['cld', 'x', 3], ['rain', 'x', 20]], 'Pulls the rain down. Pulls everything down.'), U('s3', 'Shooting Star', 5, 9, [['dl', 'x', 1.45]], 'It is a file. It is coming right at you.'), U('s4', 'Dark Matter', 8, 14, [['mind', 'x', 40], ['dust', 'x', 1e3]], 'Most of it is matter. All of it is dark.'), U('s5', 'Speed of Light', 30, 40, [['exp', '^', 0.035]], 'Raised by popular demand.', 40), U('s6', 'Expansion', 80, 90, [['tempo', '+', 0.3]], 'It needs the space.', 30), U('s7', 'Supernova', 200, 35, [['lit', 'x', 9]], 'Please look directly at it.'), U('s8', 'Second Universe', 500, 50, [['sky', 'x', 1.6]], 'For guests.')],
+    ups: [U('s1', 'Brighter Bulbs', 2, 6, [['lit', 'x', 3]], 'Somebody has to change them.'), U('s2', 'Gravity', 2, 7, [['cld', 'x', 3], ['rain', 'x', 20]], 'Pulls the rain down. Pulls everything down.'), U('s3', 'Shooting Star', 5, 6, [['dl', '+', 0.15]], 'It is a file. It is coming right at you.', 20), U('s4', 'Dark Matter', 8, 14, [['mind', 'x', 40], ['dust', 'x', 1e3]], 'Most of it is matter. All of it is dark.'), U('s5', 'Speed of Light', 30, 40, [['exp', '^', 0.035]], 'Raised by popular demand.', 40), U('s6', 'Expansion', 80, 90, [['tempo', '+', 0.3]], 'It needs the space.', 30), U('s7', 'Supernova', 200, 35, [['lit', 'x', 9]], 'Please look directly at it.'), U('s8', 'Second Universe', 500, 50, [['sky', 'x', 1.6]], 'For guests.')],
   },
   {
     id: 'tim', name: 'Time', cur: 'Moments', one: 'Moment', y: 'Turns', bench: 18, verb: 'Rewind', count: 'Rewinds', took: 'the last rewind', lose: 'Back to the day you bought it. Stars, the sky and everything under them go. Cards, stickers and downloads stay, because they are stubborn.', say: 'Hey its Dale. Wait. Did we do this already?',
     perks: [[1, 'The clockwork opens. Every rewind makes everything below stronger'], [2, 'Stars buy what Stars can buy'], [3, 'The night sky survives a rewind'], [4, 'Bangs can happen by themselves'], [6, 'Earn 1% of your pending Stars every second'], [10, 'A bang no longer resets anything']],
-    ups: [U('t1', 'Drop of Oil', 2, 6, [['spin', 'x', 1.6]], 'It stops ticking and starts purring.'), U('t2', 'Yesterday Again', 2, 7, [['sky', 'x', 3], ['lit', 'x', 20]], 'You know how it ends. Skip ahead.'), U('t3', 'Already Downloaded', 5, 9, [['dl', 'x', 1.5]], 'It was finished tomorrow.'), U('t4', 'Old Friends', 8, 14, [['cld', 'x', 50], ['rain', 'x', 1e3]], 'Dale is 25 and still sells PCs.'), U('t5', 'Hindsight', 30, 40, [['exp', '^', 0.04]], 'Twenty twenty.', 40), U('t6', 'Leap Second', 80, 90, [['tempo', '+', 0.35]], 'Nobody noticed. You did.', 30), U('t7', 'Bigger Spring', 200, 35, [['spin', 'x', 2.6]], 'It hums when you walk by.'), U('t8', 'Deja Vu', 500, 50, [['tim', 'x', 1.6]], 'You read this before.')],
+    ups: [U('t1', 'Drop of Oil', 2, 6, [['spin', 'x', 1.6]], 'It stops ticking and starts purring.'), U('t2', 'Yesterday Again', 2, 7, [['sky', 'x', 3], ['lit', 'x', 20]], 'You know how it ends. Skip ahead.'), U('t3', 'Already Downloaded', 5, 6, [['dl', '+', 0.15]], 'It was finished tomorrow.', 20), U('t4', 'Old Friends', 8, 14, [['cld', 'x', 50], ['rain', 'x', 1e3]], 'Dale is 25 and still sells PCs.'), U('t5', 'Hindsight', 30, 40, [['exp', '^', 0.04]], 'Twenty twenty.', 40), U('t6', 'Leap Second', 80, 90, [['tempo', '+', 0.35]], 'Nobody noticed. You did.', 30), U('t7', 'Bigger Spring', 200, 35, [['spin', 'x', 2.6]], 'It hums when you walk by.'), U('t8', 'Deja Vu', 500, 50, [['tim', 'x', 1.6]], 'You read this before.')],
   },
   {
     id: 'plg', name: 'The plug', cur: 'Sparks', one: 'Spark', y: 'Current', bench: 20, verb: 'Pull the plug', count: 'Times unplugged', took: 'the plug was pulled', lose: 'Out it comes. It keeps running, and that raises questions. Moments, the clockwork and everything under them go. Cards, stickers and downloads stay.', say: 'The cable was never connected to anything.',
     perks: [[1, 'The fuse box opens. Every pull makes everything below stronger'], [2, 'Moments spend themselves'], [3, 'The clockwork survives a pull'], [4, 'Rewinds can happen by themselves'], [6, 'Earn 1% of your pending Moments every second'], [10, 'A rewind no longer resets anything']],
-    ups: [U('g1', 'Static Socks', 2, 6, [['amp', 'x', 3]], 'Shuffle, shuffle, zap.'), U('g2', 'Extension Cord', 2, 7, [['tim', 'x', 3], ['spin', 'x', 3]], 'Plugged into itself. It works. Do not look at it.'), U('g3', 'Wireless Power', 5, 9, [['dl', 'x', 1.6]], 'You can feel it in your teeth.'), U('g4', 'Loose Ends', 8, 14, [['sky', 'x', 60], ['lit', 'x', 1e3]], 'One of them is live.'), U('g5', 'Open Circuit', 30, 40, [['exp', '^', 0.05]], 'It goes on and on.', 60), U('g6', 'Lightning Rod', 200, 35, [['amp', 'x', 9]], 'You are the rod.'), U('g7', 'Perpetual Motion', 500, 50, [['plg', 'x', 1.6]], 'The patent office hung up.')],
+    ups: [U('g1', 'Static Socks', 2, 6, [['amp', 'x', 3]], 'Shuffle, shuffle, zap.'), U('g2', 'Extension Cord', 2, 7, [['tim', 'x', 3], ['spin', 'x', 3]], 'Plugged into itself. It works. Do not look at it.'), U('g3', 'Wireless Power', 5, 6, [['dl', '+', 0.15]], 'You can feel it in your teeth.', 20), U('g4', 'Loose Ends', 8, 14, [['sky', 'x', 60], ['lit', 'x', 1e3]], 'One of them is live.'), U('g5', 'Open Circuit', 30, 40, [['exp', '^', 0.05]], 'It goes on and on.', 60), U('g6', 'Lightning Rod', 200, 35, [['amp', 'x', 9]], 'You are the rod.'), U('g7', 'Perpetual Motion', 500, 50, [['plg', 'x', 1.6]], 'The patent office hung up.')],
   },
 ];
 export const LAY = Object.fromEntries(LAYERS.map(l => [l.id, l])), LIDX = Object.fromEntries(LAYERS.map((l, i) => [l.id, i]));
@@ -115,7 +115,7 @@ export const SIGNS = [
   K('pizza', 'The Last Slice', [[50, 86], [20, 26], [36, 16], [64, 16], [80, 26], [46, 42], [56, 58]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]], [['rain', 'x', 3]], [['lit', 'x', 50]], 'Nobody wants to be the one who takes it.'),
   K('monitor', 'The Monitor', [[16, 18], [84, 18], [84, 64], [58, 64], [66, 82], [34, 82], [42, 64], [16, 64]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0]], [['sky', 'x', 1.3]], [['spin', 'x', 2]], 'Something in it is looking back.'),
 ];
-export const NSTARS = SIGNS.reduce((a, k) => a + k.P.length, 0), starCost = i => Math.pow(10, 0.3 * i + 0.012 * i * i);
+export const NSTARS = SIGNS.reduce((a, k) => a + k.P.length, 0), starCost = i => Math.ceil(Math.pow(10, 0.3 * i + 0.012 * i * i));
 // Universes with one law missing. goal: zeros of data for every tier, as a share of T of this layer
 export const UNIS = [
   { id: 'cold', name: 'Cold Universe', rule: 'The Processor and the Cooler do nothing.', fx: [['lit', 'x', 4]] }, { id: 'mute', name: 'Quiet Universe', rule: 'Taps and Runs do nothing. Cards do nothing.', fx: [['sky', 'x', 1.5]] },
@@ -137,7 +137,7 @@ export const FUSE = Object.fromEntries(FUSES.map(f => [f.id, f]));
 // What one reset gives for good: [key, zeros]. It counts as 1, 2, 2.6, 3 ... (1 + log2 of the number)
 const BOON = LAYERS.map((_, i) => [['data', 24 + 22 * i * i], ['si', 3 + 3 * i * i], ['ker', 1.5 + 1.5 * i * i], ['qb', 0.8 + 0.8 * i * i], ...LAYERS.slice(0, i).map((l, j) => [l.id, 0.7 * (i - j) * (i - j)]), ['tempo', 0.05]]);
 export const boonOf = i => BOON[i], boonK = n => (n ? 1 + Math.log2(n) : 0);
-const lay = () => ({ n: 0, cur: Z(), tot: Z(), t: 0, top: Z(), best: Z(), ups: {} });
+const lay = () => ({ n: 0, h: 0, cur: Z(), tot: Z(), t: 0, top: Z(), best: Z(), ups: {} });
 export const freshDeep = () => ({
   v: 1, rk: { volt: 0, flash: 0, comp: 0, ent: 0 }, rb: { volt: 0, flash: 0, comp: 0, ent: 0 }, mk: {},
   dl: { on: 0, a: [], q: [], lv: {}, n: 0 }, // a: running files [id, seconds done], q: what comes next
@@ -168,8 +168,11 @@ export class Deep {
     for (const q of UNIS) { const n = d.sky.uni[q.id]; if (n) E.add(q.fx, n); }
     for (const f of FUSES) { const l = d.fuse.lv[f.id]; if (l) E.add(f.fx, l); }
     // the machines bend all data upward. They add up, they do not multiply, or the numbers would run away
-    const B = this.bends = { lan: no === 'alone' ? 0 : one(d.net.y), mind: no === 'awake' ? 0 : one(d.dream.y), cld: no === 'dry' ? 0 : one(d.clouds.y), sky: one(d.sky.y), tim: one(d.clock.y), plg: one(d.fuse.y) }; let b = 0; for (const k in B) { B[k] = DT[k].E * Math.pow(B[k], DT[k].q); b += B[k]; } this.bend = b; void s;
+    const B = this.bends = { lan: no === 'alone' ? 0 : one(d.net.y), mind: no === 'awake' ? 0 : one(d.dream.y), cld: no === 'dry' ? 0 : one(d.clouds.y), sky: one(d.sky.y), tim: one(d.clock.y), plg: one(d.fuse.y) }; let b = 0; for (const k in B) { B[k] = DT[k].E * Math.pow(B[k], DT[k].q) * this.ripe(k); b += B[k]; } this.bend = b; void s;
   }
+
+  // Machines get better with age, on the real clock and through every reset. This is what keeps the last stretch of a layer moving
+  ripe(id) { return 1 + (this.d.L[id].h || 0) / 3600 / DT[id].H; }
 
   // --- small resets
   rungAt(id) { return RUNG[id].at(this.c); }
@@ -224,21 +227,25 @@ export class Deep {
   rainL() { let t = 0; for (const v of this.d.clouds.g) if (v >= 0) t += Math.pow(3, v); return t ? Math.log10(t) - 0.5 + this.c.E.v.rain : -Infinity; }
   // --- the night sky
   get litN() { let n = 0; for (const k in this.d.sky.lit) n += this.d.sky.lit[k]; return n; }
-  light(id) { const o = this.d.L.sky, q = this.d.sky.lit, S = SIGNS.find(k => k.id === id); if (!S || (q[id] || 0) >= S.P.length) return 0; const c = D(starCost(this.litN)); if (o.cur.lt(c)) return 0; o.cur = o.cur.sub(c); q[id] = (q[id] || 0) + 1; this.c.recalc(); this.c.emit('lit', { id, n: q[id], full: q[id] >= S.P.length }); return 1; }
+  starC() { return starCost(this.litN); }
+  light(id) { const o = this.d.L.sky, q = this.d.sky.lit, S = SIGNS.find(k => k.id === id); if (!S || (q[id] || 0) >= S.P.length) return 0; const c = D(this.starC()); if (o.cur.lt(c)) return 0; o.cur = o.cur.sub(c); q[id] = (q[id] || 0) + 1; this.c.recalc(); this.c.emit('lit', { id, n: q[id], full: q[id] >= S.P.length }); return 1; }
   litL() { return this.d.L.sky.n ? this.litN * Math.log10(1.5) - 0.6 + this.c.E.v.lit : -Infinity; }
   uniGoal(id) { const t = this.d.sky.uni[id] || 0; return t >= UTIER ? Infinity : DT.sky.T * [0.3, 0.6, 1.1, 2, 4, 8][t] * (id === 'heavy' || id === 'flat' ? 0.6 : 1); }
   enterUni(id) { const { c, d } = this; if ((d.sky.uni[id] || 0) >= UTIER || this.s.virus || d.dream.on || !d.L.sky.n) return false; c.newRun(); d.sky.in = id; d.sky.t = 0; c.recalc(); c.emit('uni', id); return true; }
   leaveUni(won) { const { c, d } = this, id = d.sky.in; if (!id) return; d.sky.in = ''; if (won) d.sky.uni[id] = (d.sky.uni[id] || 0) + 1; c.newRun(); c.recalc(); c.emit('unideep', { id, won, tier: d.sky.uni[id] || 0 }); }
   // --- the clockwork
-  wheelCost(i, n = this.d.clock.lv[i]) { return Math.pow(10, 0.4 + i * 0.9) * Math.pow(3 + i * 0.6, n); }
-  buyWheel(i, dry) { const o = this.d.L.tim, q = this.d.clock; if (i && !q.lv[i - 1]) return 0; const c = D(this.wheelCost(i)); if (o.cur.lt(c)) return 0; if (dry) return 1; o.cur = o.cur.sub(c); q.lv[i]++; return 1; }
+  wheelCost(i, n = this.d.clock.lv[i]) { return Math.ceil(Math.pow(10, 0.4 + i * 0.9)) * Math.pow(3 + i * 0.6, n); }
+  buyWheels(i, n = 1, dry) { const o = this.d.L.tim, q = this.d.clock, r = i && !q.lv[i - 1] ? { n: 0, cost: D(this.wheelCost(i, 0)), shut: 1 } : bulk(o.cur, this.wheelCost(i, 0), 3 + i * 0.6, q.lv[i], INF, n); if (dry) return r; if (!r.n) return 0; o.cur = o.cur.sub(r.cost); if (o.cur.lt(0)) o.cur = Z(); q.lv[i] += r.n; return r.n; }
+  // How fast the machines run: the time speed helps, with a limit
+  spinT() { return Math.min(50, Math.sqrt(this.c.tempo)); }
   // Turns a second. The first wheel is driven, every other one turns once for a few turns of the one before
   wheelV(i) { const q = this.d.clock; if (!q.lv[0]) return 0; let v = 0.05 * Math.pow(10, Math.min(12, this.c.E.v.spin)) * Math.pow(1.35, q.lv[0] - 1); for (let k = 1; k <= i; k++) { if (!q.lv[k]) return 0; v = v / TEETH[k] * Math.pow(1.35, q.lv[k] - 1); } return v; }
   turnsL() { let t = 0; this.d.clock.n.forEach((n, i) => (t += Math.log10(1 + n) * (1 + 0.35 * i))); return t; }
   // --- the fuse box
-  fuseCost(id, n = this.d.fuse.lv[id] || 0) { return Math.pow(10, 0.5 + 0.55 * n + 0.03 * n * n) * (id === 'data' ? 3 : 1); }
+  fuseCost(id, n = this.d.fuse.lv[id] || 0) { return Math.ceil(Math.pow(10, 0.5 + 0.55 * n + 0.03 * n * n) * (id === 'data' ? 3 : 1)); }
   buyFuse(id, dry) { const o = this.d.L.plg, q = this.d.fuse.lv, c = D(this.fuseCost(id)); if (o.cur.lt(c)) return 0; if (dry) return 1; o.cur = o.cur.sub(c); q[id] = (q[id] || 0) + 1; this.c.recalc(); this.c.emit('fuse', { id, n: q[id] }); return 1; }
-  ampL() { let n = 0; for (const k in this.d.fuse.lv) n += this.d.fuse.lv[k]; return this.d.L.plg.n ? n * Math.log10(1.7) - 0.6 + this.c.E.v.amp : -Infinity; }
+  fuseN() { let n = 0; for (const k in this.d.fuse.lv) n += this.d.fuse.lv[k]; return n; }
+  ampL() { const n = this.fuseN(); return this.d.L.plg.n ? n * Math.log10(1.7) - 0.6 + this.c.E.v.amp : -Infinity; }
 
   // --- downloads
   get slots() { const s = this.s; return 1 + (s.ker.n > 0) + (s.qb.n > 0) + this.has('lan', 1) + this.has('cld', 1) + this.has('tim', 1); }
@@ -253,10 +260,12 @@ export class Deep {
   }
 
   // --- every moment. dt in seconds of the game's clock, also while nobody is there
-  tick(dt) {
-    const { d, s, c } = this, L = d.L; this.dlTick(dt); if (!d.dl.on && (s.si.n > 1 || s.ker.n > 0)) { d.dl.on = 1; c.emit('dlopen'); }
+  // Files and the age of the machines go by the real clock. real: seconds that passed, dt: what counts of them while nobody is there
+  clock(real) { this.dlTick(real); for (const l of LAYERS) if (this.d.L[l.id].n) this.d.L[l.id].h += real; }
+  tick(dt, real = dt) {
+    const { d, s, c } = this, L = d.L; this.clock(real); if (!d.dl.on && (s.si.n > 1 || s.ker.n > 0)) { d.dl.on = 1; c.emit('dlopen'); }
     for (const l of LAYERS) { const o = L[l.id]; o.t += dt; if (s.run.gt(o.top)) o.top = s.run; }
-    const T = dt * Math.min(50, Math.sqrt(c.tempo));
+    const T = dt * this.spinT();
     if (L.lan.n) { const w = d.net, k = T * 1; for (let i = PCS.length - 1; i > 0; i--) if (w.own[i]) w.n[i - 1] = w.n[i - 1].add(w.n[i].mul(this.pcMul(i)).mul(k)); if (w.own[0]) w.y = w.y.add(w.n[0].mul(this.pcMul(0)).mul(k)); }
     if (L.mind.n) { const w = d.dream; if (w.on) { w.t += dt; if (lg(s.run) > w.best) { if (w.best > 0 && !w.said) { w.said = 1; c.emit('lucid'); } w.best = lg(s.run); } } else w.said = 0; if (w.best > 0) w.y = w.y.add(this.lucid().mul(p10(c.E.v.dust - 1)).mul(T)); }
     if (L.cld.n) { const q = d.clouds, P = this.puffT(); q.t += dt; let n = 0; while (q.t >= P && n++ < 400) { q.t -= P; const k = this.puff(); if (k < 0) { if (!q.auto || !this.mergeAny()) { q.t = Math.min(q.t, P); break; } this.puff(); } } if (q.t > P * 3) q.t = 0; const r = this.rainL(); if (r > -Infinity) q.y = q.y.add(p10(r).mul(T)); }
@@ -286,7 +295,7 @@ export class Deep {
   on_(id) {
     if (!this.d.L[id].n) return; if (id === 'lan') for (let i = PCS.length - 1; i >= 0; i--) { const r = this.buyPC(i, Infinity, true); if (r.n) this.buyPC(i, Math.max(1, r.n >> 1)); }
     if (id === 'sky') { let g = 0; while (g++ < 30) { const k = SIGNS.find(q => (this.d.sky.lit[q.id] || 0) < q.P.length); if (!k || !this.light(k.id)) break; } }
-    if (id === 'tim') for (let i = 7; i >= 0; i--) { let g = 0; while (g++ < 20 && this.buyWheel(i)); }
+    if (id === 'tim') for (let i = 7; i >= 0; i--) { const r = this.buyWheels(i, Infinity, true); if (r.n) this.buyWheels(i, Math.max(1, r.n >> 1)); }
     if (id === 'plg') for (let g = 0; g < 40; g++) { const f = [...FUSES].sort((a, b) => this.fuseCost(a.id) - this.fuseCost(b.id))[0]; if (!this.buyFuse(f.id)) break; }
     this.buyUps(id);
   }

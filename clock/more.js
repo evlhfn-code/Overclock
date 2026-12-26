@@ -467,6 +467,12 @@ export const MANUAL = [
   // the forum
   ['modem', 'The forum', 'After the second swap, Apps gets a Forum tab. The regulars write about what you do, and they go on while you are away. Pick an answer and hammer the keys until it is typed. More posts make a better rank, and most ranks pay a package. The pinned thread goes on whenever you get further.'],
   ['paw', 'Heatsink', 'All data doubles while he naps on the board. Rub him.'],
+  ['flag', 'What to do next', 'The dark strip above the controls shows what is closest. Tap it for everything there is to do, with bars.'],
+  ['cpu', 'Metals', 'Parts and programs have no last level. The best level each one ever had decides its metal, from Bronze to things that are not on any table. Metal stays through every reset.'],
+  ['volt', 'Small resets', 'Overvolting burns your parts for a Volt. Flashing, recompiling and entangling do the same one floor further up. The count goes back to zero with the next bigger reset, but every reward you reached once stays.'],
+  ['dl', 'Downloads', 'They run on the real clock, also while the game is closed. Every finished file is a level, and levels stay forever.'],
+  ['ether', 'Layers', 'Dark keys are layers you have not reached. Each has its own currency, its own upgrades and a machine that keeps running. How often you did a big reset counts forever, and the first few give the most.'],
+  ['star5', 'Power', 'The machines add to the power of all data, the small number behind the ^. It is worth more than any ×.'],
 ];
 export const KEYHELP = ['usb', 'Mouse and keyboard', 'Everything works with either. Space taps the chip, R starts a Run, the arrows move the lever, Tab walks over the buttons, and K shows all the keys. Packets are yours when the mouse touches them. Your PC is saved in this browser, and Settings can turn it into a file.'];
 // First thing it says when something strange starts

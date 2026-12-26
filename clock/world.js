@@ -16,7 +16,7 @@ export class World {
   // kinds: 0 dot, 1 streak, 2 spark, 3 puff, 4 square, 5 heart
   part(k, x, y, vx, vy, life, size, col, grav = 0, drag = 1) { const p = this.p; let i = p.n; if (i >= MAXP) i = Math.floor(R() * MAXP); else p.n++; p.x[i] = x; p.y[i] = y; p.vx[i] = vx; p.vy[i] = vy; p.t[i] = 0; p.m[i] = life; p.s[i] = size; p.c[i] = col; p.k[i] = k; p.g[i] = grav; p.d[i] = drag; }
   burst(x, y, n, col, sp, size = 9, k = 0, life = 0.6, grav = 0) { for (let i = 0; i < n; i++) { const a = R() * TAU, v = sp * (0.3 + R() * 0.9); this.part(k, x, y, Math.cos(a) * v, Math.sin(a) * v, life * (0.5 + R()), size * (0.5 + R()), Array.isArray(col) ? pick(col) : col, grav, 1.8); } }
-  float(s, x, y, z, c, m = 1) { if (this.fl.length > 11) this.fl.shift(); this.fl.push({ s, x: clamp(x, this.x0 + 46, this.x1 - 46), y, z, c, t: 0, m }); }
+  float(s, x, y, z, c, m = 1) { z = Math.min(z, ((this.x1 - this.x0) * 1.95) / Math.max(1, String(s).length)); if (this.fl.length > 11) this.fl.shift(); this.fl.push({ s, x: clamp(x, this.x0 + 46, this.x1 - 46), y, z, c, t: 0, m }); }
   // Bits leave a spot on the board and land in the number on the monitor
   send(x, y, n, col = 0xffe3a6, size = 15) { const m = this.mon; if (!m) return; for (let i = 0; i < n && this.bits.length < 90; i++) this.bits.push({ x, y, cx: lerp(x, m.x + m.w * 0.3, 0.35) + (R() - 0.5) * 240, cy: lerp(y, m.y, 0.3) + (R() - 0.5) * 90, x1: m.x + m.w * (0.13 + R() * 0.32), y1: m.y + m.h * 0.27, t: -i * 0.022, m: 0.42 + R() * 0.26, g: R() < 0.5 ? 'g_0' : 'g_1', c: col, z: size }); }
   bolt(x0, y0, x1, y1, c = 0xffffff, w = 3, m = 0.28) { this.bolts.push({ x0, y0, x1, y1, c, w, t: 0, m }); }

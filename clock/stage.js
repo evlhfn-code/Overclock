@@ -8,9 +8,11 @@ import { CARD, PAIR } from './core.js';
 import { CPU } from './geo.js';
 import { WARM, RAINBOW } from './world.js';
 const R = Math.random, hx = c => parseInt(c.slice(1), 16), sg = n => (R() < 0.5 ? -n : n);
+// The second dozen fights like the first, in another order and with less mercy
+export const AGAIN = [3, 5, 1, 8, 6, 9, 4, 10, 2, 7, 0, 11], kindOf = i => (i < 12 ? i : AGAIN[(i - 12) % 12]);
 export const HELP = ['Tap the icons', 'Tap the right answer', 'Bugs yes, mines no', 'Close everything', 'Tap on the beat', 'Tap where it strikes', 'Pick the right reply', 'Catch the mouse', 'Turn the red ones green', 'Watch, then repeat', 'Pop them big. Not too big', 'All of it'];
 const TALK = [['how are you?', 'good', 'moist', '7'], ['do you like me?', 'yes', 'who', 'error'], ['favorite color?', 'beige', 'soup', 'tuesday'], ['what is 2 + 2?', '4', 'fish', '22'], ['are you a robot?', 'no', 'beep', 'maybe'], ['can i have a snack?', 'yes', 'ants', 'taxes'], ['is it raining?', 'inside?', 'yes', 'spoon'], ['do you dream?', 'yes', 'shh', 'invoice'], ['i am scared', 'i am here', 'ok bye', 'same'], ['tell me a joke', 'knock', 'death', 'no'], ['who is dale?', 'a guy', 'god', 'a boat'], ['are you real?', 'yes', 'ask mom', '404'], ['is this love?', 'warmth', 'gas', 'lag'], ['what am i?', 'a friend', 'a box', 'dinner']];
-const help = (g, i) => (g.by === 'touch' ? HELP[i] : HELP[i].replace(/^Tap/, 'Click'));
+const help = (g, i) => { const t = HELP[kindOf(i)]; return g.by === 'touch' ? t : t.replace(/^Tap/, 'Click'); };
 export const RUSH = [13, 9, 6.5]; // seconds a fight for bronze, silver and gold
 export const tierOf = m => { let k = 0; while (k < TIERS.length - 1 && m >= TIERS[k + 1][0]) k++; return k; };
 
@@ -96,7 +98,7 @@ export class Stage {
 
   // --- benchmark fights
   begin(i) {
-    const g = this.g, w = this.w; this.f = { i, hp: 0, k: i, t: 0, n: 0, nextT: 1.1, q: null, hits: 0, seq: [], pos: 0, show: 0, on: 1 }; this.p.busy = true; document.body.classList.add('fight'); g.title(BENCH[i].name, help(g, i)); g.sfx.boss(); hapPattern([[0, 1, 0.4], [0.3, 1, 0.4], [0.6, 1, 0.8]]); g.view.flash(1, 0.25, 0.1, 0.4, 1.8); g.song(); setTimeout(() => this.f && this.f.i === i && g.title(), 1500); if (i === 8) this.lights(); if (i === 7) this.mouse(); void w;
+    const g = this.g, w = this.w; this.f = { i, hp: 0, k: kindOf(i), t: 0, n: 0, nextT: 1.1, q: null, hits: 0, seq: [], pos: 0, show: 0, on: 1 }; this.p.busy = true; document.body.classList.add('fight'); g.title(BENCH[i].name, help(g, i)); g.sfx.boss(); hapPattern([[0, 1, 0.4], [0.3, 1, 0.4], [0.6, 1, 0.8]]); g.view.flash(1, 0.25, 0.1, 0.4, 1.8); g.song(); setTimeout(() => this.f && this.f.i === i && g.title(), 1500); if (kindOf(i) === 8) this.lights(); if (kindOf(i) === 7) this.mouse(); void w;
   }
   // The Stress Test: every fight you have passed, back to back, against the clock
   rush() { const g = this.g; this.rs = { n: clamp(g.core.s.st.best, 4, 12), i: 0, t: 0 }; this.begin(0); }
@@ -106,7 +108,7 @@ export class Stage {
     const a = r.t / r.n, was = A.hi.rush || 0, md = x => RUSH.filter(q => x && x <= q).length, m0 = md(was), m1 = md(a), L = [`${r.t.toFixed(1)} seconds for ${r.n} fights. ${a.toFixed(1)} each.`]; if (!was || a < was) { A.hi.rush = a; if (was) L.push('New best.'); } for (let i = m0; i < m1; i++) { this.p.box(i + 1); L.push(`${['Bronze', 'Silver', 'Gold'][i]} medal: ${BOXES[i + 1].name}.`); } const d = g.core.rateNow().mul(60 * clamp(90 / a, 2, 15)); g.core.gain(d); L.push(`+${fmt(d)} data.`); A.won++; this.p.count('arcade'); this.p.xp(30); g.sfx.level(); hapNote(0); this.confetti(80); g.layer.modal({ body: [`Stress Test`].map(q => { const e = document.createElement('h2'); e.textContent = q; return e; }).concat(L.map(q => { const e = document.createElement('p'); e.textContent = q; return e; })), buttons: [['Again', () => { setTimeout(() => g.arcade.stress(), 300); }], ['Nice', null, 'go']] });
   }
   hit(d, t, txt) {
-    const g = this.g, s = g.core.s, f = this.f, rs = this.rs; if (!f || (s.boss < 0 && !rs) || f.hp >= 1) return; const left = 1 - s.boss; f.hits++; if (rs) f.hp = Math.min(1, f.hp + d * 1.7); else s.boss = Math.min(0.9999, s.boss + d); this.p.count('hit'); this.p.flow(2.4); this.p.charge(0.035); const w = this.w; w.send(t.sx, t.sy, 5, 0xffb547, 17); w.shake = Math.max(w.shake, 0.22); g.view.u.glitch = 0.18; setTimeout(() => !g.cine.on && g.core.down <= 0 && (g.view.u.glitch = 0), 90); g.sfx.hit(f.hits); hap(2, 0.9, 0); w.float(txt || Math.round(d * 100) + '%', t.sx, t.sy - 30, 28, 0xffd23f, 0.8); void left; if (rs) { if (f.hp >= 1) this.step(); } else if (s.boss >= 0.9999) g.core.pass(false);
+    const g = this.g, s = g.core.s, f = this.f, rs = this.rs; if (!f || (s.boss < 0 && !rs) || f.hp >= 1) return; if (f.i > 11) d *= 0.72; const left = 1 - s.boss; f.hits++; if (rs) f.hp = Math.min(1, f.hp + d * 1.7); else s.boss = Math.min(0.9999, s.boss + d); this.p.count('hit'); this.p.flow(2.4); this.p.charge(0.035); const w = this.w; w.send(t.sx, t.sy, 5, 0xffb547, 17); w.shake = Math.max(w.shake, 0.22); g.view.u.glitch = 0.18; setTimeout(() => !g.cine.on && g.core.down <= 0 && (g.view.u.glitch = 0), 90); g.sfx.hit(f.hits); hap(2, 0.9, 0); w.float(txt || Math.round(d * 100) + '%', t.sx, t.sy - 30, 28, 0xffd23f, 0.8); void left; if (rs) { if (f.hp >= 1) this.step(); } else if (s.boss >= 0.9999) g.core.pass(false);
   }
   bad(t, d = 0.05, txt = 'NOPE') { const g = this.g, s = g.core.s; if (this.rs) { if (this.f) this.f.hp = Math.max(0, this.f.hp - d); } else if (s.boss >= 0) s.boss = Math.max(0, s.boss - d); g.core.T += 3; g.sfx.wrong(); hapNote(2); this.w.shake = Math.max(this.w.shake, 0.5); this.w.float(txt, t.sx, t.sy - 24, 30, 0xff5a43, 0.9); }
   over(win) { const f = this.f; if (!f) return; this.f = null; this.p.busy = false; document.body.classList.remove('fight'); this.w.clear('fight'); this.g.title(); this.g.closeAds(true); if (win) { this.confetti(60); this.g.view.ring(this.w.cx, this.w.top, 30, 700); } }

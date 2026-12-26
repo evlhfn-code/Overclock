@@ -171,7 +171,7 @@ export class Core {
       this.gain(this.perSec(virt).mul(g)); s.up += dt; if (s.boss >= 0) this.bench(g, virt === 'active' ? 0.95 : 0.8);
       if (virt === 'active') { s.st.pkt += this.pkt * 0.8 * dt / 60; s.st.pop += 1.4 * dt / 60; s.st.red += dt * 0.8; }
     } else this.live(dt, g);
-    this.deep.tick(dt * eff); this.benchCheck();
+    this.deep.tick(dt * eff, dt); this.benchCheck();
     if (s.virus) { s.virusT += dt; if (lg(s.run) >= this.virusGoal(s.virus)) this.cleanVirus(); else if (s.virus === 'bomb' && s.virusT > 600) this.leaveVirus(true); }
     const pd = s.ker.n >= 20 ? 0.1 : s.ker.n >= 6 ? 0.01 : 0; if (pd && this.canSwap()) this.addSi(this.siGain().mul(pd * dt));
     const pm = s.qb.n >= 8 ? 0.01 : s.qb.n >= 2 ? 0.001 : 0; if (pm && s.eon.gte(p10(TUNE.hd))) this.addKer(this.kerGain().mul(pm * dt));
@@ -326,7 +326,7 @@ export class Core {
     const s = this.s, b = { d: s.run, si: s.si.tot, ker: s.ker.tot, stage: s.stage, n: s.si.n }, T = Math.min(sec, this.offH * 3600), N = Math.min(600, Math.ceil(T / 4)), eff = this.offline;
     if (s.offers.length) this.takeBoard(this.bestOffer('best'));
     for (let i = 0; i < N; i++) { this.autoT = 0; this.tick(T / N, 'auto', eff); }
-    if (sec > T) this.deep.dlTick(sec - T); // downloads do not care about the offline limit
+    if (sec > T) this.deep.clock(sec - T); // downloads do not care about the offline limit
     return { sec, T, eff, data: s.run.sub(s.si.n === b.n ? b.d : 0), si: s.si.tot.sub(b.si), ker: s.ker.tot.sub(b.ker), stage: s.stage - b.stage, swaps: s.si.n - b.n };
   }
 }
