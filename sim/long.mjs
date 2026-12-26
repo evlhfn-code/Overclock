@@ -21,7 +21,7 @@ export function run({ hours = 700, active = 0.3, log = true, brief = false, seed
   while (h() < hours && !s.done) {
     steps++; const H = h(), max = H < 30 ? 20 : H < 150 ? 40 : 60, dt = Math.max(H < 5 ? 0.5 : H < 30 ? 2 : H < 100 ? 6 : 12, Math.min(max, s.si.t * 0.03 + 0.3, s.t * 0.002)), md = active_() ? 'active' : 'auto';
     c.tick(dt, md); pl.sim(dt, md === 'active');
-    if (tune) for (const k in GOAL) if (!marks['T_' + k] && h() >= GOAL[k]) { const L = k === 'end' ? lg(s.ever) : lg(d.L[k].top), z = Math.pow(10, Math.floor(Math.log10(L)) - 1), T = Math.floor(L / z) * z; marks['T_' + k] = T; if (k === 'end') { BENCH[23].need = T; DT.end = T; } else { DT[k].T = T; BENCH[GATE[k]].need = T; s.st.best = Math.max(s.st.best, LAY[k].bench); if (s.stage < GATE[k]) s.stage = GATE[k]; } if (log && !brief) console.log(`--- ${k}: T = ${T} at ${GOAL[k]}h`); }
+    if (tune) for (const k in GOAL) if (!marks['T_' + k] && h() >= GOAL[k]) { const L = k === 'end' ? lg(s.ever) : lg(d.L[k].top), z = Math.pow(10, Math.floor(Math.log10(L)) - 2), T = Math.floor(L / z) * z; marks['T_' + k] = T; if (k === 'end') { BENCH[23].need = T; DT.end = T; } else { DT[k].T = T; BENCH[GATE[k]].need = T; s.st.best = Math.max(s.st.best, LAY[k].bench); if (s.stage < GATE[k]) s.stage = GATE[k]; } if (log && !brief) console.log(`--- ${k}: T = ${T} at ${GOAL[k]}h`); }
     if (ni < near.length && h() >= near[ni]) { ni++; line('· ' + near[ni - 1] + 'h'); }
     if ((buyT += dt) < (H > 100 ? 30 : H > 30 ? 12 : 1)) continue; buyT = 0;
     if (dp.rungOk('volt')) dp.rung('volt'); c.buyAllProgs(); c.buyAllHW(); if (s.offers.length) { c.takeBoard(c.bestOffer(c.mastered < 14 && Math.random() < 0.5 ? 'new' : 'best')); s.board.w = 0.6; c.recalc(); }
