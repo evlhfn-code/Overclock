@@ -40,7 +40,7 @@ export const fresh = () => ({
     // the forum: threads { template, seed, names and numbers, time, posts read, answer }, newest first. st, sn, sr, sa: the pinned thread, how much of it was read and when, the answers. n: posts by the player, c: threads so far, nx: when the next one is due, l: last time somebody looked, u: how often a template was used, k: what was already talked about, d: a reply that is not finished, gb: the guestbook, me: picture and signature, rg: home pages seen, w: fastest typing, hm: troll posts hit, dog: best run of BISCUIT.EXE
     forum: { on: 0, th: [], st: [], sn: 0, sr: 0, sa: {}, n: 0, c: 0, nx: 0, l: 0, day: 0, u: {}, k: [0, 0, 0], d: null, gb: null, me: [0, 0], rg: 0, w: 0, hm: 0, dog: 0, v: 0 },
   },
-  buyN: 1, done: false, last: 0, ng: 0, tut: {}, seenX: {}, set: { music: 0.7, sfx: 0.8, hap: 1, notation: 'short', calm: false, awake: true, quality: 'auto', silent: false, ring: true, xmas: true, pulse: true, saver: true, eco: false, fuss: 1 },
+  buyN: 1, done: false, last: 0, ng: 0, tut: {}, seenX: {}, set: { music: 0.7, sfx: 0.8, hap: 1, notation: 'short', calm: false, awake: true, quality: 'auto', silent: false, ring: true, xmas: true, pulse: true, saver: true, eco: false, fuss: 1, hush: true },
 });
 // A save from a newer version, or a damaged one: whatever this version has never heard of is left out, so that the rest still plays
 const own = (T, k) => Object.prototype.hasOwnProperty.call(T, k), WORK = byId(JOBS);

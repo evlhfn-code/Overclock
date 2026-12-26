@@ -9,7 +9,7 @@ export class Synth {
   }
   build(ctx) {
     this.ctx = ctx; const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
-    this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -12; this.lim.knee.value = 8; this.lim.ratio.value = 10; this.lim.attack.value = 0.003; this.lim.release.value = 0.16; this.out = g(0.8); this.out.connect(this.lim);
+    this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -12; this.lim.knee.value = 8; this.lim.ratio.value = 10; this.lim.attack.value = 0.003; this.lim.release.value = 0.16; this.out = g(this.quiet ? 0 : 0.8); this.out.connect(this.lim);
     // The limiter is a moment late, and a drum on top of a full chord could still clip. What is left over 0.8 gets rounded off, nothing gets past 0.99
     { const pre = g(0.5), sh = ctx.createWaveShaper(), n = 2048, cv = new Float32Array(n + 1); for (let i = 0; i <= n; i++) { const x = (i / n) * 4 - 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); } sh.curve = cv; this.lim.connect(pre); pre.connect(sh); sh.connect(ctx.destination); }
     this.music = g(this.mv); this.duck = g(1); this.tone = ctx.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 18000; this.music.connect(this.duck);
@@ -24,6 +24,8 @@ export class Synth {
   }
   sync() { if (!this.ctx) return; const t = this.ctx.currentTime; this.music.gain.setTargetAtTime(this.mv * 0.8, t, 0.05); this.sfx.gain.setTargetAtTime(this.sv, t, 0.02); this.mrev.gain.setTargetAtTime(this.mv * 0.55, t, 0.05); this.mdel.gain.setTargetAtTime(this.mv * 0.5, t, 0.05); this.srev.gain.setTargetAtTime(this.sv * 0.45, t, 0.05); }
   volume(m, s) { this.mv = m; this.sv = s; this.sync(); }
+  // The master switch. Songs and the beat keep going without a sound, so tapping on the beat still works
+  hush(v) { this.quiet = !!v; if (this.out) this.out.gain.setTargetAtTime(v ? 0 : 0.8, this.ctx.currentTime, 0.03); }
   // One pitched voice. w: wave, a/d/s/r envelope, c: filter cutoff, ce: cutoff at the end, det: second oscillator offset in cents
   // A bad note must never stop the game.
   v(o) { try { this.tone1(o); } catch (e) { if (this.offline) throw e; } }
