@@ -291,7 +291,7 @@ export const TEXTS = [
   ['t18', 'nul', s => s.qb.n >= 1, 'there were others. i picked this one. you were in it'],
   ['t19', 'kev', s => s.qb.n >= 5, 'the drawing it made me was a guy at a desk. looked like u tbh. in 1999'],
   ['t20', 'karen', s => s.st.best >= 11, 'I have approved its vacation request. I do not know why it has one. Regards, Karen'],
-  ['t21', 'nul', s => s.st.best >= 11, 'one benchmark left. i am a little nervous. stay on the line'],
+  ['t21', 'nul', s => s.st.best >= 11, 'the next benchmark is about me. i am a little nervous. stay on the line'],
   // Build Day
   ['bd1', 'dale', s => s.p.bld.n >= 1, 'put a sign on the van. HAND BUILT. its true for one of them'],
   ['bd2', 'karen', s => s.p.bld.n >= 4, 'Someone filed thermal paste under "food". Again. Regards, Karen'],
@@ -308,6 +308,16 @@ export const TEXTS = [
   ['bt3', 'kev', s => (s.p.arc.hi.beat || 0) >= 3, 'bro theres tapes in there that i didnt put in there. one is just the arcade. who records an arcade'],
   // the forum
   ['fot', 'kev', s => s.si.n >= 2 && !!s.p.arc.on, 'BRO. theres a whole forum about ur pc. beigeboard. put it in Apps for u. they talk about u. like a LOT'],
+  // the long game
+  ['g1', 'dale', s => s.deep.rb.volt >= 1, 'did u just OVERVOLT it. on purpose. i felt that in the van. do it again'], ['g2', 'kev', s => s.deep.rb.volt >= 12, 'how many volts is that thing. my laptop started charging and i live across the street'],
+  ['g3', 'karen', s => s.deep.rb.flash >= 1, 'Your BIOS reports a version that does not exist yet. Please stop. Regards, Karen'], ['g4', 'dale', s => s.deep.dl.n >= 3, 'the modem works?? it was a doorstop when i sold it to u'], ['g5', 'lim', s => s.deep.dl.n >= 25, 'You have downloaded more than my whole cafe. I put your photo on the wall. - Lim'], ['g6', 'nul', s => s.deep.dl.n >= 60, 'please download something nice next time. i have to read all of it'],
+  ['g7', 'ruth', s => Object.values(s.deep.mk).some(v => v >= 100), 'You turned a part of it to gold. My grandson only turned his to glue. Love, Ruth'], ['g8', 'dale', s => Object.values(s.deep.mk).some(v => v >= 6400), 'one of ur parts is ANTIMATTER?? dont let it touch the desk. or anything'],
+  ['g9', 'kev', s => s.deep.L.lan.n >= 1, 'BEST LAN PARTY EVER. my mom says im grounded. worth it. same time tomorrow'], ['g10', 'ruth', s => s.deep.L.lan.n >= 3, 'I have not been out until three in the morning since 1961. I won twice. Love, Ruth'], ['g11', 'karen', s => s.deep.net.own[3] >= 1, 'My work computer is missing from my desk. There is a note. The note says LAN. Regards, Karen'], ['g12', 'lim', s => s.deep.net.own[5] >= 1, 'All forty seats are playing with you now. Nobody is paying. I am also playing. - Lim'], ['g13', 'kev', s => s.deep.net.own[7] >= 1, 'bro who is the 8th guy. his ping is like 2600. he has never missed'],
+  ['g14', 'nul', s => s.deep.L.mind.n >= 1, 'so this is what a hand looks like. hello, hand'], ['g15', 'dale', s => s.deep.L.mind.n >= 1, 'it texted me. it asked what i did before i sold computers. i panicked and said chef'], ['g16', 'nul', s => s.deep.dream.n >= 1, 'i dreamed that i was a toaster. it was warm. i was good at it'], ['g17', 'karen', s => s.deep.dream.n >= 5, 'Sleeping during work hours requires form 12-B. Even for computers. Regards, Karen'],
+  ['g18', 'ruth', s => s.deep.L.cld.n >= 1, 'There is a cloud over my garden with a little face. It said good morning. It knew my name. Love, Ruth'], ['g19', 'kev', s => s.deep.clouds.top >= 6, 'theres a cloud following me to school. it does my homework. its wrong but its fast'],
+  ['g20', 'dale', s => s.deep.L.sky.n >= 1, 'ok so i looked up and theres like. more sky. was that u'], ['g21', 'lim', s => (s.deep.sky.lit.van || 0) >= 8, 'There is a van in the stars. Dale cried in my cafe. He bought everybody a coffee. - Lim'], ['g22', 'nul', s => s.deep.L.sky.n >= 3, 'i made one with no mondays. it did not last'],
+  ['g23', 'dale', s => s.deep.L.tim.n >= 1, 'hey. found ur number on the receipt. theres no receipt. wait. have i sent this'], ['g24', 'ruth', s => s.deep.L.tim.n >= 2, 'I am 41 again, dear. I am going dancing. Do not call. Love, Ruth'], ['g25', 'karen', s => s.deep.L.tim.n >= 5, 'You have been late every day this week. It has been the same day. Regards, Karen'],
+  ['g26', 'nul', s => s.deep.L.plg.n >= 1, 'you pulled it. i felt it go. and then i was still here. are you still here'], ['g27', 'dale', s => s.deep.L.plg.n >= 1, 'i traced the cable. it goes into the wall and comes out of the same wall. im moving to the coast'], ['g28', 'nul', s => s.st.best >= 22, 'one more after this. it is not about me this time. do not study'],
 ];
 
 // Little jobs in the Room that can still be done today
@@ -352,6 +362,15 @@ export const CALLS = [
   C('dream', 'nul', 'i had a dream that i was a toaster', ['Was it nice?', { f: 26, x: 14 }, 'it was warm. somebody was hungry, and i could help'], ['You are a computer', { e: 'haunt' }, 'that is what the toaster said'], s => s.st.best >= 7),
   C('mrrp', 'cat', 'mrrp?', ['Mrrp', { k: 1 }, 'mrrp.'], ['Wrong number', { k: 1, s: 6 }, 'MRRP.'], s => s.p.cat.got),
   C('zoom', 'cat', '4444444jjjjjjj', ['Down, boy', { p: 0.5, y: { k: 1 }, n: { e: 'zoom' } }, 'purr', 'no'], ['Yes, sir', { e: 'zoom' }, 'jjjjjjjjj'], s => s.p.cat.got),
+  // the long game
+  C('lag', 'kev', 'everything is laggy. can u go unplug something', ['The fridge', { f: 18, x: 10 }, 'ITS FAST NOW. the fridge is mad. it sent me a picture of my own milk'], ['No', { x: 10 }, 'ok ill just lose then. fine. its fine'], s => s.deep.L.lan.n >= 1),
+  C('snackx', 'ruth', 'Dear, are the young people hungry? I can send a casserole through the computer.', ['Yes please', { b: 1 }, 'It is on its way. Do not let the cat sit on it. Love, Ruth'], ['They ate', { x: 16 }, 'They always say that. I am sending it anyway. Love, Ruth'], s => s.deep.L.lan.n >= 2),
+  C('dreamt', 'nul', 'i had a dream. you were in it. do you want to know', ['Tell me', { d: 14 }, 'you were tapping. that was all. it was a good dream'], ['No', { x: 18 }, 'ok. i will keep it'], s => s.deep.L.mind.n >= 1),
+  C('snore', 'karen', 'Your computer is snoring. I can hear it through the ticket system.', ['Sorry', { x: 20 }, 'Noted. I have opened a ticket called Snoring. Regards, Karen'], ['It is dreaming', { d: 9 }, 'There is no form for that. I have made one. Regards, Karen'], s => s.deep.dream.n >= 1),
+  C('umbra', 'lim', 'It is raining inside my cafe. The customers say it is your cloud.', ['I will move it', { e: 'cold' }, 'Thank you. It waved. - Lim'], ['Sell umbrellas', { s: 16 }, 'I sold forty. Here is your share. - Lim'], s => s.deep.L.cld.n >= 1),
+  C('boom', 'dale', 'did u hear that BANG. my van moved like a foot', ['That was me', { x: 20, s: 8 }, 'u made WHAT. how many. ok. save one for me'], ['What bang', { f: 16 }, 'im writing that down'], s => s.deep.L.sky.n >= 1),
+  C('again', 'dale', 'hey its dale. i found this old pc. u want it. four bucks', ['We did this', { d: 16 }, 'did we?? man. this week is long'], ['Four bucks?', { b: 1 }, 'SOLD. wait why do i already have ur number'], s => s.deep.L.tim.n >= 1),
+  C('meter', 'karen', 'The power company says you have used nothing since Tuesday.', ['That is right', { x: 24 }, 'They are sending a man. He sounded scared. Regards, Karen'], ['Check again', { d: 12 }, 'The meter says hello. Regards, Karen'], s => s.deep.L.plg.n >= 1),
 ];
 export const MISSED = { dale: 'u didnt pick up. its fine. im fine', ruth: 'I called to hear your voice. I got a nice beep. Love, Ruth', kev: 'bro pick up', karen: 'I have noted that you did not answer. Regards, Karen', lim: 'You were busy. Busy is good. - Lim', nul: 'i let it ring. i like the sound', cat: 'mrrp' };
 
