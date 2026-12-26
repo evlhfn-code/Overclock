@@ -2,21 +2,31 @@
 
 ## Where it stands
 
-**Version 2.0, build 5** (December 22, 2026). `dist/Overclock.ipa` is built from exactly the source in the first commit of 2.0.
-
-**`dist/Overclock.html`** is the same game as one file for a computer, a Chromebook above all. It came right after build 5, so its source is newer than the one in the `.ipa`: the next build of the app contains the wide layout, the keys and the browser part too, but a phone never shows them.
+**Version 3.0, build 7** (December 26, 2026), the long game. `dist/Overclock.ipa` and `dist/Overclock.html` come from the same source and have the same content. Build 6 (Build Day, the Room, Beat Tape, the forum) was only ever published as the page for computers, so for a phone it is new in this build, too.
 
 **Never tested:** a real iPhone and a real Chromebook. Nobody has confirmed yet that it installs and starts, and nobody has judged haptics, sound by ear, heat, battery or frame rate on a device. Everything else below comes from tests in Chromium, in WebKitGTK (Safari's engine) and from simulated players. The first report from a device beats all of them.
 
-**Since build 5, not shipped yet:** the game opens muted (`set.hush`, on for everybody). The key on the monitor's edge turns the sound on, it goes quiet again after more than a minute away. `synth.hush()` turns the last knob of the mix, so the song and the beat ring keep running without sound (`tests/muted.py`).
+The game opens muted (`set.hush`, on for everybody). The key on the monitor's edge turns the sound on, it goes quiet again after more than a minute away. `synth.hush()` turns the last knob of the mix, so the song and the beat ring keep running without sound (`tests/muted.py`).
+
+## The long game (3.0)
+
+A player finished every upgrade of build 5 in an hour and wrote: "make it like revo idle where there is always something to grind for". So 3.0 is built like Revolution Idle: small resets inside big resets inside bigger ones, and nothing is ever full. All rules are in `clock/deep.js`, the panels in `clock/deepui.js`, the films in `clock/deepfilm.js`, the bot that plays all of it in `sim/long.mjs`.
+
+1. **No last level.** Parts and programs cost more in a curve that gets steeper after 400 and 2,000 levels (`bulkQ`). The best level ever gives a metal, which stays through everything: parts 8% stronger, programs ×3.
+2. **Small resets.** Overvolt (every few minutes, resets the parts), Flash (Silicon and chips), Recompile (Kernels), Entangle (Qubits). Several steps at once when there is enough. The count goes to zero with the next bigger reset, the rewards in `FEATS` stay.
+3. **Six layers after the leap**, each with a currency, upgrades without a limit, a film and a machine: LAN party (a network that makes itself), Mind (dreams: go as deep as you can while everything is squeezed), Cloud (merge clouds by hand), Sky (light 67 stars, visit 8 broken universes), Time (eight wheels), Plug (nine fuses). Rewards at 1, 2, 3, 4, 6 and 10 resets are always the same kind: the machine opens, the layer below spends by itself, its machine survives, it resets by itself, 1% a second, it no longer resets anything.
+4. **Power.** Every machine adds to the exponent of all data. They add up and do not multiply, because everything feeds back into everything and multiplied exponents run away within a few resets.
+5. **Machines get better with age** (`ripe()`), on the real clock. Without it every layer ended in a flat stretch where 5% more data took 30% more time, so the length depended wildly on how somebody played. With it an idle and a very active player finish within a few percent of each other.
+6. **Downloads** run on the real clock, also past the offline limit.
+7. **Always a next thing.** The strip on the case and its list (`goals()` in `deepui.js`), dark keys that fill up for layers that are not there yet.
+8. **Twelve more benchmarks.** "Itself" is the old ending and opens the Mind now. The last one is "You" at 1e1,000,000 data.
 
 ## Next up
 
-1. **Polish audit.** Go through every screen, window, event, fight and film, early, in the middle and late (`tests/pictures.py`, `tests/phones.py`, `tests/night_pictures.py`), and fix whatever looks off: crowded or cut text, things that pop in without a move, weak feedback, dull moments, colors that wash out on the monitor. One known thing: the first songs of the House Mix can peak at 1.08 for an instant (`tests/sound.py`), so the drums or the whole mix could come down a touch.
-2. **Build Day.** At a board swap you put the new PC together by hand: thermal paste, screws, memory sticks, cables. Every step is a small, satisfying touch game with sound and haptics. Clean work makes that board stronger, sloppy work never hurts. It can be skipped, and after a few times it is offered instead of forced.
-3. **The Room.** Zoom out from the PC to the desk it stands on. It fills up with what you earn: trophies from the fights, the plant, a fish tank with your Phishing catch, the cat's bed, tapes, lights. Everything reacts to a tap, some things do something once a day.
-4. **Beat Tape.** A rhythm game in the arcade. The notes come from the game's own songs, so every tape is a level, with a medal for each. The sequencer in `shared/audio.js` already knows every note and beat, and `tests/drag_sync.py` shows how to check that picture and sound stay together.
-5. **A forum from the 90s** on the monitor, with regulars who post about what you just did.
+1. A player who reports how the first evening feels, and when the first LAN party really happens. The bot says 13 to 17 hours.
+2. Something on the PC itself that shows which layers were reached (a network cable, a night cap, a cloud over the case).
+3. Songs for the layers. The panels are silent apart from their sounds.
+4. More weird things to find in the later layers: calls, texts and forum threads that know about the network, the dreams and the universes.
 
 ## Ideas for later
 
@@ -41,7 +51,7 @@ Version 1 gave the hands nothing to do: cards were silent percentages, benchmark
 9. **The cat.** Naps on the warm chip, bats packets, brings presents, purrs.
 10. **Games on the monitor.** Night Shift, Drag Race, Phishing, Bug Breaker, Defrag, Long Cable, Stress Test.
 
-In numbers: 40 cards, 36 secret pairs, 20 boards, 18 board quirks, 12 fights, 38 stickers, 123 awards, 24 story files, 24 calls, 40 texts, 45 kinds of jobs, 24 rivals, 32 species, 10 cables, 14 nightmares, 9 tools, 6 starting kits.
+In numbers: 40 cards, 36 secret pairs, 20 boards, 18 board quirks, 24 benchmarks with 12 kinds of fights, 9 big resets with a film each, 4 small resets, 6 machines, 16 downloads, 10 constellations, 8 broken universes, 38 stickers, 201 awards, 24 story files, 24 calls, 40 texts, 45 kinds of jobs, 24 rivals, 32 species, 10 cables, 14 nightmares, 9 tools, 6 starting kits.
 
 **Night Shift** is a card roguelike that uses the real Run engine with a stand-in core (`Core.prototype.runPlan.call(...)`), so all cards, pairs and stars work in it. A shelf to buy from, 12 slots, Safe, Hot or Red risk, a nightmare every third customer, sunrise at 24, endless after that. It saves between Runs. Fixed nightmares go into the museum, each makes Runs 3% stronger for good.
 
@@ -68,20 +78,26 @@ The page has to work when somebody downloads it, opens it from the Files app and
 
 ## Balance
 
-Measured with `sim/balance.sh`, `sim/live.mjs` and `sim/night.mjs`.
+Measured with `sim/long.mjs`, `sim/live.mjs` and `sim/night.mjs`. `node tools/run.mjs sim/long.mjs h=1200 a=.4 s=1 brief=1` plays one whole game in about a minute (a: share of the time spent playing, s: seed) and prints when every reset happened. With `tune=1` it finds the thresholds that put every layer at the hours in `GOAL`.
+
+These hours come from a bot. It buys sensibly but it does not think, so a clever player can be faster, and somebody who forgets to reset is slower.
 
 | | |
 | --- | --- |
-| Beat the game, always playing actively | 193 to 235 hours |
-| Beat the game, active 30% of the time | 244 to 266 hours, measured before the last four cards |
-| First swap | about 10 minutes |
-| First format | about 4 hours |
-| First leap | about 14 to 18.5 hours |
+| Beat the game ("You", 1e1,000,000), always playing actively | about 600 hours |
+| Beat the game, active 30 to 40% of the time | about 610 hours |
+| Beat the game, active 10% of the time | about 640 hours |
+| First Overvolt, first swap | 4 and 12 minutes |
+| First Flash, first format | half an hour, about an hour and a half |
+| First leap | 2 to 5 hours |
+| LAN party, Mind, Cloud | about 15, 45 and 95 hours |
+| Sky, Time, Plug | about 180, 290 and 430 hours |
+| Longest time without anything new (rewards, metals, stars, fuses, universes, benchmarks) | 6 to 9 hours, in the last third |
 | Night Shift, careless player | about 5 customers |
 | Night Shift, casual player | about 8 customers |
 | Night Shift, calculating player | sunrise in about a quarter of the shifts |
 
-The numbers that steer it: `TUNE` and `BENCH` in `clock/core.js` and `clock/data.js`, `TUNE` in `clock/night.js`.
+The numbers that steer it: `DT` in `clock/deep.js` (T: zeros of data a layer asks for, E and q: how much its machine adds to the power, H: how fast it ages), `TUNE` and `BENCH` in `clock/core.js` and `clock/data.js`, `TUNE` in `clock/night.js`.
 
 ## History
 
@@ -89,3 +105,5 @@ The numbers that steer it: `TUNE` and `BENCH` in `clock/core.js` and `clock/data
 - **2.0 build 1** Everything under "The idea behind 2.0" except what follows.
 - **2.0 builds 2 to 5** Calls, Super Runs, packet chains, secret pairs, Drag Race, tapes, screensaver, daily list, records, cards that wake up at four stars, history graph, battery saver, Phishing, Night Shift, the safe, sleigh and New Year countdown, four more cards. A window tells players of the first 2.0 build what is new.
 - **2.0 for a computer** `dist/Overclock.html`: wide layout, mouse, keyboard, save files.
+- **2.1 build 6** Build Day, the Room, Beat Tape, the forum BeigeBoard, about fifty repairs. Only as `dist/Overclock.html`.
+- **3.0 build 7** The long game, see above. The game opens muted.

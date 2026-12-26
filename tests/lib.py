@@ -7,7 +7,7 @@ LATE="""(()=>{const G=window.G,s=G.s,D=s.data.constructor,c=G.core;s.t=40*3600;s
 # No notes, no pop-ups: for pictures and for tests that press exact spots
 # Where a spot of a monitor game is in the window
 SPOT=lambda x,y: f"(()=>{{const R=G.view.R,k=R.w/440;return [R.x+({x})*k,R.y+({y})*k]}})()"
-QUIET="G.layer.hush();G.coach.hide();for(const k of ['mute','hold','van','call','super','pair','event','spike','level','soda','holdb','ad','up'])G.s.tut[k]=1;0"
+QUIET="G.layer.hush();G.coach.hide();for(const k of ['mute','hold','van','call','super','pair','event','spike','level','soda','holdb','ad','up','goal','volt','lockt','flash','dl','comp','ent','lan','net','mind','dream','cld','cloud','sky','sign','tim','wheel','plg','fuse'])G.s.tut[k]=1;0"
 ARG=lambda i,d: type(d)(sys.argv[i]) if len(sys.argv)>i else d
 # The page inside dist/Overclock.ipa, exactly as it goes to the phone
 def release():

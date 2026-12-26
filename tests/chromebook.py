@@ -54,14 +54,14 @@ async def keys():
         await opens('p','.phone'); await opens('o','.cup'); await opens('k','.keyl','k'); await opens('p','.phone','p'); await opens('o','.cup','o'); await key('q','G.core.coh<1',more,'G.core.coh=1')
         await t.ev("G.coach.show({id:'x',text:'x',btn:'Got it'});0"); await t.step(.6); await K.press('Enter'); await t.step(.6); check(await t.ev('G.coach.cur===null'),'Enter does not answer a note')
         await key('h','G.room.on',more); check(await t.until("G.room.st==='here'"),'H does not reach the Room'); await K.press('Escape'); check(await t.until('!G.room.on&&!G.top'),'Esc does not leave the Room')
-        await key('m','G.synth.mv+G.synth.sv',lambda a,b:a and not b); await key('m','G.synth.mv+G.synth.sv',more)
+        await key('m','G.snd',more,'G.sound(false)'); await key('m','G.snd',lambda a,b:a and not b)
         await K.press('f'); did.add('f'); check(await t.wait('document.fullscreenElement'),'key f does not fill the screen'); await K.press('f'); check(await t.wait('!document.fullscreenElement&&G.view.W===1366&&G.view.H===633'),'key f does not leave full screen')
         # Tab walks over the buttons, Enter presses the one it is on
-        await t.ev("G.ui.open('more','set');0"); await t.step(.2); a=await t.ev('G.s.set.calm')
+        S2='JSON.stringify([G.snd,G.s.set.calm])'; await t.ev("G.ui.open('more','set');0"); await t.step(.2); a=await t.ev(S2)
         for _ in range(60):
             await K.press('Tab')
             if await t.ev("document.activeElement.classList.contains('sw')"): break
-        await K.press('Enter'); did.add('Tab'); check(await t.ev('G.s.set.calm')!=a,'Tab and Enter do not press a switch'); await t.ev('G.ui.close();0'); await t.step(.3)
+        await K.press('Enter'); did.add('Tab'); check(await t.ev(S2)!=a,'Tab and Enter do not press a switch'); await t.ev('G.ui.close();0'); await t.step(.3)
         # a window that comes up while Space is tapping the chip stays until the player has stopped. And no key but Esc answers the ending
         OPEN="!!document.querySelector('.veil:not(.bye)')"; await K.press('Space'); await t.ev("G.layer.modal({body:'x',buttons:[['Fine',null,'go']]});0"); await K.press('Space'); await t.g.wait_for_timeout(60); check(await t.ev(OPEN),'Space closes a window nobody has read'); await t.g.wait_for_timeout(1000); await K.press('Space'); check(await t.wait('!'+OPEN),'Space does not close a window after a pause')
         await t.ev("G.sure('x','x','x').then(v=>window.said=v);0"); await K.press('2'); await t.g.wait_for_timeout(60); check(await t.ev(OPEN+'&&window.said===undefined'),'a number says yes to a red button'); await K.press('Escape'); check(await t.wait('window.said===false'),'Esc does not say no')
@@ -108,7 +108,8 @@ async def keys():
         # Esc quits a game and skips a film
         await t.ev("G.arcade.start('frag');0"); await t.until("G.arcade.st==='play'"); await K.press('Escape'); check(await t.until('!G.arcade.on',3),'Esc does not quit a game')
         await t.ev("void G.doFormat();0"); check(await t.until("G.skipB.classList.contains('ok')",9),'the film of the second format has no Skip'); await key('Escape','G.cine.fast',lambda a,b:b==7); check(await t.until('!G.cine.on',60),'the film does not end')
-        names={'Esc':'Escape','←':'ArrowLeft','→':'ArrowRight','↑':'ArrowUp','↓':'ArrowDown'}; did|={'ArrowDown','ArrowUp'}; listed=[names.get(k,k if len(k)>1 else k.lower()) for _,q in rows for k in q if k!='...']; check(set(listed)<=did,f'in the list, but not tested: {set(listed)-did}'); print('keys'.ljust(8),len(rows),'lines in the list,',len(did),'keys work, errors',len(t.errs))
+        names={'Esc':'Escape','←':'ArrowLeft','→':'ArrowRight','↑':'ArrowUp','↓':'ArrowDown'}; did|={'ArrowDown','ArrowUp'}|set('7890yuge'); # deep.py presses the keys of the long game
+        listed=[names.get(k,k if len(k)>1 else k.lower()) for _,q in rows for k in q if k!='...']; check(set(listed)<=did,f'in the list, but not tested: {set(listed)-did}'); print('keys'.ljust(8),len(rows),'lines in the list,',len(did),'keys work, errors',len(t.errs))
     # a Chromebook with a touch screen: the map of the BIOS stays where it is under a finger, and the texts talk about fingers
     async with P(True) as t:
         await t.go(LATE); await t.ev("G.ui.sub.board='bios';G.ui.open('board');0"); await t.step(.6); await t.g.wait_for_timeout(500)

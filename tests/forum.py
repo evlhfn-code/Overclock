@@ -60,7 +60,7 @@ async def phone():
     async with P(375,667,True) as t:
         await t.ev(SET); await t.ev(QUIET); await t.ev("G.s.si.n=1;G.s.p.arc.on=1;0"); await t.step(1); check(not await t.ev("G.s.p.forum.on||G.ui.has('apps')&&[...document.querySelectorAll('#subs button')].some(b=>/Forum/.test(b.textContent))"),'the forum is there before the second swap')
         await t.ev(FORUM); check(await t.until("G.s.p.forum.on",70),'the forum does not open'); check(await t.ev("G.s.p.msgs.some(m=>/beigeboard/.test(JSON.stringify(m)))"),'no text from Kev'); check(await t.until("G.coach.cur&&/message board/.test(G.coach.cur.text)",60),'no note about it, but '+str(await t.ev("JSON.stringify([G.coach.cur&&G.coach.cur.text,G.ui.tab,!!document.querySelector('.veil'),G.play.ev,G.cine.on,G.s.boss])")))
-        await t.ev(QUIET); await t.dom('.fo_b'); await t.dom('#subs button:nth-child(3)'); await t.step(.4)
+        await t.ev(QUIET); await t.dom('.fo_b'); await t.dom('#subs button:last-child'); await t.step(.4)
         check(await t.ev("document.querySelector('#fo_go')&&/NEW/.test(document.querySelector('#fo_go').textContent)&&+G.ui.nb.apps.dataset.fo>0"),'the page in the drawer does not say what is new'); await t.ready(); await t.dom('#fo_go'); await t.step(.8); check(await t.ev("A.on&&!!A.fo&&!!A.fo.dial"),'the modem does not dial')
         for i in range(8): x,y=await t.ev(f"spot({120+i*20},400)"); await t.hit(x,y); await t.step(.06)
         check(await t.ev("A.fo.dial&&A.fo.dial.n>5||!!A.fo.P"),'taps do not speed it up'); check(await t.loaded('board'),'the board does not load')

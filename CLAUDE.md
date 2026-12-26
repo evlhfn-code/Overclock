@@ -19,7 +19,7 @@ python3 tests/films.py           one test alone
 npm run lint
 python3 tools/pack.py clock      release build, writes dist/Overclock.ipa
 node tools/build.mjs clock html  release build for a computer, writes dist/Overclock.html
-sim/balance.sh 300               simulated players: hours until every milestone
+node tools/run.mjs sim/long.mjs h=1200 a=.4 brief=1   a simulated player beats the whole game: hours until every reset
 ```
 
 `tools/setup.sh` alone installs only what building takes. `tools/setup.sh all` adds Safari's engine and the compiler for the iOS shell. Without them the tests `safari` and `native_shell` are skipped.
@@ -37,7 +37,7 @@ sim/balance.sh 300               simulated players: hours until every milestone
 
 1. Raise the build number in `VERS` in `tools/pack.py`.
 2. `python3 tools/pack.py clock`, then `python3 tests/run.py all` (some of the tests play the packed app).
-3. `python3 tests/old_saves.py keep 2.1-build-6` keeps a save of this version for later.
+3. `python3 tests/old_saves.py keep 3.0-build-7` keeps a save of this version for later.
 4. Look at the pictures: `tests/pictures.py`, `tests/phones.py se3,p16,pmax,ipad`, `tests/night_pictures.py`.
 5. `node tools/build.mjs clock html`, so that the page for computers has the same content.
 6. Update `NOTES.md` and commit with `dist/Overclock.ipa` and `dist/Overclock.html`, because that is where they get downloaded from.
@@ -48,6 +48,7 @@ sim/balance.sh 300               simulated players: hours until every milestone
 | --- | --- |
 | `core.js`, `play.js` | The rules. Heat, money, resets, card layout and Runs in `core.js`. Beat, Flow, charge, packages, jobs, events, levels in `play.js`. Both run in Node without a screen |
 | `data.js`, `more.js` | All content: parts, apps, boards, cards, awards, benchmarks. Stickers, pairs, quirks, texts, calls, files, events |
+| `deep.js`, `deepui.js`, `deepfilm.js` | The long game: rules of the small resets, downloads, metals and the six layers after the leap, their panels, their films. What a save keeps of it is `s.deep` |
 | `main.js` | The game loop, input, what the PC says, the monitor, the tutorial notes |
 | `view.js`, `geo.js`, `world.js`, `stage.js` | WebGL scene and shaders, models, things on the board, the live show (Runs, events, fights, the cat) |
 | `ui.js`, `box.js`, `phone.js`, `safe.js`, `style.css` | Panels, packages and stickers, the phone, the safe |
@@ -66,7 +67,9 @@ sim/balance.sh 300               simulated players: hours until every milestone
 - **Saves travel between versions.** A new field that names content (a card, a person, a skin) also belongs into `known()` in `core.js`.
 - **The monitor is a CRT shader and washes out bright areas.** Use dark fills with bright lines and text.
 - **The label texture is full at 40 cards.** Card 41 needs a new spot in `labels()` in `art.js`.
-- **Balance works on a log scale.** Capped multipliers, even x100, hardly change the time to beat. Permanent ones add up. Run `sim/balance.sh` after touching numbers.
+- **Balance works on a log scale.** Capped multipliers, even x100, hardly change the time to beat. Permanent ones add up. Anything that adds to the exponent of all data (`^`) counts far more than any ×, and exponents must never multiply each other. Run `sim/long.mjs` with a few seeds and shares after touching numbers. It should say 600 to 700 hours.
+- **A × in an effect list is a number, so it ends at 1e308.** Bigger ones go in as zeros with `E.addLog` (`BOON` in `deep.js`).
+- **Benchmarks 13 to 24 use the fights of the first twelve** (`AGAIN` in `stage.js`).
 - **Never show a result before its animation.** Money, clock and rewards on screen keep the old value until the Run has played out (`w.old` in `shift.js`).
 - **Rewards pay once.** Pay and save in the same step, because the phone can kill the app at any moment (`tests/night_kill.py`).
 - **Award ids must be unique**, `tests/content.mjs` checks.

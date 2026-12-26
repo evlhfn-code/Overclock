@@ -43,6 +43,6 @@ async def main():
     async with T('clock',1,1366,680,touch=False) as t:
         await t.ev(LATE); await t.ev(QUIET); await t.ev(NOTES); await t.ev(DEEP%6); await t.step(0.5); await panels(t,'computer'); await t.ev("G.ui.close();0")
         for k,id in [('7','lan'),('8','mind'),('9','cld'),('0','sky'),('y','tim'),('u','plg')]: await t.g.keyboard.press(k); await t.step(0.2); check(await t.ev('G.ui.tab')==id,f'the key {k} does not open {id}: '+str(await t.ev('G.ui.tab')))
-        await t.g.keyboard.press('g'); await t.g.wait_for_timeout(200); check(await t.ev("document.querySelectorAll('.gr').length")>8,'the key G does not open the list')
+        await t.g.keyboard.press('g'); await t.g.wait_for_timeout(200); check(await t.ev("document.querySelectorAll('.gr').length")>8,'the key G does not open the list'); await t.g.keyboard.press('Escape'); await t.g.wait_for_timeout(350); await t.ev("G.ui.close();G.running=null;G.s.hw.cpu=5000;G.core.recalc();0"); await t.step(0.3); a=await t.ev('G.s.deep.rk.volt'); a2=await t.ev('G.ui.tri'); await t.g.keyboard.press('e'); await t.step(4); check(a2 and await t.ev(f"G.s.deep.rk['{a2}']")!=(a if a2=='volt' else 0),f'the key E does nothing for {a2}')
     print('panels',len(PAGES)*2,'films',len(IDS))
 run(main)

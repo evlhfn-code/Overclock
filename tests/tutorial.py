@@ -64,6 +64,7 @@ async def main():
                 elif i=='cat': await t.ev("for(let k=0;k<6;k++)G.stage.pet(30);0")
                 elif i=='bios': await tapsel('nav [data-tab=board]') if await t.ev("G.ui.tab!=='board'") else await tapsel('#subs .seg button:nth-child(3)')
                 elif i=='chip': await tapsel('#buynode')
+                elif i=='volt': await tapsel('#trung') if await t.ev("G.ui.tab!=='parts'") else await tapsel('#do_volt')
                 continue
             if await t.ev("G.ui.tab"): await tapsel('nav [data-tab='+await t.ev("G.ui.tab")+']'); continue
             if 'hot' not in seen: await chip(1,0); continue
