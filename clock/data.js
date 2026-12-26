@@ -1,4 +1,4 @@
-export const VER = '2.1 build 6'; // the same as in tools/pack.py, tests/content.mjs checks
+export const VER = '3.0 build 7'; // the same as in tools/pack.py, tests/content.mjs checks
 export const KEYS = {
   data: { name: 'All data', mult: 1 }, prog: { name: 'Program output', mult: 1 },
   clock: { name: 'Top clock speed', mult: 1 }, cool: { name: 'Cooling', mult: 1 },
