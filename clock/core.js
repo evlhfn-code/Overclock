@@ -12,7 +12,7 @@ export const HW = byId(HARD), NODE = byId(BIOS), BOARD = byId(BOARDS), CARD = by
 export const PAIR = byId(PAIRS), PK = {}; for (const u of PAIRS) { (PK[u.a] = PK[u.a] || {})[u.b] = u; (PK[u.b] = PK[u.b] || {})[u.a] = u; }
 const Z = () => D(0);
 export const THRG = 4.5;
-export const TUNE = { bang: 18.5, bangD: 8, hd: 60, hdD: 14, ob: 107, obD: 60, bench: 24, bangS: 9, hdS: 3.3, softP: 0.75, age: 300, ageX: 16, hdAge: 1800, hdX: 16, obAge: 14400, obX: 10, dragS: 32, dragP: 0.79, pDM: 1, pDMd: 0.4, pStr: 6, pStrD: 2, pStrM: 0.5, amb: 22, siS: 30, siP: 0.6, kerS: 14, kerP: 0.6, qbS: 7, qbP: 0.6 };
+export const TUNE = { bang: 18.5, bangD: 8, hd: 60, hdD: 14, ob: 107, obD: 60, bench: 24, bangS: 9, hdS: 3.3, softP: 0.75, age: 300, ageX: 16, hdAge: 1800, hdX: 16, obAge: 6000, obX: 10, dragS: 32, dragP: 0.79, pDM: 1, pDMd: 0.4, pStr: 6, pStrD: 2, pStrM: 0.5, amb: 22, siS: 30, siP: 0.6, kerS: 14, kerP: 0.6, qbS: 7, qbP: 0.6 };
 const ripe = (x, max, p = 1.15) => max * Math.pow(Math.min(1, x), p);
 const soft = (x, s, p) => (x <= s ? x : s * Math.pow(x / s, p));
 
@@ -121,7 +121,7 @@ export class Core {
     const fsh = Object.keys(s.p.arc.fish || {}).length; if (fsh) E.add([['tap', 'a', 1]], fsh);
     this.found = Object.keys(s.p.duo).length; if (this.found) E.addLog('run', this.found * Math.log10(1.05)); this.links = this.duos(); { const n = Object.keys(s.p.arc.nm).length; if (n) E.addLog('run', n * Math.log10(1.03)); }
 
-    this.mute = un === 'mute'; this.dragP = un === 'heavy' ? 0.7 : Math.min(0.97, TUNE.dragP + v.drag); this.exp = v.exp * this.deep.bend * (vi === 'slow' || vi === 'zip' ? 0.75 : 1); this.priceE = vi === 'price' || vi === 'zip' ? 1.4 : 1;
+    this.mute = un === 'mute'; this.dragP = un === 'heavy' ? 0.7 : Math.min(0.97, TUNE.dragP + v.drag); this.exp = (v.exp + this.deep.bend) * (vi === 'slow' || vi === 'zip' ? 0.75 : 1); this.priceE = vi === 'price' || vi === 'zip' ? 1.4 : 1;
     this.tempo = Math.pow(10, v.tempo); this.crit = vi === 'blue' ? 70 : (s.arch === 'liquid' ? 112 : 100) - (qk && qk.crit ? 100 - qk.crit : 0); this.redAt = this.crit - 30; this.amb = TUNE.amb + (qk && qk.amb ? qk.amb : 0);
     this.clkL = v.clk; this.critC = Math.min(0.9, v.crit); this.critM = v.critM; this.flowB = v.flow; this.flowG = Math.pow(10, v.flowG); this.runL = v.run; this.runS = v.runS; this.chgM = Math.pow(10, v.chg); this.luck = Math.pow(10, v.luck); this.xpM = Math.pow(10, v.xp); this.evt = Math.pow(10, Math.min(30, v.evt));
     this.lF = v.clock; this.lC = v.cool + Math.log10(1.15); this.edgeB = v.edge; this.upB = v.up; this.upS = E.num('upS'); this.pkt = vi === 'ads' ? 0 : Math.min(24, v.pkt); this.tapS = v.tap * Math.max(1, v.pkt / 24); // more packets than that would be a storm: the rest makes each one bigger

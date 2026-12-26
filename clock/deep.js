@@ -8,8 +8,8 @@ const soft = (x, s, p) => (x <= s ? x : s * Math.pow(x / s, p));
 
 // --- numbers that steer the length. T: how many zeros of data a layer asks for. P: how fast its currency grows with them. E, q: how much its machine bends all data upward
 export const DT = {
-  lan: { T: 330, P: 9, age: 7200, E: 0.05, q: 0.75 }, mind: { T: 1200, P: 9, age: 14400, E: 0.07, q: 0.75 }, cld: { T: 4000, P: 9, age: 21600, E: 0.06, q: 0.75 },
-  sky: { T: 15e3, P: 9, age: 28800, E: 0.06, q: 0.75 }, tim: { T: 6e4, P: 9, age: 36000, E: 0.06, q: 0.75 }, plg: { T: 25e4, P: 9, age: 43200, E: 0.06, q: 0.75 }, end: 1e6,
+  lan: { T: 600, P: 9, age: 10800, E: 0.08, q: 0.6 }, mind: { T: 2000, P: 9, age: 28800, E: 0.13, q: 0.6 }, cld: { T: 5000, P: 9, age: 36000, E: 0.2, q: 0.6 },
+  sky: { T: 17e3, P: 9, age: 43200, E: 0.3, q: 0.6 }, tim: { T: 68e3, P: 9, age: 54000, E: 0.1, q: 0.6 }, plg: { T: 18e4, P: 9, age: 72000, E: 1.1, q: 0.6 }, end: 1e6,
 };
 
 // --- small resets. at: what they count, in the unit of the bar. need: where the next one is. gives: per step
@@ -134,6 +134,9 @@ export const FUSES = [
 export const FUSE = Object.fromEntries(FUSES.map(f => [f.id, f]));
 
 // --- what is saved
+// What one reset gives for good: [key, zeros]. It counts as 1, 2, 2.6, 3 ... (1 + log2 of the number)
+const BOON = LAYERS.map((_, i) => [['data', 24 + 22 * i * i], ['si', 3 + 3 * i * i], ['ker', 1.5 + 1.5 * i * i], ['qb', 0.8 + 0.8 * i * i], ...LAYERS.slice(0, i).map((l, j) => [l.id, 0.7 * (i - j) * (i - j)]), ['tempo', 0.05]]);
+export const boonOf = i => BOON[i], boonK = n => (n ? 1 + Math.log2(n) : 0);
 const lay = () => ({ n: 0, cur: Z(), tot: Z(), t: 0, top: Z(), best: Z(), ups: {} });
 export const freshDeep = () => ({
   v: 1, rk: { volt: 0, flash: 0, comp: 0, ent: 0 }, rb: { volt: 0, flash: 0, comp: 0, ent: 0 }, mk: {},
@@ -158,15 +161,14 @@ export class Deep {
     for (const r of RUNGS) { const n = d.rk[r.id]; if (n) E.add(r.gives, n > 40 ? 40 + Math.pow(n - 40, 0.75) : n); for (const f of FEATS[r.id]) if (f[2] && d.rb[r.id] >= f[0]) E.add(f[2], 1); }
     for (const f of FILES_) { const l = d.dl.lv[f.id]; if (l) E.add(f.fx, l); }
     LAYERS.forEach((L, i) => {
-      const o = d.L[L.id]; if (!o.n) return; const k = 1 + Math.log2(o.n); // every reset helps, the first ones the most
-      const w = i + 1; E.addLog('data', k * (6 + 14 * i * i)); E.addLog('si', k * 1.2 * w * w); E.addLog('ker', k * 0.6 * w * w); E.addLog('qb', k * 0.4 * w * w); for (let j = 0; j < i; j++) E.addLog(LAYERS[j].id, k * 0.35 * (i - j) * (i - j)); E.addLog('tempo', k * 0.06);
+      const o = d.L[L.id]; if (!o.n) return; const k = boonK(o.n); for (const [key, z] of BOON[i]) E.addLog(key, k * z); // every reset helps, the first ones the most
       for (const q of L.ups) { const l = o.ups[q.id]; if (l) E.add(q.fx, l); }
     });
     for (const k of SIGNS) { const n = d.sky.lit[k.id] || 0; if (n) { E.add(k.fx, n); if (n >= k.P.length) E.add(k.set, 1); } }
     for (const q of UNIS) { const n = d.sky.uni[q.id]; if (n) E.add(q.fx, n); }
     for (const f of FUSES) { const l = d.fuse.lv[f.id]; if (l) E.add(f.fx, l); }
-    // the machines bend all data upward
-    const B = this.bends = { lan: no === 'alone' ? 0 : one(d.net.y), mind: no === 'awake' ? 0 : one(d.dream.y), cld: no === 'dry' ? 0 : one(d.clouds.y), sky: one(d.sky.y), tim: one(d.clock.y), plg: one(d.fuse.y) }; let b = 1; for (const k in B) { B[k] = 1 + DT[k].E * Math.pow(B[k], DT[k].q); b *= B[k]; } this.bend = b; void s;
+    // the machines bend all data upward. They add up, they do not multiply, or the numbers would run away
+    const B = this.bends = { lan: no === 'alone' ? 0 : one(d.net.y), mind: no === 'awake' ? 0 : one(d.dream.y), cld: no === 'dry' ? 0 : one(d.clouds.y), sky: one(d.sky.y), tim: one(d.clock.y), plg: one(d.fuse.y) }; let b = 0; for (const k in B) { B[k] = DT[k].E * Math.pow(B[k], DT[k].q); b += B[k]; } this.bend = b; void s;
   }
 
   // --- small resets
@@ -176,7 +178,7 @@ export class Deep {
   // How many steps are possible right now, for jumping several at once
   rungMany(id) { const v = this.rungAt(id), n = this.d.rk[id]; let k = 0; while (k < 1e5 && v >= this.rungNeed(id, n + k)) k++; return k; }
   rung(id) {
-    if (!this.rungOk(id)) return 0; const { c, s, d } = this, k = Math.max(1, this.feat(id, 'auto') ? this.rungMany(id) : 1); d.rk[id] += k; const best = d.rk[id] > d.rb[id]; if (best) d.rb[id] = d.rk[id];
+    if (!this.rungOk(id)) return 0; const { c, s, d } = this, k = Math.max(1, this.rungMany(id)); d.rk[id] += k; const best = d.rk[id] > d.rb[id]; if (best) d.rb[id] = d.rk[id];
     if (id === 'volt') { const q = this.feat('volt', 'keep') ? 0.25 : 0; for (const h in s.hw) s.hw[h] = Math.floor(s.hw[h] * q); c.recalc(); }
     else if (id === 'flash') { const keep = this.feat('flash', 'keep') ? s.si.tot.mul(0.02).floor() : ZERO; s.bios = {}; s.si.cur = Z(); s.si.tot = Z(); c.addSi(keep); c.newRun(); }
     else if (id === 'comp') { this.low(1); s.ker.cur = Z(); s.ker.tot = Z(); s.kern = {}; s.ker.t = 0; c.newRun(); }
@@ -205,7 +207,7 @@ export class Deep {
   buyUps(id) { const o = this.d.L[id]; for (const u of [...LAY[id].ups].reverse()) { const r = this.buyUp(id, u.id, Infinity, true); if (r.n) this.buyUp(id, u.id, Math.max(1, Math.floor(r.n * (u.max < INF ? 1 : 0.6)))); } void o; }
 
   // --- the network
-  buyPC(i, n = 1, dry) { const q = PCS[i], o = this.d.L.lan, w = this.d.net, r = bulk(o.cur, q.cost, q.g, w.own[i], INF, n); if (dry) return r; if (!r.n) return 0; o.cur = o.cur.sub(r.cost); if (o.cur.lt(0)) o.cur = Z(); w.own[i] += r.n; w.n[i] = w.n[i].add(r.n); return r.n; }
+  buyPC(i, n = 1, dry) { const q = PCS[i], o = this.d.L.lan, w = this.d.net, r = i && !w.own[i - 1] ? { n: 0, cost: D(q.cost), shut: 1 } : bulk(o.cur, q.cost, q.g, w.own[i], INF, n); if (dry) return r; if (!r.n) return 0; o.cur = o.cur.sub(r.cost); if (o.cur.lt(0)) o.cur = Z(); w.own[i] += r.n; w.n[i] = w.n[i].add(r.n); return r.n; }
   pcMul(i) { return p10(this.d.net.own[i] * Math.log10(2) + (i ? 0 : this.c.E.v.bw) - 1.1 - 0.12 * i); }
   // --- dreams: everything gets squeezed while it sleeps. How far it gets anyway decides how much dust it makes from then on
   dreamL(L) { return L <= 10 ? L : 10 * Math.pow(L / 10, 0.78); }
