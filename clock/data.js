@@ -13,6 +13,8 @@ export const KEYS = {
   clk: { name: 'Taps', mult: 1 }, crit: { name: 'Crit chance', unit: '%', base: 0.04 }, critM: { name: 'Crit power', unit: '×', base: 12 },
   flow: { name: 'Flow power', unit: '×', base: 4 }, flowG: { name: 'Flow gain', mult: 1 }, run: { name: 'Run power', mult: 1 }, runS: { name: 'Run head start', unit: 's', base: 10 }, chg: { name: 'Run charge speed', mult: 1 },
   luck: { name: 'Luck', mult: 1 }, xp: { name: 'XP', mult: 1 }, evt: { name: 'Event and fight rewards', mult: 1 },
+  lan: { name: 'Links', mult: 1 }, mind: { name: 'Thoughts', mult: 1 }, cld: { name: 'Drops', mult: 1 }, sky: { name: 'Stars', mult: 1 }, tim: { name: 'Moments', mult: 1 }, plg: { name: 'Sparks', mult: 1 },
+  bw: { name: 'Bandwidth', mult: 1 }, luc: { name: 'Lucidity', mult: 1 }, dust: { name: 'Dream dust', mult: 1 }, rain: { name: 'Rain', mult: 1 }, puff: { name: 'Size of new clouds' }, lit: { name: 'Starlight', mult: 1 }, spin: { name: 'Clockwork speed', mult: 1 }, amp: { name: 'Current', mult: 1 }, dl: { name: 'Download speed', mult: 1 },
   exp: { name: 'All data', base: 1 }, siE: { name: 'Silicon', base: 1 }, kerE: { name: 'Kernels', base: 1 }, drag: { name: 'Bottleneck relief', unit: '%' },
 };
 
@@ -29,20 +31,32 @@ export const BENCH = [
   { id: 'city', name: 'Every Traffic Light', need: 86, say: 'Green wave. All of them. Everywhere.' },
   { id: 'fold', name: 'Protein Origami', need: 111, say: 'It folded a crane, then cured something.' },
   { id: 'cosmos', name: 'Small Universe', need: 312, say: 'Something in there is building a computer.' },
-  { id: 'self', name: 'Itself', need: 485, say: 'It passed. It knows it passed.' },
+  { id: 'self', name: 'Itself', need: 1200, say: 'It passed. It knows it passed.' },
+  { id: 'phones', name: 'Every Phone Ever', need: 2200, say: 'All of them said 1% battery.' },
+  { id: 'sheep', name: 'Count the Sheep', need: 4e3, say: 'It fell asleep at four.' },
+  { id: 'drizzle', name: 'Rain on Demand', need: 8e3, say: 'You asked for a drizzle.' },
+  { id: 'earth', name: 'The Whole Earth, Live', need: 15e3, say: 'You can see your house. It can see you.' },
+  { id: 'names', name: 'Name Every Star', need: 3e4, say: 'Most of them are called Kevin now.' },
+  { id: 'frog', name: 'Grow One Frog', need: 6e4, say: 'From nothing. Took four billion years. The frog says hi.' },
+  { id: 'again', name: 'Yesterday, Again', need: 12e4, say: 'It was better the second time.' },
+  { id: 'lotto', name: 'Tomorrow\'s Numbers', need: 25e4, say: 'They were all seven.' },
+  { id: 'zero', name: 'Run on Nothing', need: 4e5, say: 'Zero watts. It looked proud.' },
+  { id: 'why', name: 'Why', need: 6e5, say: 'It has a very good answer. It will not share it.' },
+  { id: 'dale', name: 'Understand Dale', need: 8e5, say: 'Nobody has ever got this far.' },
+  { id: 'you', name: 'You', need: 1e6, say: 'You passed. It was testing you all along.' },
 ];
 
 export const HARD = [
   { id: 'cpu', name: 'Processor', cost: 30, g: 2.1, max: 1e9, fx: [['clock', 'x', 1.06]], what: 'Raises the top of the lever.' },
   { id: 'cool', name: 'Cooler', cost: 30, g: 2.1, max: 1e9, fx: [['cool', 'x', 1.06]], what: 'Run faster at the same heat.' },
   { id: 'ram', name: 'Memory', cost: 60, g: 1.8, max: 1e9, what: 'Programs make more data. Doubles every 10 levels.' },
-  { id: 'keyb', name: 'Clacky Keyboard', cost: 45, g: 4, max: 40, fx: [['clk', 'x', 1.1]], what: 'Every tap is worth more.' },
-  { id: 'gpu', name: 'Graphics Card', cost: 600, g: 2.2, max: 80, fx: [['tap', 'a', 0.5]], what: 'Packets and pop-ups are worth more.' },
-  { id: 'nic', name: 'Network Card', cost: 1500, g: 2.4, max: 40, fx: [['pkt', 'a', 0.4]], what: 'More bonus packets on the bus.' },
-  { id: 'ssd', name: 'Storage', cost: 5000, g: 2.5, max: 80, fx: [['up', 'a', 0.05]], what: 'Staying up without a crash pays more.' },
-  { id: 'psu', name: 'Power Supply', cost: 3e4, g: 3, max: 60, fx: [['turT', 'a', 0.12], ['turM', 'a', 0.1]], what: 'Turbo lasts longer and hits harder.' },
-  { id: 'bus', name: 'Ribbon Cable', cost: 9e4, g: 7, max: 40, fx: [['run', 'x', 1.04]], what: 'Runs hit harder.' },
-  { id: 'paste', name: 'Thermal Paste', cost: 2e5, g: 3.2, max: 80, fx: [['edge', 'a', 0.06]], what: 'Running in the red pays more.' },
+  { id: 'keyb', name: 'Clacky Keyboard', cost: 45, g: 4, max: 1e9, fx: [['clk', 'x', 1.1]], what: 'Every tap is worth more.' },
+  { id: 'gpu', name: 'Graphics Card', cost: 600, g: 2.2, max: 1e9, fx: [['tap', 'a', 0.5]], what: 'Packets and pop-ups are worth more.' },
+  { id: 'nic', name: 'Network Card', cost: 1500, g: 2.4, max: 1e9, fx: [['pkt', 'a', 0.4]], what: 'More bonus packets on the bus.' },
+  { id: 'ssd', name: 'Storage', cost: 5000, g: 2.5, max: 1e9, fx: [['up', 'a', 0.05]], what: 'Staying up without a crash pays more.' },
+  { id: 'psu', name: 'Power Supply', cost: 3e4, g: 3, max: 1e9, fx: [['turT', 'a', 0.12], ['turM', 'a', 0.1]], what: 'Turbo lasts longer and hits harder.' },
+  { id: 'bus', name: 'Ribbon Cable', cost: 9e4, g: 7, max: 1e9, fx: [['run', 'x', 1.04]], what: 'Runs hit harder.' },
+  { id: 'paste', name: 'Thermal Paste', cost: 2e5, g: 3.2, max: 1e9, fx: [['edge', 'a', 0.06]], what: 'Running in the red pays more.' },
 ];
 
 export const PROGS = [

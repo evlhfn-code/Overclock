@@ -59,3 +59,17 @@ export function bulk(have, base, g, owned, max, want = Infinity) {
   const cost = first.mul(p10(lr * k).sub(1)).div(g - 1);
   return { n: want === Infinity ? n : (have.gte(cost) ? k : 0), show: k, cost };
 }
+// The same for a price list that gets steeper after n0 levels: the step from one price to the next grows by its own size every n1 levels.
+// Up to n0 it is exactly bulk(), so nothing changes for small numbers.
+export function bulkQ(have, base, g, owned, max, want = Infinity, n0 = 400, n1 = 400) {
+  const lb = Math.log10(base), lr = Math.log10(g), top = Math.min(max, want === Infinity ? 1e15 : owned + want); if (top <= owned) return { n: 0, cost: ZERO };
+  const price = n => { const x = Math.max(0, n - n0); return lb + lr * n + (lr * x * x) / (2 * n1); };
+  if (want === Infinity) { if (lg(have) <= price(n0) || owned + 1 > n0 * 1e9) { const r = bulk(have, base, g, owned, Math.min(max, n0)); if (owned < n0) return r; } } else if (owned + want <= n0) return bulk(have, base, g, owned, max, want);
+  // log10 of everything from level a up to and without level b, seen from the last price
+  const sum = (a, b) => { const z = price(b - 1); let t = 0; for (let i = b - 1; i >= a; i--) { const q = Math.pow(10, price(i) - z); t += q; if (q < 1e-9 * t) break; } return z + Math.log10(t); };
+  const H = lg(have) + 1e-9;
+  if (want !== Infinity) { const c = sum(owned, top); return { n: H >= c ? top - owned : 0, show: top - owned, cost: p10(c) }; }
+  if (H < price(owned)) return { n: 0, show: 1, cost: p10(price(owned)) };
+  let lo = owned + 1, hi = Math.min(top, Math.max(owned + 1, Math.ceil(n0 + n1 * (Math.sqrt(1 + (2 * Math.max(0, (H - lb) / lr - n0)) / n1) - 1)) + 2)); while (lo < hi) { const m = Math.ceil((lo + hi) / 2); if (sum(owned, m) <= H) lo = m; else hi = m - 1; }
+  const k = lo - owned, c = sum(owned, lo); return { n: k, show: k, cost: p10(c) };
+}
